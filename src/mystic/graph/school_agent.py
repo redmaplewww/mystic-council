@@ -133,9 +133,12 @@ async def debate_node(state: dict) -> dict:
 
 请发言：
 1. speech：一段面向用户的当庭发言（150~300字）。若为第1轮：阐述你方对各议题立场并点名你最不认同的一派观点予以驳斥；若非首轮：优先回应针对你的攻击，可坚持（补新盘面证据）或让步（说明为何修正），并可再主动出击一次。
-2. action：attack（点名驳斥）/ hold（坚持立场）/ concede（让步修正）；target_school_id：被攻击者（attack 时必填）。
+2. action：attack（点名驳斥）/ hold（坚持立场）/ concede（让步修正）；target_school_id：被攻击者（attack 时必填，必须从以下 id 中选：__IDS__）。
 3. positions：对每个议题给出你方当前立场（direction/confidence/key_reason/scope），让步时相应调整。
    议题 id 必须取自上面列表：{', '.join(t['id'] for t in agenda)}。"""
+
+    valid_targets = [i for i in state.get("peer_ids", []) if i != school_id]
+    user_prompt = user_prompt.replace("__IDS__", ", ".join(valid_targets) or "（无）")
 
     writer({"type": "debate_start", "school": school_id, "name": spec.name, "round": rnd})
     if llm.fake:  # 离线测试脚手架：为真实议题生成模拟立场（生产路径不走此分支）
@@ -169,6 +172,8 @@ async def debate_node(state: dict) -> dict:
     action.round = rnd
     valid_ids = {t["id"] for t in agenda}
     action.positions = [p for p in action.positions if p.topic_id in valid_ids]
+    if action.target_school_id and action.target_school_id not in valid_targets:
+        action.target_school_id = None  # 编造的 id 一律清洗
 
     pos_dicts = [p.model_dump() for p in action.positions]
     writer({

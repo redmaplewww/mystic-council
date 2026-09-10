@@ -93,7 +93,7 @@ async def solo_cast(req: SoloRequest):
                 sys_prompt,
                 user_prompt + "\n\n输出结构化结果：stance_summary(50字内总结)、grade、confidence、"
                               "detail_markdown(分节详文)。", _SoloReading)
-            grade = reading.grade
+            grade = reading.verdict_grade
             confidence = reading.confidence
             summary = reading.stance_summary
             detail_md = reading.detail_markdown

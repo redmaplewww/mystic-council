@@ -195,6 +195,7 @@ def fan_out_debate(state: CouncilState):
         sends.append(Send("debate", {
             "school_id": sid, "round": rnd, "agenda": state["agenda"],
             "own": own, "others": others, "question": question,
+            "peer_ids": [i for i in state["school_ids"] if i in readings],
         }))
     return sends
 

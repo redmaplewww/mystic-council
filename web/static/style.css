@@ -227,3 +227,98 @@ footer { text-align: center; color: #555b78; font-size: .75rem; padding: 18px; }
 }
 .toast.warn { background: #3a1d1d; color: #ff9a8a; border-color: #e06c5a66; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ═══ 仪式动画优化 ═══ */
+/* 按钮按压反馈 */
+.btn:active { transform: scale(.96); }
+.btn { transition: transform .12s, border-color .2s, box-shadow .2s; }
+.btn.primary { box-shadow: 0 0 0 0 #d4af3700; }
+.btn.primary:hover { box-shadow: 0 0 22px #d4af3744; }
+
+/* 铜钱：3D 翻转 */
+.coin3d { perspective: 500px; display: inline-block; margin: 6px; }
+.coin3d .disc {
+  width: 58px; height: 58px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #f7e7a8, #d4af37 55%, #8a6d1f);
+  border: 3px solid #6b5314; display: flex; align-items: center; justify-content: center;
+  font-size: 1.35rem; font-weight: bold; color: #4a3808;
+  box-shadow: inset 0 -4px 8px #0004, 0 4px 12px #0006;
+  transform-style: preserve-3d; transition: transform .45s cubic-bezier(.3,1.4,.5,1);
+  cursor: default; user-select: none;
+}
+.coin3d.flip .disc { transform: rotateY(720deg) scale(1.08); }
+.coin3d.shaking { animation: coinshake .45s infinite; }
+@keyframes coinshake {
+  0%,100% { transform: translateY(0) rotate(-8deg); }
+  25% { transform: translateY(-16px) rotate(6deg); }
+  50% { transform: translateY(2px) rotate(-4deg); }
+  75% { transform: translateY(-10px) rotate(8deg); }
+}
+.toss {
+  opacity: 0; transform: translateY(-14px) scale(.9); transition: .35s cubic-bezier(.3,1.4,.5,1);
+}
+.toss.done { opacity: 1; transform: none; }
+
+/* 塔罗：发牌入场 + 选中翻牌 + 金光 */
+.tarot-card {
+  position: relative; transform-style: preserve-3d; cursor: pointer;
+  animation: dealin .5s backwards cubic-bezier(.2,.9,.3,1.2);
+  transition: transform .3s cubic-bezier(.3,1.3,.4,1), box-shadow .3s, border-color .3s;
+}
+@keyframes dealin {
+  from { opacity: 0; transform: translateY(46px) rotate(9deg) scale(.7); }
+}
+.tarot-card:hover { transform: translateY(-6px) scale(1.06); border-color: #d4af37aa; z-index: 2; }
+.tarot-card.picked {
+  transform: rotateY(360deg) scale(1.04); border-color: var(--gold);
+  background: linear-gradient(160deg,#5c4a15,#2a2208);
+  box-shadow: 0 0 18px #d4af3788, inset 0 0 12px #d4af3744;
+  animation: pickpulse 1.6s infinite .35s;
+}
+@keyframes pickpulse {
+  0%,100% { box-shadow: 0 0 14px #d4af3766, inset 0 0 10px #d4af3733; }
+  50% { box-shadow: 0 0 30px #d4af37bb, inset 0 0 18px #d4af3755; }
+}
+#tarot-hint { transition: color .3s; }
+
+/* 摇签筒 */
+.shake-tube {
+  font-size: 3rem; display: inline-block; transform-origin: 50% 85%;
+  animation: tubewiggle .5s infinite;
+}
+@keyframes tubewiggle {
+  0%,100% { transform: rotate(-10deg) translateY(0); }
+  20% { transform: rotate(8deg) translateY(-10px); }
+  40% { transform: rotate(-6deg) translateY(2px); }
+  60% { transform: rotate(10deg) translateY(-14px); }
+  80% { transform: rotate(-4deg) translateY(0); }
+}
+.lot-drop {
+  font-size: 1.6rem; display: inline-block; margin-left: 10px;
+  animation: lotdrop .8s cubic-bezier(.3,1.2,.4,1) backwards;
+}
+@keyframes lotdrop {
+  from { opacity: 0; transform: translateY(-60px) rotate(-30deg); }
+  60% { transform: translateY(6px) rotate(6deg); }
+}
+
+/* 输入聚焦金光（报数/测字） */
+.ritual-box input:focus, .solo-ritual-box input:focus {
+  border-color: var(--gold); box-shadow: 0 0 14px #d4af3744; outline: none;
+  transition: .25s;
+}
+
+/* 仪式完成闪光 */
+.ritual-flash { animation: ritualflash .6s; }
+@keyframes ritualflash {
+  0% { box-shadow: 0 0 0 0 #d4af37cc; }
+  100% { box-shadow: 0 0 0 46px #d4af3700; }
+}
+
+/* 对话气泡入场 */
+.chat-msg { animation: msgin .35s cubic-bezier(.2,.9,.3,1.1); }
+@keyframes msgin { from { opacity: 0; transform: translateY(12px); } }
+
+/* 门派卡 hover 浮起 */
+.school-chip { transition: transform .18s, border-color .2s, box-shadow .2s; }
+.school-chip:not(.locked):hover { transform: translateY(-3px); border-color: #d4af3788; box-shadow: 0 6px 18px #0006; }

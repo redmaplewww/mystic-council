@@ -432,25 +432,38 @@ function handleRitual(d) {
 function buildRitualUI(kind, container, done) {
   container.innerHTML = "";
   if (kind === "coin_toss") {
-    container.innerHTML = `<div><span class="coin">💰</span><span class="coin">💰</span><span class="coin">💰</span></div>
+    container.innerHTML = `<div id="coins">${[0,1,2].map(() =>
+      `<span class="coin3d"><span class="disc">?</span></span>`).join("")}</div>
       <div class="toss-row" id="tosses"></div>
       <button class="btn primary" id="toss-btn">掷铜钱（0/6）</button>`;
     const tosses = [];
     $("toss-btn").onclick = () => {
-      container.querySelectorAll(".coin").forEach(c => c.classList.add("shaking"));
+      const coins = [...container.querySelectorAll(".coin3d")];
+      coins.forEach(c => c.classList.add("shaking"));
+      $("toss-btn").disabled = true;
       setTimeout(() => {
-        container.querySelectorAll(".coin").forEach(c => c.classList.remove("shaking"));
         const backs = [0, 1, 2, 3][Math.floor(Math.random() * 4)];
+        const faces = { 0: ["字","字","字"], 1: ["背","字","字"], 2: ["背","背","字"], 3: ["背","背","背"] }[backs];
+        coins.forEach((c, i) => {
+          c.classList.remove("shaking");
+          c.querySelector(".disc").textContent = faces[i];
+          setTimeout(() => c.classList.add("flip"), i * 120);   // 依次翻开
+        });
         tosses.push(backs);
-        const t = document.createElement("div");
-        t.className = "toss done"; t.textContent = `第${tosses.length}掷：${backs}背`;
-        $("tosses").appendChild(t);
-        $("toss-btn").textContent = `掷铜钱（${tosses.length}/6）`;
-        if (tosses.length >= 6) {
-          $("toss-btn").disabled = true; $("toss-btn").textContent = "成卦 ✓";
-          setTimeout(() => done({ tosses }), 400);
-        }
-      }, 500);
+        setTimeout(() => {
+          const t = document.createElement("div");
+          t.className = "toss done"; t.textContent = `第${tosses.length}掷：${backs}背`;
+          $("tosses").appendChild(t);
+          $("toss-btn").textContent = `掷铜钱（${tosses.length}/6）`;
+          if (tosses.length >= 6) {
+            $("toss-btn").textContent = "成卦 ✓";
+            container.classList.add("ritual-flash");
+            setTimeout(() => done({ tosses }), 550);
+          } else {
+            $("toss-btn").disabled = false;
+          }
+        }, 550);
+      }, 600);
     };
   } else if (kind === "draw_cards") {
     container.innerHTML = `<div class="tarot-grid" id="tgrid"></div>
@@ -459,6 +472,7 @@ function buildRitualUI(kind, container, done) {
     for (let i = 0; i < 78; i++) {
       const c = document.createElement("div");
       c.className = "tarot-card"; c.textContent = "✦";
+      c.style.animationDelay = `${Math.min(i * 12, 900)}ms`;   // 依次发牌
       c.onclick = () => {
         if (sel.has(i)) { sel.delete(i); c.classList.remove("picked"); }
         else if (sel.size < 5) { sel.add(i); c.classList.add("picked"); }
@@ -478,9 +492,17 @@ function buildRitualUI(kind, container, done) {
       <button class="btn primary" id="cz-ok">呈字</button>`;
     $("cz-ok").onclick = () => { if (!$("cz").value.trim()) { toast("请写一个字", true); return; } done({ char: $("cz").value.trim() }); };
   } else if (kind === "shake") {
-    container.innerHTML = `<div><span class="coin shaking">🎋</span></div><br>
+    container.innerHTML = `<div style="min-height:76px"><span class="shake-tube">🎐</span><span class="lot-drop" id="lot" style="display:none">🎋</span></div><br>
       <button class="btn primary" id="shk">摇签落定</button>`;
-    $("shk").onclick = () => done({ confirm: true });
+    $("shk").onclick = () => {
+      $("shk").disabled = true;
+      setTimeout(() => {
+        const lot = $("lot");
+        if (lot) { lot.style.display = ""; lot.style.animation = "none"; void lot.offsetWidth; lot.style.animation = ""; }
+        container.classList.add("ritual-flash");
+        setTimeout(() => done({ confirm: true }), 650);
+      }, 700);
+    };
   } else {
     container.innerHTML = `<button class="btn primary" id="gen-ok">继续</button>`;
     $("gen-ok").onclick = () => done({ confirm: true });
