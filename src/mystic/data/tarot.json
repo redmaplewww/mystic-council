@@ -1,0 +1,686 @@
+{
+ "source": "Rider-Waite-Smith 传统牌义（公有领域）+ 小阿卡纳按花色×数字体系合成",
+ "version": "v1",
+ "cards": [
+  {
+   "id": "major-0",
+   "arcana": "大阿卡纳",
+   "name": "愚者",
+   "en": "The Fool",
+   "upright": "开端、自由、冒险、纯真",
+   "reversed": "鲁莽、轻率、停滞不前"
+  },
+  {
+   "id": "major-1",
+   "arcana": "大阿卡纳",
+   "name": "魔术师",
+   "en": "The Magician",
+   "upright": "创造、意志、技能、行动力",
+   "reversed": "欺骗、操控、才能误用"
+  },
+  {
+   "id": "major-2",
+   "arcana": "大阿卡纳",
+   "name": "女祭司",
+   "en": "The High Priestess",
+   "upright": "直觉、潜意识、神秘、静观",
+   "reversed": "隐秘、压抑直觉、表面化"
+  },
+  {
+   "id": "major-3",
+   "arcana": "大阿卡纳",
+   "name": "皇后",
+   "en": "The Empress",
+   "upright": "丰盛、滋养、母性、感官",
+   "reversed": "依赖、过度放纵、创造停滞"
+  },
+  {
+   "id": "major-4",
+   "arcana": "大阿卡纳",
+   "name": "皇帝",
+   "en": "The Emperor",
+   "upright": "秩序、权威、结构、掌控",
+   "reversed": "专制、僵化、权力滥用"
+  },
+  {
+   "id": "major-5",
+   "arcana": "大阿卡纳",
+   "name": "教皇",
+   "en": "The Hierophant",
+   "upright": "传统、教导、信仰、体制",
+   "reversed": "教条、盲从、打破常规"
+  },
+  {
+   "id": "major-6",
+   "arcana": "大阿卡纳",
+   "name": "恋人",
+   "en": "The Lovers",
+   "upright": "结合、选择、价值观、和谐",
+   "reversed": "失衡、诱惑、关系裂痕"
+  },
+  {
+   "id": "major-7",
+   "arcana": "大阿卡纳",
+   "name": "战车",
+   "en": "The Chariot",
+   "upright": "胜利、意志、征服、前进",
+   "reversed": "失控、方向迷失、蛮力"
+  },
+  {
+   "id": "major-8",
+   "arcana": "大阿卡纳",
+   "name": "力量",
+   "en": "Strength",
+   "upright": "内在力量、勇气、柔能克刚",
+   "reversed": "自我怀疑、软弱、纵欲"
+  },
+  {
+   "id": "major-9",
+   "arcana": "大阿卡纳",
+   "name": "隐士",
+   "en": "The Hermit",
+   "upright": "内省、寻求、智慧、独处",
+   "reversed": "孤立、逃避、拒绝指引"
+  },
+  {
+   "id": "major-10",
+   "arcana": "大阿卡纳",
+   "name": "命运之轮",
+   "en": "Wheel of Fortune",
+   "upright": "转机、周期、命运、流动",
+   "reversed": "逆流、厄运、抗拒变化"
+  },
+  {
+   "id": "major-11",
+   "arcana": "大阿卡纳",
+   "name": "正义",
+   "en": "Justice",
+   "upright": "公正、因果、平衡、裁决",
+   "reversed": "偏颇、逃避责任、失衡"
+  },
+  {
+   "id": "major-12",
+   "arcana": "大阿卡纳",
+   "name": "倒吊人",
+   "en": "The Hanged Man",
+   "upright": "换位、暂停、牺牲、顿悟",
+   "reversed": "无谓牺牲、僵持、停滞"
+  },
+  {
+   "id": "major-13",
+   "arcana": "大阿卡纳",
+   "name": "死神",
+   "en": "Death",
+   "upright": "终结、转化、重生、放下",
+   "reversed": "拒绝结束、僵化、惧变"
+  },
+  {
+   "id": "major-14",
+   "arcana": "大阿卡纳",
+   "name": "节制",
+   "en": "Temperance",
+   "upright": "调和、耐心、中道、疗愈",
+   "reversed": "失衡、极端、缺乏耐心"
+  },
+  {
+   "id": "major-15",
+   "arcana": "大阿卡纳",
+   "name": "恶魔",
+   "en": "The Devil",
+   "upright": "束缚、欲望、物欲、成瘾",
+   "reversed": "挣脱、觉醒、解除枷锁"
+  },
+  {
+   "id": "major-16",
+   "arcana": "大阿卡纳",
+   "name": "高塔",
+   "en": "The Tower",
+   "upright": "突变、崩塌、真相、觉醒",
+   "reversed": "延迟的灾难、惧怕改变"
+  },
+  {
+   "id": "major-17",
+   "arcana": "大阿卡纳",
+   "name": "星星",
+   "en": "The Star",
+   "upright": "希望、灵感、疗愈、信念",
+   "reversed": "失望、信心丧失、黯淡"
+  },
+  {
+   "id": "major-18",
+   "arcana": "大阿卡纳",
+   "name": "月亮",
+   "en": "The Moon",
+   "upright": "幻象、潜意识、不安、梦境",
+   "reversed": "迷雾散去、真相显露、走出困惑"
+  },
+  {
+   "id": "major-19",
+   "arcana": "大阿卡纳",
+   "name": "太阳",
+   "en": "The Sun",
+   "upright": "成功、喜悦、活力、光明",
+   "reversed": "暂时的阴霾、过度乐观"
+  },
+  {
+   "id": "major-20",
+   "arcana": "大阿卡纳",
+   "name": "审判",
+   "en": "Judgement",
+   "upright": "觉醒、召唤、重生、清算",
+   "reversed": "自我怀疑、错失召唤、悔恨"
+  },
+  {
+   "id": "major-21",
+   "arcana": "大阿卡纳",
+   "name": "世界",
+   "en": "The World",
+   "upright": "圆满、完成、整合、成就",
+   "reversed": "未竟之功、缺憾、原地踏步"
+  },
+  {
+   "id": "wands-ace",
+   "arcana": "小阿卡纳",
+   "name": "权杖王牌",
+   "en": "Ace of Wands",
+   "upright": "新的开始、纯粹的元素能量、种子（领域：行动、热情、事业、创造）",
+   "reversed": "新的开始受阻或过度（领域：行动、热情、事业、创造）",
+   "element": "火"
+  },
+  {
+   "id": "wands-two",
+   "arcana": "小阿卡纳",
+   "name": "权杖二",
+   "en": "Two of Wands",
+   "upright": "选择、平衡、伙伴关系（领域：行动、热情、事业、创造）",
+   "reversed": "选择受阻或过度（领域：行动、热情、事业、创造）",
+   "element": "火"
+  },
+  {
+   "id": "wands-three",
+   "arcana": "小阿卡纳",
+   "name": "权杖三",
+   "en": "Three of Wands",
+   "upright": "成长、初步成果、协作（领域：行动、热情、事业、创造）",
+   "reversed": "成长受阻或过度（领域：行动、热情、事业、创造）",
+   "element": "火"
+  },
+  {
+   "id": "wands-four",
+   "arcana": "小阿卡纳",
+   "name": "权杖四",
+   "en": "Four of Wands",
+   "upright": "稳定、巩固、暂歇（领域：行动、热情、事业、创造）",
+   "reversed": "稳定受阻或过度（领域：行动、热情、事业、创造）",
+   "element": "火"
+  },
+  {
+   "id": "wands-five",
+   "arcana": "小阿卡纳",
+   "name": "权杖五",
+   "en": "Five of Wands",
+   "upright": "冲突、变动、考验（领域：行动、热情、事业、创造）",
+   "reversed": "冲突受阻或过度（领域：行动、热情、事业、创造）",
+   "element": "火"
+  },
+  {
+   "id": "wands-six",
+   "arcana": "小阿卡纳",
+   "name": "权杖六",
+   "en": "Six of Wands",
+   "upright": "调和、回归、胜利在望（领域：行动、热情、事业、创造）",
+   "reversed": "调和受阻或过度（领域：行动、热情、事业、创造）",
+   "element": "火"
+  },
+  {
+   "id": "wands-seven",
+   "arcana": "小阿卡纳",
+   "name": "权杖七",
+   "en": "Seven of Wands",
+   "upright": "评估、挑战、策略（领域：行动、热情、事业、创造）",
+   "reversed": "评估受阻或过度（领域：行动、热情、事业、创造）",
+   "element": "火"
+  },
+  {
+   "id": "wands-eight",
+   "arcana": "小阿卡纳",
+   "name": "权杖八",
+   "en": "Eight of Wands",
+   "upright": "推进、专注、力量（领域：行动、热情、事业、创造）",
+   "reversed": "推进受阻或过度（领域：行动、热情、事业、创造）",
+   "element": "火"
+  },
+  {
+   "id": "wands-nine",
+   "arcana": "小阿卡纳",
+   "name": "权杖九",
+   "en": "Nine of Wands",
+   "upright": "接近完成、积累、忍耐（领域：行动、热情、事业、创造）",
+   "reversed": "接近完成受阻或过度（领域：行动、热情、事业、创造）",
+   "element": "火"
+  },
+  {
+   "id": "wands-ten",
+   "arcana": "小阿卡纳",
+   "name": "权杖十",
+   "en": "Ten of Wands",
+   "upright": "完成、周期圆满、转化（领域：行动、热情、事业、创造）",
+   "reversed": "完成受阻或过度（领域：行动、热情、事业、创造）",
+   "element": "火"
+  },
+  {
+   "id": "wands-page",
+   "arcana": "小阿卡纳",
+   "name": "权杖侍从",
+   "en": "Page of Wands",
+   "upright": "消息、学习、探索的新人（领域：行动、热情、事业、创造）",
+   "reversed": "消息受阻或过度（领域：行动、热情、事业、创造）",
+   "element": "火"
+  },
+  {
+   "id": "wands-knight",
+   "arcana": "小阿卡纳",
+   "name": "权杖骑士",
+   "en": "Knight of Wands",
+   "upright": "行动、冲刺、极端的能量（领域：行动、热情、事业、创造）",
+   "reversed": "行动受阻或过度（领域：行动、热情、事业、创造）",
+   "element": "火"
+  },
+  {
+   "id": "wands-queen",
+   "arcana": "小阿卡纳",
+   "name": "权杖王后",
+   "en": "Queen of Wands",
+   "upright": "内化的成熟、滋养、掌控（领域：行动、热情、事业、创造）",
+   "reversed": "内化的成熟受阻或过度（领域：行动、热情、事业、创造）",
+   "element": "火"
+  },
+  {
+   "id": "wands-king",
+   "arcana": "小阿卡纳",
+   "name": "权杖国王",
+   "en": "King of Wands",
+   "upright": "外化的成熟、权威、精通（领域：行动、热情、事业、创造）",
+   "reversed": "外化的成熟受阻或过度（领域：行动、热情、事业、创造）",
+   "element": "火"
+  },
+  {
+   "id": "cups-ace",
+   "arcana": "小阿卡纳",
+   "name": "圣杯王牌",
+   "en": "Ace of Cups",
+   "upright": "新的开始、纯粹的元素能量、种子（领域：情感、关系、直觉、心灵）",
+   "reversed": "新的开始受阻或过度（领域：情感、关系、直觉、心灵）",
+   "element": "水"
+  },
+  {
+   "id": "cups-two",
+   "arcana": "小阿卡纳",
+   "name": "圣杯二",
+   "en": "Two of Cups",
+   "upright": "选择、平衡、伙伴关系（领域：情感、关系、直觉、心灵）",
+   "reversed": "选择受阻或过度（领域：情感、关系、直觉、心灵）",
+   "element": "水"
+  },
+  {
+   "id": "cups-three",
+   "arcana": "小阿卡纳",
+   "name": "圣杯三",
+   "en": "Three of Cups",
+   "upright": "成长、初步成果、协作（领域：情感、关系、直觉、心灵）",
+   "reversed": "成长受阻或过度（领域：情感、关系、直觉、心灵）",
+   "element": "水"
+  },
+  {
+   "id": "cups-four",
+   "arcana": "小阿卡纳",
+   "name": "圣杯四",
+   "en": "Four of Cups",
+   "upright": "稳定、巩固、暂歇（领域：情感、关系、直觉、心灵）",
+   "reversed": "稳定受阻或过度（领域：情感、关系、直觉、心灵）",
+   "element": "水"
+  },
+  {
+   "id": "cups-five",
+   "arcana": "小阿卡纳",
+   "name": "圣杯五",
+   "en": "Five of Cups",
+   "upright": "冲突、变动、考验（领域：情感、关系、直觉、心灵）",
+   "reversed": "冲突受阻或过度（领域：情感、关系、直觉、心灵）",
+   "element": "水"
+  },
+  {
+   "id": "cups-six",
+   "arcana": "小阿卡纳",
+   "name": "圣杯六",
+   "en": "Six of Cups",
+   "upright": "调和、回归、胜利在望（领域：情感、关系、直觉、心灵）",
+   "reversed": "调和受阻或过度（领域：情感、关系、直觉、心灵）",
+   "element": "水"
+  },
+  {
+   "id": "cups-seven",
+   "arcana": "小阿卡纳",
+   "name": "圣杯七",
+   "en": "Seven of Cups",
+   "upright": "评估、挑战、策略（领域：情感、关系、直觉、心灵）",
+   "reversed": "评估受阻或过度（领域：情感、关系、直觉、心灵）",
+   "element": "水"
+  },
+  {
+   "id": "cups-eight",
+   "arcana": "小阿卡纳",
+   "name": "圣杯八",
+   "en": "Eight of Cups",
+   "upright": "推进、专注、力量（领域：情感、关系、直觉、心灵）",
+   "reversed": "推进受阻或过度（领域：情感、关系、直觉、心灵）",
+   "element": "水"
+  },
+  {
+   "id": "cups-nine",
+   "arcana": "小阿卡纳",
+   "name": "圣杯九",
+   "en": "Nine of Cups",
+   "upright": "接近完成、积累、忍耐（领域：情感、关系、直觉、心灵）",
+   "reversed": "接近完成受阻或过度（领域：情感、关系、直觉、心灵）",
+   "element": "水"
+  },
+  {
+   "id": "cups-ten",
+   "arcana": "小阿卡纳",
+   "name": "圣杯十",
+   "en": "Ten of Cups",
+   "upright": "完成、周期圆满、转化（领域：情感、关系、直觉、心灵）",
+   "reversed": "完成受阻或过度（领域：情感、关系、直觉、心灵）",
+   "element": "水"
+  },
+  {
+   "id": "cups-page",
+   "arcana": "小阿卡纳",
+   "name": "圣杯侍从",
+   "en": "Page of Cups",
+   "upright": "消息、学习、探索的新人（领域：情感、关系、直觉、心灵）",
+   "reversed": "消息受阻或过度（领域：情感、关系、直觉、心灵）",
+   "element": "水"
+  },
+  {
+   "id": "cups-knight",
+   "arcana": "小阿卡纳",
+   "name": "圣杯骑士",
+   "en": "Knight of Cups",
+   "upright": "行动、冲刺、极端的能量（领域：情感、关系、直觉、心灵）",
+   "reversed": "行动受阻或过度（领域：情感、关系、直觉、心灵）",
+   "element": "水"
+  },
+  {
+   "id": "cups-queen",
+   "arcana": "小阿卡纳",
+   "name": "圣杯王后",
+   "en": "Queen of Cups",
+   "upright": "内化的成熟、滋养、掌控（领域：情感、关系、直觉、心灵）",
+   "reversed": "内化的成熟受阻或过度（领域：情感、关系、直觉、心灵）",
+   "element": "水"
+  },
+  {
+   "id": "cups-king",
+   "arcana": "小阿卡纳",
+   "name": "圣杯国王",
+   "en": "King of Cups",
+   "upright": "外化的成熟、权威、精通（领域：情感、关系、直觉、心灵）",
+   "reversed": "外化的成熟受阻或过度（领域：情感、关系、直觉、心灵）",
+   "element": "水"
+  },
+  {
+   "id": "swords-ace",
+   "arcana": "小阿卡纳",
+   "name": "宝剑王牌",
+   "en": "Ace of Swords",
+   "upright": "新的开始、纯粹的元素能量、种子（领域：思维、冲突、真相、决断）",
+   "reversed": "新的开始受阻或过度（领域：思维、冲突、真相、决断）",
+   "element": "风"
+  },
+  {
+   "id": "swords-two",
+   "arcana": "小阿卡纳",
+   "name": "宝剑二",
+   "en": "Two of Swords",
+   "upright": "选择、平衡、伙伴关系（领域：思维、冲突、真相、决断）",
+   "reversed": "选择受阻或过度（领域：思维、冲突、真相、决断）",
+   "element": "风"
+  },
+  {
+   "id": "swords-three",
+   "arcana": "小阿卡纳",
+   "name": "宝剑三",
+   "en": "Three of Swords",
+   "upright": "成长、初步成果、协作（领域：思维、冲突、真相、决断）",
+   "reversed": "成长受阻或过度（领域：思维、冲突、真相、决断）",
+   "element": "风"
+  },
+  {
+   "id": "swords-four",
+   "arcana": "小阿卡纳",
+   "name": "宝剑四",
+   "en": "Four of Swords",
+   "upright": "稳定、巩固、暂歇（领域：思维、冲突、真相、决断）",
+   "reversed": "稳定受阻或过度（领域：思维、冲突、真相、决断）",
+   "element": "风"
+  },
+  {
+   "id": "swords-five",
+   "arcana": "小阿卡纳",
+   "name": "宝剑五",
+   "en": "Five of Swords",
+   "upright": "冲突、变动、考验（领域：思维、冲突、真相、决断）",
+   "reversed": "冲突受阻或过度（领域：思维、冲突、真相、决断）",
+   "element": "风"
+  },
+  {
+   "id": "swords-six",
+   "arcana": "小阿卡纳",
+   "name": "宝剑六",
+   "en": "Six of Swords",
+   "upright": "调和、回归、胜利在望（领域：思维、冲突、真相、决断）",
+   "reversed": "调和受阻或过度（领域：思维、冲突、真相、决断）",
+   "element": "风"
+  },
+  {
+   "id": "swords-seven",
+   "arcana": "小阿卡纳",
+   "name": "宝剑七",
+   "en": "Seven of Swords",
+   "upright": "评估、挑战、策略（领域：思维、冲突、真相、决断）",
+   "reversed": "评估受阻或过度（领域：思维、冲突、真相、决断）",
+   "element": "风"
+  },
+  {
+   "id": "swords-eight",
+   "arcana": "小阿卡纳",
+   "name": "宝剑八",
+   "en": "Eight of Swords",
+   "upright": "推进、专注、力量（领域：思维、冲突、真相、决断）",
+   "reversed": "推进受阻或过度（领域：思维、冲突、真相、决断）",
+   "element": "风"
+  },
+  {
+   "id": "swords-nine",
+   "arcana": "小阿卡纳",
+   "name": "宝剑九",
+   "en": "Nine of Swords",
+   "upright": "接近完成、积累、忍耐（领域：思维、冲突、真相、决断）",
+   "reversed": "接近完成受阻或过度（领域：思维、冲突、真相、决断）",
+   "element": "风"
+  },
+  {
+   "id": "swords-ten",
+   "arcana": "小阿卡纳",
+   "name": "宝剑十",
+   "en": "Ten of Swords",
+   "upright": "完成、周期圆满、转化（领域：思维、冲突、真相、决断）",
+   "reversed": "完成受阻或过度（领域：思维、冲突、真相、决断）",
+   "element": "风"
+  },
+  {
+   "id": "swords-page",
+   "arcana": "小阿卡纳",
+   "name": "宝剑侍从",
+   "en": "Page of Swords",
+   "upright": "消息、学习、探索的新人（领域：思维、冲突、真相、决断）",
+   "reversed": "消息受阻或过度（领域：思维、冲突、真相、决断）",
+   "element": "风"
+  },
+  {
+   "id": "swords-knight",
+   "arcana": "小阿卡纳",
+   "name": "宝剑骑士",
+   "en": "Knight of Swords",
+   "upright": "行动、冲刺、极端的能量（领域：思维、冲突、真相、决断）",
+   "reversed": "行动受阻或过度（领域：思维、冲突、真相、决断）",
+   "element": "风"
+  },
+  {
+   "id": "swords-queen",
+   "arcana": "小阿卡纳",
+   "name": "宝剑王后",
+   "en": "Queen of Swords",
+   "upright": "内化的成熟、滋养、掌控（领域：思维、冲突、真相、决断）",
+   "reversed": "内化的成熟受阻或过度（领域：思维、冲突、真相、决断）",
+   "element": "风"
+  },
+  {
+   "id": "swords-king",
+   "arcana": "小阿卡纳",
+   "name": "宝剑国王",
+   "en": "King of Swords",
+   "upright": "外化的成熟、权威、精通（领域：思维、冲突、真相、决断）",
+   "reversed": "外化的成熟受阻或过度（领域：思维、冲突、真相、决断）",
+   "element": "风"
+  },
+  {
+   "id": "pentacles-ace",
+   "arcana": "小阿卡纳",
+   "name": "钱币王牌",
+   "en": "Ace of Pentacles",
+   "upright": "新的开始、纯粹的元素能量、种子（领域：物质、财务、身体、务实）",
+   "reversed": "新的开始受阻或过度（领域：物质、财务、身体、务实）",
+   "element": "土"
+  },
+  {
+   "id": "pentacles-two",
+   "arcana": "小阿卡纳",
+   "name": "钱币二",
+   "en": "Two of Pentacles",
+   "upright": "选择、平衡、伙伴关系（领域：物质、财务、身体、务实）",
+   "reversed": "选择受阻或过度（领域：物质、财务、身体、务实）",
+   "element": "土"
+  },
+  {
+   "id": "pentacles-three",
+   "arcana": "小阿卡纳",
+   "name": "钱币三",
+   "en": "Three of Pentacles",
+   "upright": "成长、初步成果、协作（领域：物质、财务、身体、务实）",
+   "reversed": "成长受阻或过度（领域：物质、财务、身体、务实）",
+   "element": "土"
+  },
+  {
+   "id": "pentacles-four",
+   "arcana": "小阿卡纳",
+   "name": "钱币四",
+   "en": "Four of Pentacles",
+   "upright": "稳定、巩固、暂歇（领域：物质、财务、身体、务实）",
+   "reversed": "稳定受阻或过度（领域：物质、财务、身体、务实）",
+   "element": "土"
+  },
+  {
+   "id": "pentacles-five",
+   "arcana": "小阿卡纳",
+   "name": "钱币五",
+   "en": "Five of Pentacles",
+   "upright": "冲突、变动、考验（领域：物质、财务、身体、务实）",
+   "reversed": "冲突受阻或过度（领域：物质、财务、身体、务实）",
+   "element": "土"
+  },
+  {
+   "id": "pentacles-six",
+   "arcana": "小阿卡纳",
+   "name": "钱币六",
+   "en": "Six of Pentacles",
+   "upright": "调和、回归、胜利在望（领域：物质、财务、身体、务实）",
+   "reversed": "调和受阻或过度（领域：物质、财务、身体、务实）",
+   "element": "土"
+  },
+  {
+   "id": "pentacles-seven",
+   "arcana": "小阿卡纳",
+   "name": "钱币七",
+   "en": "Seven of Pentacles",
+   "upright": "评估、挑战、策略（领域：物质、财务、身体、务实）",
+   "reversed": "评估受阻或过度（领域：物质、财务、身体、务实）",
+   "element": "土"
+  },
+  {
+   "id": "pentacles-eight",
+   "arcana": "小阿卡纳",
+   "name": "钱币八",
+   "en": "Eight of Pentacles",
+   "upright": "推进、专注、力量（领域：物质、财务、身体、务实）",
+   "reversed": "推进受阻或过度（领域：物质、财务、身体、务实）",
+   "element": "土"
+  },
+  {
+   "id": "pentacles-nine",
+   "arcana": "小阿卡纳",
+   "name": "钱币九",
+   "en": "Nine of Pentacles",
+   "upright": "接近完成、积累、忍耐（领域：物质、财务、身体、务实）",
+   "reversed": "接近完成受阻或过度（领域：物质、财务、身体、务实）",
+   "element": "土"
+  },
+  {
+   "id": "pentacles-ten",
+   "arcana": "小阿卡纳",
+   "name": "钱币十",
+   "en": "Ten of Pentacles",
+   "upright": "完成、周期圆满、转化（领域：物质、财务、身体、务实）",
+   "reversed": "完成受阻或过度（领域：物质、财务、身体、务实）",
+   "element": "土"
+  },
+  {
+   "id": "pentacles-page",
+   "arcana": "小阿卡纳",
+   "name": "钱币侍从",
+   "en": "Page of Pentacles",
+   "upright": "消息、学习、探索的新人（领域：物质、财务、身体、务实）",
+   "reversed": "消息受阻或过度（领域：物质、财务、身体、务实）",
+   "element": "土"
+  },
+  {
+   "id": "pentacles-knight",
+   "arcana": "小阿卡纳",
+   "name": "钱币骑士",
+   "en": "Knight of Pentacles",
+   "upright": "行动、冲刺、极端的能量（领域：物质、财务、身体、务实）",
+   "reversed": "行动受阻或过度（领域：物质、财务、身体、务实）",
+   "element": "土"
+  },
+  {
+   "id": "pentacles-queen",
+   "arcana": "小阿卡纳",
+   "name": "钱币王后",
+   "en": "Queen of Pentacles",
+   "upright": "内化的成熟、滋养、掌控（领域：物质、财务、身体、务实）",
+   "reversed": "内化的成熟受阻或过度（领域：物质、财务、身体、务实）",
+   "element": "土"
+  },
+  {
+   "id": "pentacles-king",
+   "arcana": "小阿卡纳",
+   "name": "钱币国王",
+   "en": "King of Pentacles",
+   "upright": "外化的成熟、权威、精通（领域：物质、财务、身体、务实）",
+   "reversed": "外化的成熟受阻或过度（领域：物质、财务、身体、务实）",
+   "element": "土"
+  }
+ ]
+}

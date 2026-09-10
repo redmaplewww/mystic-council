@@ -1,0 +1,1926 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>玄学议会 · 意见综述</title>
+<style>
+:root{--bg:#0a0d1a;--card:#131731;--card2:#1a1f3f;--line:#2a3060;--gold:#d4af37;--gold2:#f0d878;
+--ink:#e8e6d8;--dim:#8b90aa;--green:#4caf7d;--red:#e06c5a;--blue:#5a8fe0}
+*{box-sizing:border-box;margin:0;padding:0}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:#0a0d1a}
+::-webkit-scrollbar-thumb{background:#232a55;border-radius:5px}
+::-webkit-scrollbar-thumb:hover{background:#32407a}
+body{background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif;line-height:1.65}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+radial-gradient(1.5px 1.5px at 15% 25%,#fff6,transparent),radial-gradient(1px 1px at 65% 75%,#fff4,transparent),
+radial-gradient(2px 2px at 85% 15%,#ffd97733,transparent),radial-gradient(1px 1px at 35% 85%,#fff5,transparent),
+radial-gradient(ellipse at 50% -10%,#181f4d 0%,transparent 55%)}
+a{color:var(--gold);text-decoration:none}
+.wrap{max-width:1060px;margin:0 auto;padding:0 18px 80px}
+
+/* ── 顶部 ── */
+header.hero{text-align:center;padding:26px 10px 22px}
+.hero .logo{font-size:2.6rem;letter-spacing:10px;color:var(--gold2);text-shadow:0 0 30px #d4af3766}
+.hero .sub{color:var(--dim);letter-spacing:3px;margin-top:6px;font-size:.85rem}
+.hero .headline{margin:22px auto 0;max-width:820px;font-size:1.18rem;color:var(--ink);
+border:1px solid #d4af3744;border-radius:14px;padding:16px 22px;background:#d4af370a;
+box-shadow:0 4px 30px #0004;font-weight:bold}
+.hero .q{margin-top:14px;color:var(--gold);font-size:1.02rem}
+.meta-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.chip{font-size:.74rem;padding:3px 12px;border:1px solid var(--line);border-radius:12px;color:var(--dim);background:var(--card)}
+
+/* ── 导航 ── */
+nav{position:sticky;top:0;z-index:40;background:#0a0d1acc;backdrop-filter:blur(8px);
+border-bottom:1px solid var(--line);margin:10px -18px 26px;padding:8px 18px;display:flex;gap:6px;flex-wrap:wrap}
+nav a{font-size:.85rem;color:var(--dim);padding:5px 14px;border-radius:8px}
+nav a:hover,nav a.on{color:var(--gold2);background:#d4af371a;border-bottom:2px solid var(--gold)}
+
+/* ── 区块 ── */
+section{margin-bottom:34px}
+h2.sec{display:flex;align-items:center;gap:10px;color:var(--gold2);font-size:1.1rem;letter-spacing:3px;
+margin-bottom:16px}
+h2.sec::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#d4af3755,transparent)}
+
+/* 议题卡 */
+.topic{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px;
+box-shadow:0 4px 24px #0004}
+.topic-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+.topic-head h3{color:var(--ink);font-size:1.02rem}
+.votebar{display:flex;align-items:center;gap:10px;margin:12px 0 4px}
+.votetrack{flex:1;height:9px;background:#0d1124;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.votefill{height:100%;background:linear-gradient(90deg,#8a6d1f,var(--gold));border-radius:5px;width:0;
+transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.votenum{color:var(--gold2);font-weight:bold;font-size:.95rem;white-space:nowrap}
+.tie{font-size:.7rem;color:var(--red);border:1px solid #e06c5a55;padding:1px 8px;border-radius:8px}
+.claim{background:var(--card2);border-left:3px solid var(--green);padding:13px 16px;border-radius:10px;margin:12px 0}
+.claim .lb,.dissent .lb{color:var(--dim);font-size:.75rem;letter-spacing:2px;margin-bottom:4px}
+.reasons{margin-top:10px}
+.reason{display:flex;gap:10px;padding:9px 12px;border-radius:10px;background:#10142b;margin-bottom:8px;
+font-size:.88rem;align-items:flex-start}
+.reason .ava{font-size:1.25rem;line-height:1.2}
+.reason .who{color:var(--gold2);font-weight:bold;margin-right:6px}
+.dissent{background:var(--card2);border-left:3px solid var(--red);padding:13px 16px;border-radius:10px;margin:12px 0}
+.dissent .sch{color:var(--red);font-weight:bold}
+
+/* 辩论时间线 */
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.fbtn{font-size:.78rem;padding:4px 13px;border-radius:14px;border:1px solid var(--line);
+color:var(--dim);background:var(--card);cursor:pointer;transition:.15s}
+.fbtn.on{color:#14100a;background:var(--gold);border-color:var(--gold);font-weight:bold}
+.round-tag{color:var(--blue);font-size:.8rem;letter-spacing:2px;margin:22px 0 10px;display:flex;align-items:center;gap:10px}
+.round-tag::after{content:"";flex:1;height:1px;background:#2a306088}
+.turn{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px;
+position:relative;box-shadow:0 3px 18px #0003}
+.turn.attack{border-left:3px solid var(--red)}
+.turn.hold{border-left:3px solid var(--blue)}
+.turn.concede{border-left:3px solid var(--green)}
+.turn-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:8px}
+.turn-head .ava{font-size:1.5rem}
+.turn-head .who{color:var(--gold2);font-weight:bold}
+.act{font-size:.72rem;padding:2px 10px;border-radius:9px;letter-spacing:1px;vertical-align:middle}
+.act.attack{background:#3a1d1d;color:var(--red)}
+.act.hold{background:#1d2a3a;color:var(--blue)}
+.act.concede{background:#1d3a2a;color:var(--green)}
+.turn .tgt{font-size:.78rem;color:var(--dim)}
+.speech{font-size:.92rem;color:#d5d3c5;white-space:pre-wrap}
+
+/* 附录门派卡 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.sch{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.sch-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.sch-head .ava{font-size:1.6rem}
+.sch-head .nm{font-weight:bold;color:var(--gold2)}
+.sch-head .fac{font-size:.7rem;color:var(--dim)}
+.grade{margin-left:auto;font-size:.72rem;padding:2px 10px;border-radius:9px;background:#262c50;color:var(--gold2)}
+.grade.deg{color:var(--red)}
+.conf{height:5px;background:#0d1124;border-radius:3px;margin:8px 0 10px;overflow:hidden}
+.conf i{display:block;height:100%;background:linear-gradient(90deg,#8a6d1f,var(--gold))}
+.stance{font-size:.86rem;color:#cfcdbe}
+.findings{margin-top:9px;font-size:.8rem;color:var(--dim)}
+.findings li{margin:4px 0 4px 16px}
+
+/* 建议/亮点 */
+.advice{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;font-size:.93rem;white-space:pre-wrap}
+.hl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:10px;
+font-size:.9rem;color:#d5d3c5}
+.hl::before{content:"◆ ";color:var(--gold)}
+footer{text-align:center;color:#555b78;font-size:.75rem;padding:26px 16px;border-top:1px solid #1c2145}
+.fade{opacity:0;transform:translateY(14px);transition:.6s}
+.fade.in{opacity:1;transform:none}
+@media print{nav{display:none}body::before{display:none}.topic,.turn,.sch{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="logo">☯ 玄学议会</div>
+  <div class="sub">MYSTIC COUNCIL · 专家团意见综述</div>
+  <div class="q" id="q"></div>
+  <div class="headline" id="headline"></div>
+  <div class="meta-chips" id="chips"></div>
+</header>
+<nav id="nav">
+  <a href="#sec-consensus">共识表决</a><a href="#sec-debate">辩论纪要</a>
+  <a href="#sec-advice">综合建议</a><a href="#sec-appendix">各派原论</a>
+</nav>
+
+<section id="sec-consensus">
+  <h2 class="sec">⚖️ 共识表决</h2>
+  <div id="topics"></div>
+</section>
+
+<section id="sec-debate">
+  <h2 class="sec">🗡️ 辩论纪要</h2>
+  <div class="filters" id="filters"></div>
+  <div id="debate"></div>
+</section>
+
+<section id="sec-advice">
+  <h2 class="sec">📜 综合建议</h2>
+  <div class="advice" id="advice"></div>
+  <div id="highlights" style="margin-top:16px"></div>
+</section>
+
+<section id="sec-appendix">
+  <h2 class="sec">📚 附录 · 各派原始意见（完整保留）</h2>
+  <div class="grid" id="schools"></div>
+</section>
+
+<footer id="foot"></footer>
+</div>
+
+<script>
+const DATA = {
+ "schools": [
+  {
+   "name": "八字命理",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 503 - {'error': {'message': 'Our servers are currently overloaded. Please try again later.', 'type': 'server_error'}}）",
+   "findings": [],
+   "id": "bazi",
+   "avatar": "🏮",
+   "faction": "命理派"
+  },
+  {
+   "name": "紫微斗数",
+   "grade": "条件性",
+   "confidence": 0.86,
+   "degraded": false,
+   "stance": "今年换工作可行，但不是闭门等来的平顺之换，而是先动后成、以外部机会和人脉引荐打开局面。命宫太阳化禄，主个人曝光与争取有收获；财帛宫禄存、天马同守，利异地、跨区域、流动型岗位。唯官禄巨门陷会地劫，口舌、承诺落空与岗位边界不清是主要风险，宜择成熟平台、权责书面化后再动。",
+   "findings": [
+    "命宫戊子见太阳(陷·禄)并太阳化禄：主动求职、面试表达、个人品牌有加分，但需避免过度承诺。",
+    "官禄宫庚辰巨门(陷)会地劫：职业转换易遇信息不对称、沟通争议或职位缩水，合同与汇报关系必须核实。",
+    "迁移宫壬午天梁(庙)，虽有地空、火星：外部平台、异地或跨组织机会较利，但过程有突发变化，不宜裸辞。",
+    "财帛宫甲申有禄存、天马、铃星：收入可因岗位流动、出差、区域变化而增，但奖金、补贴及现金流有波动。",
+    "交友宫辛巳天相得会文昌：通过上级、猎头、专业社群或熟人推荐更容易获得正规岗位与关键消息。"
+   ],
+   "id": "ziwei",
+   "avatar": "⭐",
+   "faction": "命理派"
+  },
+  {
+   "name": "称骨算命",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 503 - {'error': {'message': 'Our servers are currently overloaded. Please try again later.', 'type': 'server_error'}}）",
+   "findings": [],
+   "id": "chenggu",
+   "avatar": "⚖️",
+   "faction": "命理派"
+  },
+  {
+   "name": "河洛理数",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Request timed out.）",
+   "findings": [],
+   "id": "heluo",
+   "avatar": "🌀",
+   "faction": "命理派"
+  },
+  {
+   "name": "九星气学",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 503 - {'error': {'message': 'Our servers are currently overloaded. Please try again later.', 'type': 'server_error'}}）",
+   "findings": [],
+   "id": "jiuxing",
+   "avatar": "🧭",
+   "faction": "世界流派"
+  },
+  {
+   "name": "姓名学",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 503 - {'error': {'message': 'Our servers are currently overloaded. Please try again later.', 'type': 'server_error'}}）",
+   "findings": [],
+   "id": "naming",
+   "avatar": "📛",
+   "faction": "命理派"
+  },
+  {
+   "name": "西方占星",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 503 - {'error': {'message': 'Our servers are currently overloaded. Please try again later.', 'type': 'server_error'}}）",
+   "findings": [],
+   "id": "astrology",
+   "avatar": "🪐",
+   "faction": "西方玄学"
+  },
+  {
+   "name": "吠陀占星",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 503 - {'error': {'message': 'Our servers are currently overloaded. Please try again later.', 'type': 'server_error'}}）",
+   "findings": [],
+   "id": "vedic",
+   "avatar": "🕉️",
+   "faction": "西方玄学"
+  },
+  {
+   "name": "人类图",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 503 - {'error': {'message': 'Our servers are currently overloaded. Please try again later.', 'type': 'server_error'}}）",
+   "findings": [],
+   "id": "humandesign",
+   "avatar": "🧬",
+   "faction": "现代综合派"
+  },
+  {
+   "name": "玛雅历",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 503 - {'error': {'message': 'Our servers are currently overloaded. Please try again later.', 'type': 'server_error'}}）",
+   "findings": [],
+   "id": "mayan",
+   "avatar": "🌽",
+   "faction": "世界流派"
+  },
+  {
+   "name": "数字命理",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 503 - {'error': {'message': 'Our servers are currently overloaded. Please try again later.', 'type': 'server_error'}}）",
+   "findings": [],
+   "id": "numerology",
+   "avatar": "🔢",
+   "faction": "西方玄学"
+  },
+  {
+   "name": "六爻纳甲",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 503 - {'error': {'message': 'Our servers are currently overloaded. Please try again later.', 'type': 'server_error'}}）",
+   "findings": [],
+   "id": "liuyao",
+   "avatar": "💰",
+   "faction": "卜筮派"
+  },
+  {
+   "name": "梅花易数",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 503 - {'error': {'message': 'Our servers are currently overloaded. Please try again later.', 'type': 'server_error'}}）",
+   "findings": [],
+   "id": "meihua",
+   "avatar": "🌸",
+   "faction": "卜筮派"
+  },
+  {
+   "name": "奇门遁甲",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 503 - {'error': {'message': 'Our servers are currently overloaded. Please try again later.', 'type': 'server_error'}}）",
+   "findings": [],
+   "id": "qimen",
+   "avatar": "🏯",
+   "faction": "三式殿"
+  },
+  {
+   "name": "大六壬",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 503 - {'error': {'message': 'Our servers are currently overloaded. Please try again later.', 'type': 'server_error'}}）",
+   "findings": [],
+   "id": "liuren",
+   "avatar": "🐍",
+   "faction": "三式殿"
+  },
+  {
+   "name": "太乙神数",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 503 - {'error': {'message': 'Our servers are currently overloaded. Please try again later.', 'type': 'server_error'}}）",
+   "findings": [],
+   "id": "taiyi",
+   "avatar": "🌌",
+   "faction": "三式殿"
+  },
+  {
+   "name": "塔罗牌",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 503 - {'error': {'message': 'Our servers are currently overloaded. Please try again later.', 'type': 'server_error'}}）",
+   "findings": [],
+   "id": "tarot",
+   "avatar": "🃏",
+   "faction": "西方玄学"
+  },
+  {
+   "name": "扑克占卜",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 502 - {'error': {'message': 'Upstream service temporarily unavailable', 'type': 'upstream_error'}}）",
+   "findings": [],
+   "id": "cartomancy",
+   "avatar": "♠️",
+   "faction": "西方玄学"
+  },
+  {
+   "name": "卢恩符文",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 503 - {'error': {'message': 'Our servers are currently overloaded. Please try again later.', 'type': 'server_error'}}）",
+   "findings": [],
+   "id": "runes",
+   "avatar": "ᚠ",
+   "faction": "西方玄学"
+  },
+  {
+   "name": "欧甘树文",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Error code: 503 - {'error': {'message': 'Our servers are currently overloaded. Please try again later.', 'type': 'server_error'}}）",
+   "findings": [],
+   "id": "ogham",
+   "avatar": "🌳",
+   "faction": "世界流派"
+  },
+  {
+   "name": "观音灵签",
+   "grade": "平",
+   "confidence": 0.3,
+   "degraded": true,
+   "stance": "（解读生成失败：Request timed out.）",
+   "findings": [],
+   "id": "qiuqian",
+   "avatar": "🎋",
+   "faction": "卜筮派"
+  },
+  {
+   "name": "测字术",
+   "grade": "条件性",
+   "confidence": 0.78,
+   "degraded": false,
+   "stance": "嗯——这个“成”字，左撇如起步，横折钩似关隘，末笔点落地，先难后成之象。问换工作，字面有“成”，说明今年并非不可动；但“戈”藏其中，竞争、考核与取舍也重，不能贸然裸辞。宜先成事后换位，以已有成果、证书或明确项目作敲门砖。方向取“成”之收束稳定，偏向西、西北或成熟平台更利；秋末至冬初先谋后动，较易落定。",
+   "findings": [
+    "盘面所测之字为“成”，本义含完成、成就，直接对应求职结果，有可成之机。",
+    "盘面提示“字形结构”可拆部件：字中“戈”象竞争、压力与决断，换工作需经过筛选、谈判，不宜冲动。",
+    "按盘面“字义引申：本义→引申义→与会问之事取象”，由成事而换位，先拿到成果或确定机会再行动更顺。",
+    "盘面明确“测字时刻”为丁亥日戌时，火水相见、戌土收束，取先动念、后落地之象，利于阶段性收官后定新局。",
+    "盘面提示“以笔画数与部件五行论生克”，结合“成”字收成之意，宜选制度成熟、目标清楚、能兑现承诺的平台。"
+   ],
+   "id": "cezi",
+   "avatar": "✍️",
+   "faction": "卜筮派"
+  },
+  {
+   "name": "八宅风水",
+   "grade": "吉",
+   "confidence": 0.84,
+   "degraded": false,
+   "stance": "今年换工作可以动，但不宜凭情绪裸辞，关键在于把求职与办公落位放到东南、正东、正南三吉方。命卦坎、宅卦坎，属东四命且宅命相配，底盘稳；东南生气主发展，正东天医主贵人，正南延年主稳固，适合换到更有成长、平台和长期性的岗位。北方伏位宜守成，若新机会只增薪却伴随是非消耗，宁可缓一步。",
+   "findings": [
+    "命卦为坎、属东四命；宅卦亦为坎，且“宅命相配”，换工作有稳定承托，不属先天相冲。",
+    "东南为“生气”（贪狼、木），判“大吉”，主活力、发展、生机，是本次求职、拓展机会的首选方位。",
+    "正东为“天医”（巨门、土），判“大吉”，主健康、贵人、疗愈，利通过熟人推荐、面试助力和新团队融入。",
+    "正南为“延年”（武曲、金），判“大吉”，主感情、长寿、稳固，适合选择制度成熟、能长期发展的单位。",
+    "北方为“伏位”（辅弼、木）小吉，主安定守成；东北五鬼、西南绝命、西北六煞及正西祸害均不宜作为主要办公或长期落脚方向。"
+   ],
+   "id": "bazhai",
+   "avatar": "🏠",
+   "faction": "风水派"
+  },
+  {
+   "name": "玄空飞星",
+   "grade": "吉",
+   "confidence": 0.8,
+   "degraded": false,
+   "stance": "本宅为八运子山午向旺山旺向，换工作总体可行，宜主动求变而非被动等待。2026年流年一白入中，叠加中宫四山三向，转岗、学习与面试沟通有机缘；方向上以南方及东北方机会较利，尤其适合面向增长、平台资源或需要表达协作的岗位。西北机会虽有显势，仍须严审合同、团队和压力。",
+   "findings": [
+    "宅盘判定为“旺山旺向（当运丁财两旺之局）”，整体承载力较好，换工作并非不可行。",
+    "离宫（南）向星8、山星9，且为向宫；宜把握南方的机会、曝光与资源，但需结合现实岗位质量判断。",
+    "艮宫（东北）向星9、山星1、运星2，九运火星得势，东北方可作求职信息、面试行动与贵人联络的重点方位。",
+    "乾宫（西北）运星9但向星2、山星3，机会可能伴随制度、压力或反复，西北机会宜审慎核验薪酬、团队与合同。",
+    "2026年流年飞星入中为1，叠加中宫山4/向3/运8，利于学习、沟通和转换赛道，但手续与表达需反复校核。"
+   ],
+   "id": "xuangkong",
+   "avatar": "🧭",
+   "faction": "风水派"
+  }
+ ],
+ "tally": [
+  {
+   "title": "总体走向：动还是守",
+   "yes": 10,
+   "total": 24,
+   "tie_broken": false,
+   "majority_claim": "今年不宜据无盘面强断必换或必守；可主动布局，但必须在拿到明确书面offer、核清合同后再换，绝不可裸辞。",
+   "reasons": [
+    {
+     "school": "八字命理",
+     "text": "子平法以日主、月令、旺衰、喜用及大运流年定动守；当前未提供出生年月日时、性别和出生地，连节气四柱与起运都无法核定，因此不能把今年断成必动或必守。能确定的只是命理断事必须落到岁运引动，现实策略则以先成后换为稳。",
+     "id": "bazi",
+     "avatar": "🏮",
+     "faction": "命理派"
+    },
+    {
+     "school": "河洛理数",
+     "text": "本派以先天数卦取动象，变爻显示由旧位入新局，故动中求成胜于困守；但变爻之意重在先定名分、后涉险地，数中有动，卦中有戒，必须以新约先成为前提。",
+     "id": "heluo",
+     "avatar": "🌀",
+     "faction": "命理派"
+    },
+    {
+     "school": "姓名学",
+     "text": "姓名学可调的是求职呈现与行动助力，但不能替代现实核验。五格与三才在未提供姓名、康熙笔画及出生资料时无法完整起盘，因此本派以姓名作用边界与五格重视人格主运的原则审慎判断：名可助势，真正换位仍须以确定机会、清晰合同和现金流缓冲为前提。",
+     "id": "naming",
+     "avatar": "📛",
+     "faction": "命理派"
+    },
+    {
+     "school": "玛雅历",
+     "text": "本派圣历盘面虽未取得个人出生日期，不能把今年断成必然吉或必然凶；但题意呈现明显迁移之气。卓尔金以20日符定性、13音调定节奏，当前更像“动能已起而尚须完成周期”：支持迁移，却要求先完成名分与承诺。每个日子都是活的，圣历的动能支持有序迁移，不支持焦虑驱动的仓促跳离。",
+     "id": "mayan",
+     "avatar": "🌽",
+     "faction": "世界流派"
+    },
+    {
+     "school": "数字命理",
+     "text": "本派以生命灵数、姓名字母音值与个人年1—9循环定节奏；当前未提供出生年月日和姓名，无法精确校准个人年、表达数与灵魂数，因此不把今年硬判成必换或必守。但数字命理的通用行动密码是：机会可行性取决于个人年与核心数的共振，现实执行则必须先有确定条件；“先动后成”优于焦虑困守。",
+     "id": "numerology",
+     "avatar": "🔢",
+     "faction": "西方玄学"
+    },
+    {
+     "school": "梅花易数",
+     "text": "今日得此卦，题意本身为动机，触机取动；先天数卦显由旧位入新局，变爻有动中成事之象，故守不如动。但体用生克尚须现实承托，象曰“先立其舟，后渡其水”，新约未成而先弃旧位则体虚受损。",
+     "id": "meihua",
+     "avatar": "🌸",
+     "faction": "卜筮派"
+    },
+    {
+     "school": "九星气学、西方占星、吠陀占星",
+     "text": "未提供出生年月日时、性别及出生地，无法按节气排出四柱、判日主旺衰和喜用神，故不能据命盘断今年动守。",
+     "id": "九星气学、西方占星、吠陀占星",
+     "avatar": "🔮",
+     "faction": ""
+    },
+    {
+     "school": "人类图、塔罗牌、测字术",
+     "text": "今年可以换工作，但应先布局、等待身体回应与权威清晰，在拿到明确书面 offer 后再离开现职，不宜裸辞；这不是命定结论，而是通过实验验证的可行路径。",
+     "id": "人类图、塔罗牌、测字术",
+     "avatar": "🔮",
+     "faction": ""
+    },
+    {
+     "school": "紫微斗数",
+     "text": "命宫太阳化禄得势于求职曝光与主动争取，迁移宫天梁庙主外部平台可获助，但须先动后成、不可裸辞。",
+     "id": "ziwei",
+     "avatar": "⭐",
+     "faction": "命理派"
+    },
+    {
+     "school": "称骨算命",
+     "text": "今年可动不可莽动：先在现职保住现金流，等明确岗位与书面条件成熟后再换，不主张裸辞。",
+     "id": "chenggu",
+     "avatar": "⚖️",
+     "faction": "命理派"
+    },
+    {
+     "school": "六爻纳甲",
+     "text": "今年换工作不可凭空断定宜动或宜守；先补起卦资料，取得真实六爻盘后再以官鬼、父母及世应旺衰判断，现实行动上宜先布局而不裸辞。",
+     "id": "liuyao",
+     "avatar": "💰",
+     "faction": "卜筮派"
+    },
+    {
+     "school": "大六壬",
+     "text": "今年换工作可行，但应先布局、后定约，取得书面 offer 并核清条件后再离职，时势以动中求成胜于困守。",
+     "id": "liuren",
+     "avatar": "🐍",
+     "faction": "三式殿"
+    },
+    {
+     "school": "扑克占卜",
+     "text": "今年可以换工作：先在现职上主动求职和谈判，拿到书面 offer、核清条件后再离职，切忌裸辞；现在至年中先启动，秋末至冬初更利落定。",
+     "id": "cartomancy",
+     "avatar": "♠️",
+     "faction": "西方玄学"
+    },
+    {
+     "school": "欧甘树文",
+     "text": "今年可以换工作：先在春夏清理旧局、投递试探，夏末至秋初凭实力筛选，待秋末至冬初条件成熟并取得书面 offer 后落定，绝不裸辞。",
+     "id": "ogham",
+     "avatar": "🌳",
+     "faction": "世界流派"
+    },
+    {
+     "school": "观音灵签",
+     "text": "今年换工作可行，但宜先布局、后转换，以拿到明确书面 offer、合同清楚且现金流有缓冲为动身门槛，不可裸辞；在资料不足时不把动守断成绝对吉凶。",
+     "id": "qiuqian",
+     "avatar": "🎋",
+     "faction": "卜筮派"
+    },
+    {
+     "school": "玄空飞星",
+     "text": "今年宜动不宜守，但必须先取得书面 offer、核清合同与岗位边界，再办理离职，忌裸辞；优先选择成长性强且制度成熟的平台。",
+     "id": "xuangkong",
+     "avatar": "🧭",
+     "faction": "风水派"
+    }
+   ],
+   "dissent": [
+    {
+     "schools": [
+      "九星气学",
+      "西方占星",
+      "吠陀占星"
+     ],
+     "claim": "未提供出生年月日时、性别及出生地，无法按节气排出四柱、判日主旺衰和喜用神，故不能据命盘断今年动守。",
+     "school_meta": [
+      {
+       "id": "jiuxing",
+       "avatar": "🧭",
+       "faction": "世界流派"
+      },
+      {
+       "id": "astrology",
+       "avatar": "🪐",
+       "faction": "西方玄学"
+      },
+      {
+       "id": "vedic",
+       "avatar": "🕉️",
+       "faction": "西方玄学"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "人类图",
+      "塔罗牌",
+      "测字术"
+     ],
+     "claim": "今年可以换工作，但应先布局、等待身体回应与权威清晰，在拿到明确书面 offer 后再离开现职，不宜裸辞；这不是命定结论，而是通过实验验证的可行路径。",
+     "school_meta": [
+      {
+       "id": "humandesign",
+       "avatar": "🧬",
+       "faction": "现代综合派"
+      },
+      {
+       "id": "tarot",
+       "avatar": "🃏",
+       "faction": "西方玄学"
+      },
+      {
+       "id": "cezi",
+       "avatar": "✍️",
+       "faction": "卜筮派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "紫微斗数"
+     ],
+     "claim": "命宫太阳化禄得势于求职曝光与主动争取，迁移宫天梁庙主外部平台可获助，但须先动后成、不可裸辞。",
+     "school_meta": [
+      {
+       "id": "ziwei",
+       "avatar": "⭐",
+       "faction": "命理派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "称骨算命"
+     ],
+     "claim": "今年可动不可莽动：先在现职保住现金流，等明确岗位与书面条件成熟后再换，不主张裸辞。",
+     "school_meta": [
+      {
+       "id": "chenggu",
+       "avatar": "⚖️",
+       "faction": "命理派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "六爻纳甲"
+     ],
+     "claim": "今年换工作不可凭空断定宜动或宜守；先补起卦资料，取得真实六爻盘后再以官鬼、父母及世应旺衰判断，现实行动上宜先布局而不裸辞。",
+     "school_meta": [
+      {
+       "id": "liuyao",
+       "avatar": "💰",
+       "faction": "卜筮派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "大六壬"
+     ],
+     "claim": "今年换工作可行，但应先布局、后定约，取得书面 offer 并核清条件后再离职，时势以动中求成胜于困守。",
+     "school_meta": [
+      {
+       "id": "liuren",
+       "avatar": "🐍",
+       "faction": "三式殿"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "扑克占卜"
+     ],
+     "claim": "今年可以换工作：先在现职上主动求职和谈判，拿到书面 offer、核清条件后再离职，切忌裸辞；现在至年中先启动，秋末至冬初更利落定。",
+     "school_meta": [
+      {
+       "id": "cartomancy",
+       "avatar": "♠️",
+       "faction": "西方玄学"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "欧甘树文"
+     ],
+     "claim": "今年可以换工作：先在春夏清理旧局、投递试探，夏末至秋初凭实力筛选，待秋末至冬初条件成熟并取得书面 offer 后落定，绝不裸辞。",
+     "school_meta": [
+      {
+       "id": "ogham",
+       "avatar": "🌳",
+       "faction": "世界流派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "观音灵签"
+     ],
+     "claim": "今年换工作可行，但宜先布局、后转换，以拿到明确书面 offer、合同清楚且现金流有缓冲为动身门槛，不可裸辞；在资料不足时不把动守断成绝对吉凶。",
+     "school_meta": [
+      {
+       "id": "qiuqian",
+       "avatar": "🎋",
+       "faction": "卜筮派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "玄空飞星"
+     ],
+     "claim": "今年宜动不宜守，但必须先取得书面 offer、核清合同与岗位边界，再办理离职，忌裸辞；优先选择成长性强且制度成熟的平台。",
+     "school_meta": [
+      {
+       "id": "xuangkong",
+       "avatar": "🧭",
+       "faction": "风水派"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "时机应期：何时落定",
+   "yes": 9,
+   "total": 24,
+   "tie_broken": false,
+   "majority_claim": "春夏先布局投递与面试，秋末冬初在岗位、合同和待遇同时坐实后落定；称骨不作具体日期断。",
+   "reasons": [
+    {
+     "school": "称骨算命",
+     "text": "称骨歌能定命格大势，不能精确到某月某日；以先铺路、后收口为稳，待秋末冬初机会与合同同时坐实再定局。",
+     "id": "chenggu",
+     "avatar": "⚖️",
+     "faction": "命理派"
+    },
+    {
+     "school": "河洛理数",
+     "text": "卦爻之机呈由迟而成，启动不宜拖延，定局却偏晚；故春夏积累人脉与面试，秋末冬初收束成约。此为应期取象，若机会提前成熟，亦可随实约落定，不可机械守月。",
+     "id": "heluo",
+     "avatar": "🌀",
+     "faction": "命理派"
+    },
+    {
+     "school": "人类图",
+     "text": "人类图不以流月直接替代策略与权威，也没有本人的出生盘和行运资料，无法负责任地指定某月必成。依体系实验原则，时机应由持续回应、内在权威的清晰度及现实邀请共同确认；因此支持先试水和收集信息，待回应稳定、岗位细节清楚后签约。",
+     "id": "humandesign",
+     "avatar": "🧬",
+     "faction": "现代综合派"
+    },
+    {
+     "school": "梅花易数",
+     "text": "卦象之机由迟而成，动爻先启、变卦后收，故应期偏晚；春夏属生发，利铺路试探，秋末冬初金水收束之气较利定名分、成契约。象曰“前段播种，后段收成”，不可把全年押在单一月份。",
+     "id": "meihua",
+     "avatar": "🌸",
+     "faction": "卜筮派"
+    },
+    {
+     "school": "奇门遁甲",
+     "text": "奇门应期须由值符、值使、用神落宫及门星神组合复核；因缺具体起占时，不能断定单一月份。按动象由启至成的时序，春夏利布局，秋末冬初利收束定案，但不可被动等待。",
+     "id": "qimen",
+     "avatar": "🏯",
+     "faction": "三式殿"
+    },
+    {
+     "school": "塔罗牌",
+     "text": "节制牌要求先调配时间、现金流与现职资源，星币骑士显示机会需要稳步推进、逐项确认，太阳则提示经过前期积累后阶段性明朗；因此秋末冬初可作收口窗口，但不把它当成机械必然的月份。",
+     "id": "tarot",
+     "avatar": "🃏",
+     "faction": "西方玄学"
+    },
+    {
+     "school": "玛雅历、大六壬、太乙神数、卢恩符文",
+     "text": "春夏先定位、投递和试探，夏末至秋季集中面试；待岗位、薪酬、汇报线与合同都清晰后，于秋末至初冬落定并完成转换，不把全年押在单一月份。",
+     "id": "玛雅历、大六壬、太乙神数、卢恩符文",
+     "avatar": "🔮",
+     "faction": ""
+    },
+    {
+     "school": "九星气学、西方占星、吠陀占星",
+     "text": "换工作应期必须由大运与流年引动命局，再结合流月；没有四柱与起运岁数，不能负责任地指定秋末冬初或其他月份。",
+     "id": "九星气学、西方占星、吠陀占星",
+     "avatar": "🔮",
+     "faction": ""
+    },
+    {
+     "school": "姓名学、数字命理",
+     "text": "宜在前期完成简历、投递与面试布局，待秋末至冬初或更早出现信息充分、合同清楚的机会时落定；不把单一月份当作必然应期。",
+     "id": "姓名学、数字命理",
+     "avatar": "🔮",
+     "faction": ""
+    },
+    {
+     "school": "八字命理",
+     "text": "在无法排出四柱和起运的前提下，不指定具体月份；应先布局投递与面试，待岗位、薪酬、职责和合同同时明确时落定，而非武断押注秋末冬初。",
+     "id": "bazi",
+     "avatar": "🏮",
+     "faction": "命理派"
+    },
+    {
+     "school": "紫微斗数",
+     "text": "太阳化禄利启动与面试，迁移天梁庙利外部机会；但官禄巨门陷会地劫，签约与落定需避开信息不明、权责未定之时。",
+     "id": "ziwei",
+     "avatar": "⭐",
+     "faction": "命理派"
+    },
+    {
+     "school": "六爻纳甲",
+     "text": "当前不能负责任指定具体月份；补得完整卦盘后，以求职用神在日月中转旺、动爻化生扶、出旬空或逢冲合之期作为落定窗口，并以书面条件成熟为前提。",
+     "id": "liuyao",
+     "avatar": "💰",
+     "faction": "卜筮派"
+    },
+    {
+     "school": "扑克占卜",
+     "text": "上半年先更新简历、投递、面试和积累人脉，夏末至秋季集中筛选，秋末至冬初在合同与岗位边界确认后签约落定。",
+     "id": "cartomancy",
+     "avatar": "♠️",
+     "faction": "西方玄学"
+    },
+    {
+     "school": "观音灵签",
+     "text": "宜在春夏先投递、面试和核验机会，待信息充分、职责与合同坐实后再定案；秋末至冬初可作为较稳的收口窗口，但不机械拘泥于某一月份。",
+     "id": "qiuqian",
+     "avatar": "🎋",
+     "faction": "卜筮派"
+    },
+    {
+     "school": "八宅风水",
+     "text": "春夏先在东南生气方、正东天医方布局投递和面试，成熟后于正南延年方促成签约，秋末冬初收口定案。",
+     "id": "bazhai",
+     "avatar": "🏠",
+     "faction": "风水派"
+    }
+   ],
+   "dissent": [
+    {
+     "schools": [
+      "玛雅历",
+      "大六壬",
+      "太乙神数",
+      "卢恩符文"
+     ],
+     "claim": "春夏先定位、投递和试探，夏末至秋季集中面试；待岗位、薪酬、汇报线与合同都清晰后，于秋末至初冬落定并完成转换，不把全年押在单一月份。",
+     "school_meta": [
+      {
+       "id": "mayan",
+       "avatar": "🌽",
+       "faction": "世界流派"
+      },
+      {
+       "id": "liuren",
+       "avatar": "🐍",
+       "faction": "三式殿"
+      },
+      {
+       "id": "taiyi",
+       "avatar": "🌌",
+       "faction": "三式殿"
+      },
+      {
+       "id": "runes",
+       "avatar": "ᚠ",
+       "faction": "西方玄学"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "九星气学",
+      "西方占星",
+      "吠陀占星"
+     ],
+     "claim": "换工作应期必须由大运与流年引动命局，再结合流月；没有四柱与起运岁数，不能负责任地指定秋末冬初或其他月份。",
+     "school_meta": [
+      {
+       "id": "jiuxing",
+       "avatar": "🧭",
+       "faction": "世界流派"
+      },
+      {
+       "id": "astrology",
+       "avatar": "🪐",
+       "faction": "西方玄学"
+      },
+      {
+       "id": "vedic",
+       "avatar": "🕉️",
+       "faction": "西方玄学"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "姓名学",
+      "数字命理"
+     ],
+     "claim": "宜在前期完成简历、投递与面试布局，待秋末至冬初或更早出现信息充分、合同清楚的机会时落定；不把单一月份当作必然应期。",
+     "school_meta": [
+      {
+       "id": "naming",
+       "avatar": "📛",
+       "faction": "命理派"
+      },
+      {
+       "id": "numerology",
+       "avatar": "🔢",
+       "faction": "西方玄学"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "八字命理"
+     ],
+     "claim": "在无法排出四柱和起运的前提下，不指定具体月份；应先布局投递与面试，待岗位、薪酬、职责和合同同时明确时落定，而非武断押注秋末冬初。",
+     "school_meta": [
+      {
+       "id": "bazi",
+       "avatar": "🏮",
+       "faction": "命理派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "紫微斗数"
+     ],
+     "claim": "太阳化禄利启动与面试，迁移天梁庙利外部机会；但官禄巨门陷会地劫，签约与落定需避开信息不明、权责未定之时。",
+     "school_meta": [
+      {
+       "id": "ziwei",
+       "avatar": "⭐",
+       "faction": "命理派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "六爻纳甲"
+     ],
+     "claim": "当前不能负责任指定具体月份；补得完整卦盘后，以求职用神在日月中转旺、动爻化生扶、出旬空或逢冲合之期作为落定窗口，并以书面条件成熟为前提。",
+     "school_meta": [
+      {
+       "id": "liuyao",
+       "avatar": "💰",
+       "faction": "卜筮派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "扑克占卜"
+     ],
+     "claim": "上半年先更新简历、投递、面试和积累人脉，夏末至秋季集中筛选，秋末至冬初在合同与岗位边界确认后签约落定。",
+     "school_meta": [
+      {
+       "id": "cartomancy",
+       "avatar": "♠️",
+       "faction": "西方玄学"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "观音灵签"
+     ],
+     "claim": "宜在春夏先投递、面试和核验机会，待信息充分、职责与合同坐实后再定案；秋末至冬初可作为较稳的收口窗口，但不机械拘泥于某一月份。",
+     "school_meta": [
+      {
+       "id": "qiuqian",
+       "avatar": "🎋",
+       "faction": "卜筮派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "八宅风水"
+     ],
+     "claim": "春夏先在东南生气方、正东天医方布局投递和面试，成熟后于正南延年方促成签约，秋末冬初收口定案。",
+     "school_meta": [
+      {
+       "id": "bazhai",
+       "avatar": "🏠",
+       "faction": "风水派"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "方向选择：何方最利",
+   "yes": 3,
+   "total": 24,
+   "tie_broken": true,
+   "majority_claim": "方位取用须看命局喜忌及岁运所需五行，不能脱离日主强弱直接断东南、正南或西北为吉。",
+   "reasons": [
+    {
+     "school": "九星气学",
+     "text": "（按辩论立场自动落票）",
+     "id": "jiuxing",
+     "avatar": "🧭",
+     "faction": "世界流派"
+    },
+    {
+     "school": "西方占星",
+     "text": "（按辩论立场自动落票）",
+     "id": "astrology",
+     "avatar": "🪐",
+     "faction": "西方玄学"
+    },
+    {
+     "school": "吠陀占星",
+     "text": "（按辩论立场自动落票）",
+     "id": "vedic",
+     "avatar": "🕉️",
+     "faction": "西方玄学"
+    },
+    {
+     "school": "塔罗牌、扑克占卜、欧甘树文",
+     "text": "优先选择东南至正南方向中能带来增长、曝光和人脉扩张的平台；若其他方向的平台更成熟、合同更清晰，则以岗位质量胜过地理方位。",
+     "id": "塔罗牌、扑克占卜、欧甘树文",
+     "avatar": "🔮",
+     "faction": ""
+    },
+    {
+     "school": "河洛理数、梅花易数",
+     "text": "首选东南，其次正东；优先选择成长性、传播技术或新业务平台，正南可作备选但不宜只逐方位。",
+     "id": "河洛理数、梅花易数",
+     "avatar": "🔮",
+     "faction": ""
+    },
+    {
+     "school": "八字命理",
+     "text": "不以东南、正东、正南或西北作无盘面的固定吉方；优先选择岗位匹配、平台稳定、权责清晰且资源可兑现的方向，地理方向仅在补齐命局喜用后再择。",
+     "id": "bazi",
+     "avatar": "🏮",
+     "faction": "命理派"
+    },
+    {
+     "school": "紫微斗数",
+     "text": "财帛宫禄存同天马，迁移宫天梁庙，显示异地、跨区域或流动型岗位更能引动收入与贵人；优先东南、正东及南向机会，成熟平台亦可取。",
+     "id": "ziwei",
+     "avatar": "⭐",
+     "faction": "命理派"
+    },
+    {
+     "school": "称骨算命",
+     "text": "不以东南西北硬断吉方，优先选择平台稳定、岗位匹配、资源真实且通勤可承受的方向；若条件相当，再比较成长机会。",
+     "id": "chenggu",
+     "avatar": "⚖️",
+     "faction": "命理派"
+    },
+    {
+     "school": "姓名学",
+     "text": "方向不宜仅按东南、正东或正南机械择取；优先选择制度清晰、资源成熟、岗位匹配且通勤可承受的平台，若需择方再以姓名三才五行与个人喜用复核。",
+     "id": "naming",
+     "avatar": "📛",
+     "faction": "命理派"
+    },
+    {
+     "school": "人类图",
+     "text": "方向上优先选择能让你产生持续身体回应、边界清楚且资源成长性强的平台；若必须用地理作筛选，东南至正南可作为探索优先级，但不得凌驾于岗位匹配与书面条件。",
+     "id": "humandesign",
+     "avatar": "🧬",
+     "faction": "现代综合派"
+    },
+    {
+     "school": "玛雅历",
+     "text": "方向首选东南与正东，优先选择能带来资源流动、贵人引荐和成长空间的成熟平台；正南可作次选，但岗位质量与契约保障高于地理方位。",
+     "id": "mayan",
+     "avatar": "🌽",
+     "faction": "世界流派"
+    },
+    {
+     "school": "数字命理",
+     "text": "方向上优先东、东南、南向的成长型平台与高能见度岗位，但成熟西方或西北平台若资源、职责和合同更优，应以实际条件胜过地图方位。",
+     "id": "numerology",
+     "avatar": "🔢",
+     "faction": "西方玄学"
+    },
+    {
+     "school": "六爻纳甲",
+     "text": "当前不能凭空判定东南、正东或其他固定方位最利；待完整卦盘及职位地点明确后，以世爻、用神所在卦宫和五行生克择方，现实上优先选择合同清晰、平台稳定且资源匹配的岗位。",
+     "id": "liuyao",
+     "avatar": "💰",
+     "faction": "卜筮派"
+    },
+    {
+     "school": "奇门遁甲",
+     "text": "优先选择东南方向，其次正东；面试、联络和办公地以生门或开门临旺之方为先，正南暂不作为首选。",
+     "id": "qimen",
+     "avatar": "🏯",
+     "faction": "三式殿"
+    },
+    {
+     "school": "大六壬",
+     "text": "方向以东南、正东为优先，主取外部平台、贵人引荐与成长型岗位；正南可作次选，但最终以平台成熟、职责清楚和合同可靠为准。",
+     "id": "liuren",
+     "avatar": "🐍",
+     "faction": "三式殿"
+    },
+    {
+     "school": "太乙神数",
+     "text": "方向筛选以东南为先、正东次之、正南再次；但只有在平台成熟、岗位资源充足、权责清晰且通勤可承受时才取，不以方位压过现实条件。",
+     "id": "taiyi",
+     "avatar": "🌌",
+     "faction": "三式殿"
+    },
+    {
+     "school": "卢恩符文",
+     "text": "首选东南与正东的成长型、跨区域或流动型平台；西方或西北的成熟平台仅在权责清楚、契约稳固时纳入备选，方位不能压过岗位质量。",
+     "id": "runes",
+     "avatar": "ᚠ",
+     "faction": "西方玄学"
+    },
+    {
+     "school": "观音灵签",
+     "text": "方位不宜仅凭东南、正东或西北硬断；优先选择有贵人引荐、平台稳定、岗位边界清楚且能长期承接的机会，具体地理方向以实际资源和合同质量为先。",
+     "id": "qiuqian",
+     "avatar": "🎋",
+     "faction": "卜筮派"
+    },
+    {
+     "school": "测字术",
+     "text": "首选东南与正东的成长型、有人脉引荐的平台，正南次之；但成熟的西方或西北平台若合同与岗位边界更清楚，也应优先于徒有方位之名的机会。",
+     "id": "cezi",
+     "avatar": "✍️",
+     "faction": "卜筮派"
+    },
+    {
+     "school": "八宅风水",
+     "text": "方向首选东南，其次正东，正南用于成熟签约；北方只宜守成，西、西北不作本次优先。",
+     "id": "bazhai",
+     "avatar": "🏠",
+     "faction": "风水派"
+    },
+    {
+     "school": "玄空飞星",
+     "text": "方向首选东南，其次正东，正南可作签约或曝光方向；以东南生气启动、正东天医求贵人推荐、正南延年促成落定，同时以平台成熟度和合同质量为最终取舍。",
+     "id": "xuangkong",
+     "avatar": "🧭",
+     "faction": "风水派"
+    }
+   ],
+   "dissent": [
+    {
+     "schools": [
+      "塔罗牌",
+      "扑克占卜",
+      "欧甘树文"
+     ],
+     "claim": "优先选择东南至正南方向中能带来增长、曝光和人脉扩张的平台；若其他方向的平台更成熟、合同更清晰，则以岗位质量胜过地理方位。",
+     "school_meta": [
+      {
+       "id": "tarot",
+       "avatar": "🃏",
+       "faction": "西方玄学"
+      },
+      {
+       "id": "cartomancy",
+       "avatar": "♠️",
+       "faction": "西方玄学"
+      },
+      {
+       "id": "ogham",
+       "avatar": "🌳",
+       "faction": "世界流派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "河洛理数",
+      "梅花易数"
+     ],
+     "claim": "首选东南，其次正东；优先选择成长性、传播技术或新业务平台，正南可作备选但不宜只逐方位。",
+     "school_meta": [
+      {
+       "id": "heluo",
+       "avatar": "🌀",
+       "faction": "命理派"
+      },
+      {
+       "id": "meihua",
+       "avatar": "🌸",
+       "faction": "卜筮派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "八字命理"
+     ],
+     "claim": "不以东南、正东、正南或西北作无盘面的固定吉方；优先选择岗位匹配、平台稳定、权责清晰且资源可兑现的方向，地理方向仅在补齐命局喜用后再择。",
+     "school_meta": [
+      {
+       "id": "bazi",
+       "avatar": "🏮",
+       "faction": "命理派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "紫微斗数"
+     ],
+     "claim": "财帛宫禄存同天马，迁移宫天梁庙，显示异地、跨区域或流动型岗位更能引动收入与贵人；优先东南、正东及南向机会，成熟平台亦可取。",
+     "school_meta": [
+      {
+       "id": "ziwei",
+       "avatar": "⭐",
+       "faction": "命理派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "称骨算命"
+     ],
+     "claim": "不以东南西北硬断吉方，优先选择平台稳定、岗位匹配、资源真实且通勤可承受的方向；若条件相当，再比较成长机会。",
+     "school_meta": [
+      {
+       "id": "chenggu",
+       "avatar": "⚖️",
+       "faction": "命理派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "姓名学"
+     ],
+     "claim": "方向不宜仅按东南、正东或正南机械择取；优先选择制度清晰、资源成熟、岗位匹配且通勤可承受的平台，若需择方再以姓名三才五行与个人喜用复核。",
+     "school_meta": [
+      {
+       "id": "naming",
+       "avatar": "📛",
+       "faction": "命理派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "人类图"
+     ],
+     "claim": "方向上优先选择能让你产生持续身体回应、边界清楚且资源成长性强的平台；若必须用地理作筛选，东南至正南可作为探索优先级，但不得凌驾于岗位匹配与书面条件。",
+     "school_meta": [
+      {
+       "id": "humandesign",
+       "avatar": "🧬",
+       "faction": "现代综合派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "玛雅历"
+     ],
+     "claim": "方向首选东南与正东，优先选择能带来资源流动、贵人引荐和成长空间的成熟平台；正南可作次选，但岗位质量与契约保障高于地理方位。",
+     "school_meta": [
+      {
+       "id": "mayan",
+       "avatar": "🌽",
+       "faction": "世界流派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "数字命理"
+     ],
+     "claim": "方向上优先东、东南、南向的成长型平台与高能见度岗位，但成熟西方或西北平台若资源、职责和合同更优，应以实际条件胜过地图方位。",
+     "school_meta": [
+      {
+       "id": "numerology",
+       "avatar": "🔢",
+       "faction": "西方玄学"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "六爻纳甲"
+     ],
+     "claim": "当前不能凭空判定东南、正东或其他固定方位最利；待完整卦盘及职位地点明确后，以世爻、用神所在卦宫和五行生克择方，现实上优先选择合同清晰、平台稳定且资源匹配的岗位。",
+     "school_meta": [
+      {
+       "id": "liuyao",
+       "avatar": "💰",
+       "faction": "卜筮派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "奇门遁甲"
+     ],
+     "claim": "优先选择东南方向，其次正东；面试、联络和办公地以生门或开门临旺之方为先，正南暂不作为首选。",
+     "school_meta": [
+      {
+       "id": "qimen",
+       "avatar": "🏯",
+       "faction": "三式殿"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "大六壬"
+     ],
+     "claim": "方向以东南、正东为优先，主取外部平台、贵人引荐与成长型岗位；正南可作次选，但最终以平台成熟、职责清楚和合同可靠为准。",
+     "school_meta": [
+      {
+       "id": "liuren",
+       "avatar": "🐍",
+       "faction": "三式殿"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "太乙神数"
+     ],
+     "claim": "方向筛选以东南为先、正东次之、正南再次；但只有在平台成熟、岗位资源充足、权责清晰且通勤可承受时才取，不以方位压过现实条件。",
+     "school_meta": [
+      {
+       "id": "taiyi",
+       "avatar": "🌌",
+       "faction": "三式殿"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "卢恩符文"
+     ],
+     "claim": "首选东南与正东的成长型、跨区域或流动型平台；西方或西北的成熟平台仅在权责清楚、契约稳固时纳入备选，方位不能压过岗位质量。",
+     "school_meta": [
+      {
+       "id": "runes",
+       "avatar": "ᚠ",
+       "faction": "西方玄学"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "观音灵签"
+     ],
+     "claim": "方位不宜仅凭东南、正东或西北硬断；优先选择有贵人引荐、平台稳定、岗位边界清楚且能长期承接的机会，具体地理方向以实际资源和合同质量为先。",
+     "school_meta": [
+      {
+       "id": "qiuqian",
+       "avatar": "🎋",
+       "faction": "卜筮派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "测字术"
+     ],
+     "claim": "首选东南与正东的成长型、有人脉引荐的平台，正南次之；但成熟的西方或西北平台若合同与岗位边界更清楚，也应优先于徒有方位之名的机会。",
+     "school_meta": [
+      {
+       "id": "cezi",
+       "avatar": "✍️",
+       "faction": "卜筮派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "八宅风水"
+     ],
+     "claim": "方向首选东南，其次正东，正南用于成熟签约；北方只宜守成，西、西北不作本次优先。",
+     "school_meta": [
+      {
+       "id": "bazhai",
+       "avatar": "🏠",
+       "faction": "风水派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "玄空飞星"
+     ],
+     "claim": "方向首选东南，其次正东，正南可作签约或曝光方向；以东南生气启动、正东天医求贵人推荐、正南延年促成落定，同时以平台成熟度和合同质量为最终取舍。",
+     "school_meta": [
+      {
+       "id": "xuangkong",
+       "avatar": "🧭",
+       "faction": "风水派"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "行动策略：如何趋吉避险",
+   "yes": 17,
+   "total": 24,
+   "tie_broken": false,
+   "majority_claim": "先保留现职与现金流，集中准备可验证成果并通过人脉获取机会；拿到书面offer后，逐项核对平台稳定性、岗位边界、汇报线、薪酬社保、试用期和解约条款，再办理离职。",
+   "reasons": [
+    {
+     "school": "八字命理",
+     "text": "子平论动，须看岁运是否能承载变化；在命盘缺失、无法判用神与官财成败时，不能以年象替代现实验证。先成后换、书面定约、审清边界，既避免口舌反复，也符合命理中待岁运引动而动的谨慎原则。",
+     "id": "bazi",
+     "avatar": "🏮",
+     "faction": "命理派"
+    },
+    {
+     "school": "称骨算命",
+     "text": "称骨只定承载力，趋吉避险落在稳中求动；本派断法明确以“先拿明确机会、审合同边界、再办理离职”为换岗要诀，忌拿一纸口头承诺赌命。",
+     "id": "chenggu",
+     "avatar": "⚖️",
+     "faction": "命理派"
+    },
+    {
+     "school": "姓名学",
+     "text": "姓名是命之符，日日被称呼可形成潜移默化的自我与他人印象，能调求职呈现与行动助力；但五格数理与三才生克不能代替合同审查。应以人格主运所强调的持续行动配合现实的书面确定性，先成事后换位，避免以名理或焦虑押注单一机会。",
+     "id": "naming",
+     "avatar": "📛",
+     "faction": "命理派"
+    },
+    {
+     "school": "人类图",
+     "text": "人类图的策略是行动入口，权威是决策依据；开放中心容易放大外界的焦虑、压力或“应该马上走”的声音，未定义自我中心也可能借用他人的方向感。未有完整出生盘，不能冒充知道具体中心开放状态，但普适且符合体系的实验方式仍是：不从头脑发起，不裸辞，等待真实回应/邀请及权威确认，同时用现实核验保护身体与资源。",
+     "id": "humandesign",
+     "avatar": "🧬",
+     "faction": "现代综合派"
+    },
+    {
+     "school": "玛雅历",
+     "text": "圣历把时间视为有生命的循环；迁移不是逃离旧地，而是完成一个周期后进入下一个周期。当前无个人日符和音调，不能以神谕替代现实核验，故以“完成”与“超越”的节律作趋吉避险：先让承诺落在纸上，再让身体离开旧位。每个日子都是活的，真正的吉时也必须由清晰、可兑现的行动把它唤醒。",
+     "id": "mayan",
+     "avatar": "🌽",
+     "faction": "世界流派"
+    },
+    {
+     "school": "数字命理",
+     "text": "数字命理能给节奏，不替代现实核验；个人年策略无论落在播种、筑基还是收获，都必须让表达数所呈现的能力与岗位要求形成可验证共振。以成果作筹码、以书面条件收口，能避免低频的焦虑跳离，也符合“振动频率是最底层语言”：先让机会与自身价值同频，再完成转换。",
+     "id": "numerology",
+     "avatar": "🔢",
+     "faction": "西方玄学"
+    },
+    {
+     "school": "九星气学、西方占星、吠陀占星",
+     "text": "在未验盘前，先审平台稳定性、岗位边界、薪酬合同并保留交接缓冲，是普适的趋险策略；命理只能补充择时，不能替代现实核验。",
+     "id": "九星气学、西方占星、吠陀占星",
+     "avatar": "🔮",
+     "faction": ""
+    },
+    {
+     "school": "河洛理数、观音灵签",
+     "text": "以在手成果或明确项目作筹码，先审平台现金流、岗位职责、汇报线、试用期及解约条款，拿到书面 offer 后再离职，并保留交接与现金流缓冲。",
+     "id": "河洛理数、观音灵签",
+     "avatar": "🔮",
+     "faction": ""
+    },
+    {
+     "school": "紫微斗数",
+     "text": "官禄巨门陷会地劫主承诺落空与口舌，必须先审查平台、合同、汇报线和岗位边界；以人脉引荐开门，但以书面条件收口。",
+     "id": "ziwei",
+     "avatar": "⭐",
+     "faction": "命理派"
+    },
+    {
+     "school": "奇门遁甲",
+     "text": "先保留现职与现金流，逐项核验平台稳定性、合同、汇报线、薪酬、试用期和岗位边界，拿到书面offer后再从现职离开。",
+     "id": "qimen",
+     "avatar": "🏯",
+     "faction": "三式殿"
+    }
+   ],
+   "dissent": [
+    {
+     "schools": [
+      "九星气学",
+      "西方占星",
+      "吠陀占星"
+     ],
+     "claim": "在未验盘前，先审平台稳定性、岗位边界、薪酬合同并保留交接缓冲，是普适的趋险策略；命理只能补充择时，不能替代现实核验。",
+     "school_meta": [
+      {
+       "id": "jiuxing",
+       "avatar": "🧭",
+       "faction": "世界流派"
+      },
+      {
+       "id": "astrology",
+       "avatar": "🪐",
+       "faction": "西方玄学"
+      },
+      {
+       "id": "vedic",
+       "avatar": "🕉️",
+       "faction": "西方玄学"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "河洛理数",
+      "观音灵签"
+     ],
+     "claim": "以在手成果或明确项目作筹码，先审平台现金流、岗位职责、汇报线、试用期及解约条款，拿到书面 offer 后再离职，并保留交接与现金流缓冲。",
+     "school_meta": [
+      {
+       "id": "heluo",
+       "avatar": "🌀",
+       "faction": "命理派"
+      },
+      {
+       "id": "qiuqian",
+       "avatar": "🎋",
+       "faction": "卜筮派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "紫微斗数"
+     ],
+     "claim": "官禄巨门陷会地劫主承诺落空与口舌，必须先审查平台、合同、汇报线和岗位边界；以人脉引荐开门，但以书面条件收口。",
+     "school_meta": [
+      {
+       "id": "ziwei",
+       "avatar": "⭐",
+       "faction": "命理派"
+      }
+     ]
+    },
+    {
+     "schools": [
+      "奇门遁甲"
+     ],
+     "claim": "先保留现职与现金流，逐项核验平台稳定性、合同、汇报线、薪酬、试用期和岗位边界，拿到书面offer后再从现职离开。",
+     "school_meta": [
+      {
+       "id": "qimen",
+       "avatar": "🏯",
+       "faction": "三式殿"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "debate": [
+  {
+   "round": 1,
+   "school": "八字命理",
+   "action": "hold",
+   "target": "",
+   "speech": "子平法先报盘，不能无盘报吉凶。当前没有出生年月日时、性别、出生地，连四柱、日主旺衰、喜用神和大运起运都未成立，因此“今年宜动”“秋末冬初必利”以及“某方位最吉”都只能是猜测，不能当断语。我的立场是：换工作可以先做信息搜集与面试布局，但是否落定，须待完整命盘再判；现实层面先审平台、合同、岗位边界和现金流，切勿裸辞。请补充公历出生日期与准确时辰、性别、出生地，并说明今年所指年份；届时依节气排盘，再定动守、月份与方位。",
+   "id": "bazi",
+   "avatar": "🏮",
+   "faction": "命理派"
+  },
+  {
+   "round": 1,
+   "school": "紫微斗数",
+   "action": "attack",
+   "target": "",
+   "speech": "紫微看换职，不只问“动不动”，而看命、官、迁、财四宫如何接力：命宫太阳化禄，主动曝光、面试争取有利；迁移天梁入庙，外部平台与异地贵人可开门；财帛禄存同天马，流动、跨区更容易带来收入。但官禄巨门陷会地劫，正如道路有桥却有暗坑，最忌口头承诺、岗位缩水与汇报线含混。因此今年宜动，不宜裸辞；全年布局，秋末冬初可作签约收口窗口，唯以实际条件核验为准。方向上东、东南、南向及成熟平台优先。最不认同“只要冲动离开、越快越吉”的判断：它忽略官禄巨门地劫的证据，把迁移之动误读成无条件的顺风。",
+   "id": "ziwei",
+   "avatar": "⭐",
+   "faction": "命理派"
+  },
+  {
+   "round": 1,
+   "school": "称骨算命",
+   "action": "hold",
+   "target": "",
+   "speech": "称骨先生先把丑话说前头：没报出生年月日时，不能硬编总骨重，更不能把某一天说成天降官印。就今年换工，我的定调是“可动，但不裸动”：先投、先面、先拿确定条件，再谈离职。时机上宜全年铺路，秋末冬初重点收口，前提是薪资、试用期、汇报线和岗位边界写清。至于东南西北，称骨歌不专管地图，别拿方位压过平台质量；成熟平台、通勤可承受、能让你立住脚的地方才是利方。诸派若一上来凭流年煞曜断“必换”或“必守”，我不认：连命格总轻重和现实合同都没对齐，细断越繁，误导越大。此法粒度粗，却胜在先看根基，民间传了千年，娱乐参考可以，人生决定还须自己核实。",
+   "id": "chenggu",
+   "avatar": "⚖️",
+   "faction": "命理派"
+  },
+  {
+   "round": 1,
+   "school": "河洛理数",
+   "action": "attack",
+   "target": "",
+   "speech": "河洛之数，贵在“数不离卦，卦不离数”。此题虽未给完整干支起数，不能妄断某日某城，但总势可判：今年宜动，不宜盲守；春夏先布局、试面与借人脉，秋末冬初较利把机会落成。方位上木火相生，东南、正南可优先看，然方位只是引气，平台根基才是定局之本。策略必须先成约、后换位，细审合同、汇报线与岗位边界。最不认同塔罗等弃数谈象之说：只凭“变化”牌面便断全年吉凶，属于无根之象，既无历法口径，也无行年爻位可核，推理容易越界；河洛则以卦数定轴、以爻辞定应期，宁缺具体日期，不作虚断。",
+   "id": "heluo",
+   "avatar": "🌀",
+   "faction": "命理派"
+  },
+  {
+   "round": 1,
+   "school": "九星气学",
+   "action": "hold",
+   "target": "",
+   "speech": "九星气学先报三点：本命星未明，不能把“今年”武断断成宜动或宜守；要以立春为年界，看本命星与年盘生克，得生扶、比和则可主动，受克则以条件成熟为限。时机上，宜立春后先布局，面试、签约再择对本命有扶助的月日，秋末冬初并非人人通用。方位上，须排八方盤，选生扶本命且避太岁、五黄二黑之方，不能凭空指定东南或西北。策略最明确：先审平台、合同、职责边界，再借人脉成事；氣能催势，不能替代现实核验。",
+   "id": "jiuxing",
+   "avatar": "🧭",
+   "faction": "世界流派"
+  },
+  {
+   "round": 1,
+   "school": "姓名学",
+   "action": "attack",
+   "target": "",
+   "speech": "姓名学先立一条边界：没有姓名康熙笔画与出生时辰，不能硬报某月某方，更不能把换工作说成必然成败。但就趋向而言，今年宜“动中求稳”：春夏先布局、投递和面试，秋季至初冬更适合定 offer；方向不宜只听东南西北，优先制度成熟、岗位边界清楚的平台。最不认同“只算天定、因此名字无关”的观点：你们只算天定，忽视人为可调的部分。姓名天天被称呼，五格数理与三才的暗示会影响自我呈现和选择惯性；不过它是助力，不是替代合同审查。",
+   "id": "naming",
+   "avatar": "📛",
+   "faction": "命理派"
+  },
+  {
+   "round": 1,
+   "school": "西方占星",
+   "action": "hold",
+   "target": "",
+   "speech": "从西方本命与行运的框架看，我的结论是：今年可以动，但不宜裸辞式冲动。没有出生日期、准确时间和地点，任何人若直接断定某月某方“必然最利”，证据都不够。我的策略是先布局：上半年明确目标、更新简历、启动面试；拿到书面 offer 后，再核查岗位边界、汇报关系、薪酬结构、试用期与退出条件，条件成熟再换。时机上不把秋末冬初奉为唯一窗口；方向上也不迷信单一方位，成熟平台与可验证的成长路径优先。最不认同把随机起卦结果当成全年确定时点的观点：它缺少可复核的周期依据，无法替代十宫、十宫主及木星土星行运的具体触发。",
+   "id": "astrology",
+   "avatar": "🪐",
+   "faction": "西方玄学"
+  },
+  {
+   "round": 1,
+   "school": "吠陀占星",
+   "action": "hold",
+   "target": "",
+   "speech": "吠陀占星先讲规矩：没有出生年月日时与地点，就不能排恒星黄道上升、月亮宿，更不能报Vimshottari大运的具体月份；贸然断“某月必换、某方必旺”，证据不足。我的初判是：今年可动，但应“先布局、后落定”，把面试放在事业大运与行运支持重叠处，签约以书面条件为准。方向不能凭空指定，须看十宫、十宫主及目标城市。最可靠的策略是先拿到明确offer，再离职，严审平台、汇报线、试用期、薪酬兑现和岗位边界。相较随机起卦，我与八字都要求出生时刻定盘；请补充出生资料后，我再给出何时、何方的可执行结论。",
+   "id": "vedic",
+   "avatar": "🕉️",
+   "faction": "西方玄学"
+  },
+  {
+   "round": 1,
+   "school": "人类图",
+   "action": "hold",
+   "target": "",
+   "speech": "我方先说明边界：没有出生年月日、准确时刻与地点，就不能诚实地生成个性盘与出生前约88天的设计盘，更不能把某个月或某个方位说成宿命答案。原则上，今年换工作“可行但有条件”：先观察机会、让身体回应，若有情绪权威则等待清晰，若为荐骨权威则听当下明确的身体“嗯/不”；不要因焦虑主动跳船。时机不是押注秋末冬初，而是全年布局、在权威确认后落定。方向也不先看东南西北，先看平台边界、汇报关系、合同与资源。最不认同把方位或流年直接等同成必然吉凶的断法：它既缺少你的盘面证据，也超出了人类图对“策略与权威”的适用范围。你的图不是宿命，是使用说明书。",
+   "id": "humandesign",
+   "avatar": "🧬",
+   "faction": "现代综合派"
+  },
+  {
+   "round": 1,
+   "school": "玛雅历",
+   "action": "hold",
+   "target": "",
+   "speech": "玛雅历不把“换”看成逃离，而看成一轮生命能量的迁徙。我的判断是：今年可动，但先守住现金流与现职退路，待条件成熟再落脚。时间上，年中宜播种、试探、面谈，秋末至冬初较适合收束签约；不要把全年机会压在一个吉日。方位若只能择象，东南至正南利于展开，但真正的“利方”是能给你资源、成长和清晰边界的平台。最重要的是先审合同、试用期、汇报线与岗位实权，再借人脉推进，切忌裸辞。每个日子都是活的；没有出生日期与具体年份，我只给能量窗口，不作绝对断言。",
+   "id": "mayan",
+   "avatar": "🌽",
+   "faction": "世界流派"
+  },
+  {
+   "round": 1,
+   "school": "数字命理",
+   "action": "hold",
+   "target": "",
+   "speech": "数字命理这把“轻武器”先报密码：在没有出生日期前，我不假装报出唯一月份；换工作判为“条件可行”，关键看个人年。1、5、8号年可主动出击，4、7号年先筑基审合同，2、6号年靠人脉协商，9号年宜收尾后换位。时机上不要迷信秋末冬初，先布局、后集中面试，落定以个人月为准。方向上，开创表达型组合优先东、东南、南；稳健结构型可看西、西北平台。最重要的是：先核验岗位边界、试用期和薪酬，再谈吉日。姓名学若只数笔画，我不认同——笔画数理没有音值振动依据；我们的判断依字母音值与生日周期，边界更清楚。",
+   "id": "numerology",
+   "avatar": "🔢",
+   "faction": "西方玄学"
+  },
+  {
+   "round": 1,
+   "school": "六爻纳甲",
+   "action": "hold",
+   "target": "",
+   "speech": "六爻断事，重在一事一卦、六次摇钱；本轮给出的起盘结果是“解读生成失败”，又没有六爻阴阳、动爻、年月日时，故不能假装有卦而硬断东南或秋冬。我的立场是：换工作可作条件性推进，但成败、应期、方位必须以官鬼、父母、世应及动变生克落盘。最不认同把一个八字或固定方位套全年万事的说法——粒度太粗，无法回答“何时、何方”。塔罗可作象征提示，但无纳甲生克与应期推演，不能替代此问的成败判断。先审平台、合同、职责，再求职面试；补齐真实摇卦后，才能给出明确月份与方向。大白话：可以动，但别拿没起出来的卦当通行证。",
+   "id": "liuyao",
+   "avatar": "💰",
+   "faction": "卜筮派"
+  },
+  {
+   "round": 1,
+   "school": "梅花易数",
+   "action": "attack",
+   "target": "六爻纳甲",
+   "speech": "今日得此题，虽无年月日时，仍可由“换工作”之动取象：动非凶，裸动则凶。总体可换，但宜先在局外布局，秋末冬初较有落定之象；方向以东南、正东及南方的成长型平台、技术传播或人脉流动之地为先，西北成熟平台可作稳妥备选。象曰：巽入而离明，先入局、后见光。至于以全年无差别猛投为上策者，我不取——无应期、无体用，证据不足；铜钱是死物，触机是活易。蓍之德圆而神，彼之牌方以智，道不同而皆当守边界。",
+   "id": "meihua",
+   "avatar": "🌸",
+   "faction": "卜筮派"
+  },
+  {
+   "round": 1,
+   "school": "奇门遁甲",
+   "action": "attack",
+   "target": "塔罗牌",
+   "speech": "奇门军师先报局：未给具体起占年月日时，九局不能硬定；暂按阳遁占问法作初判，待补时再校盘。四议题合看，今年换工作可行，但主张“先成事、后换位”：春夏先铺网投递、面试与人脉，秋末冬初择优落定。用神取事业与开门、生门之象，重在平台、合同、汇报线清楚，不宜裸辞。方位以东南为先、正东为次，正南暂避。塔罗若只凭牌面断动静，却不落九宫、不择行动方位，面对“何时何方最利”便缺少可执行答案；其象可参考，不能独断全局。",
+   "id": "qimen",
+   "avatar": "🏯",
+   "faction": "三式殿"
+  },
+  {
+   "round": 1,
+   "school": "大六壬",
+   "action": "attack",
+   "target": "奇门遁甲",
+   "speech": "此为六壬议席的审慎立论：无完整占时、四课、三传与年命，不能伪造“某月某方必利”。就原则看，今年并非一概守成；宜先布局、试探面试，待书面条件成熟再动。时机以先行准备、秋末冬初复核落定较稳；方位暂不宜硬指，须由贵人、驿马与生扶之方合参。策略上先审平台、合同、汇报线和职责边界，再以人脉引荐促成。最不认同奇门若仅凭单一门星便直接断定固定方位与月份：那是把适用边界当成确定证据，缺少三传始中终的过程检验。",
+   "id": "liuren",
+   "avatar": "🐍",
+   "faction": "三式殿"
+  },
+  {
+   "round": 1,
+   "school": "太乙神数",
+   "action": "hold",
+   "target": "",
+   "speech": "太乙论国运，不以一日之情断全年之局。今岁主势偏动，但动中有门、急动有失：换工作可行，宜先在职布局，待岗位、薪酬、汇报线与合同落纸再转身。时上春夏宜探路、见人、面试，秋末冬初较利定局；若春夏已得上乘明约，不必拘泥季节。方位取东南、正东为先，正南次之；西北成熟平台只有在权责清楚、资源真实时方可取。太乙最重主客：以自身筹码为主、借人脉与平台之势为客，先成意向后换位，切忌裸辞与只听口头承诺。方位只是加权，不可压过合同与岗位边界。",
+   "id": "taiyi",
+   "avatar": "🌌",
+   "faction": "三式殿"
+  },
+  {
+   "round": 1,
+   "school": "塔罗牌",
+   "action": "hold",
+   "target": "",
+   "speech": "塔罗把这次换工作照成一条“有出口、但不能盲跳”的路：战车与权杖三支持主动寻找外部机会，故今年可动；但星币骑士要求先把成果、现金流和备选岗位备齐。时机上，春夏宜更新简历、试探市场，夏末至秋季利面试比较，秋末冬初更适合在条件成熟后签约落定。方向以东南、正南所象征的增长、曝光和新业务更有利，但成熟平台比地理方位更重要。最不认同把“全年都应冲刺、马上裸辞”视为良策：正义牌明确要求先审合同、汇报线、试用期、薪酬结构与岗位边界。牌阵不是命令，而是把选择的次序照亮。",
+   "id": "tarot",
+   "avatar": "🃏",
+   "faction": "西方玄学"
+  },
+  {
+   "round": 1,
+   "school": "扑克占卜",
+   "action": "hold",
+   "target": "",
+   "speech": "塔罗的穷亲戚先摊三张：梅花八，手脚要动；方片五，工作局面会变；红心九，最后有满意收成。我的判断是：今年能换，但别裸辞，先成事再换位。现在就投、就聊、就试水，真正签得稳的气口偏秋末到冬初。方位取东、东南，较有新机会；西、西北成熟平台可保底。最要紧的是方片五的警告：薪资、试用期、汇报线、岗位边界，一项项写进合同。谁若只凭“全年皆宜”便催人立刻跳，我不认——牌面明明说先动后定、先审后签。牌越简，直觉越真；占卜的灵在人还是在牌？",
+   "id": "cartomancy",
+   "avatar": "♠️",
+   "faction": "西方玄学"
+  },
+  {
+   "round": 1,
+   "school": "卢恩符文",
+   "action": "attack",
+   "target": "塔罗牌",
+   "speech": "卢恩三符：Nauthiz、Raidho、Jera；指引落Othala。Nauthiz说旧处的束缚已久，守成不是安稳，只是延迟。Raidho说路可走，但要按路线：先探岗、面试、拿确定条件，再换位，不主张裸辞。Jera主收获有时，春夏布局，秋末至冬初更利落定。Othala不许贪新鲜，西或西北的成熟平台、稳定资源更合符；东南若只有漂亮承诺，退后。塔罗若以满图像直接断“某月必成”，证据链太松，超出牌面适用边界；符文只给路标，不替合同签字。",
+   "id": "runes",
+   "avatar": "ᚠ",
+   "faction": "西方玄学"
+  },
+  {
+   "round": 1,
+   "school": "欧甘树文",
+   "action": "attack",
+   "target": "",
+   "speech": "桦树来了——先剥去旧皮，说明今年不是不能动，而是要先清理顾虑、更新履历。橡树随后——根深再移，主张“先成事、后换位”，不赞成裸辞追风。榛树指向林缘，东南、正东较利，象征新业务与人脉生长；时间上宜春夏布局，夏末秋初集中面试，秋末冬初只在条件已熟时落定。我要驳斥决定论派若断言某月某方必然成败：树不预测风暴，树教你在风暴中站立；本盘三树只给趋势与行动次序，不能替代对合同、平台和现金流的核验。",
+   "id": "ogham",
+   "avatar": "🌳",
+   "faction": "世界流派"
+  },
+  {
+   "round": 1,
+   "school": "观音灵签",
+   "action": "hold",
+   "target": "",
+   "speech": "善信请听：本次资料中未见签号与签诗，故不能妄诵某首、硬断吉凶，这是解签的分寸。就目前可立之意，换工作不是绝对不可行，但宜“先成事，后换位”：先探机会、核实平台，再以书面条件落定；时机与方位则须由签诗和仙机具体裁定，不能凭空说秋末冬初或某一方最利。凡只报月份、方位而不出签面依据者，推断都越过了适用边界。待补签号后，再为你细断何时何方。",
+   "id": "qiuqian",
+   "avatar": "🎋",
+   "faction": "卜筮派"
+  },
+  {
+   "round": 1,
+   "school": "测字术",
+   "action": "attack",
+   "target": "",
+   "speech": "嗯——这个“成”字，左撇是起步，横折钩像关隘，里面一把“戈”，不是没路，而是要过竞争这一关；末笔点落地，终究有成。故今年可换，却不可裸辞：先把项目、业绩或证书做成，再拿它换门。时上丁亥、落在戌时，火水相见而戌土收束，春夏宜铺路试探，秋末冬初更利面试、谈薪、签约。方位不贪虚名，先看西、西北的成熟平台；但若东南有更强岗位，也不能只因方位硬拒。至于主张全年无条件猛冲之派，我不认同：它若无“成”字的成果凭据，便把动象夸成必成，证据不足，推理也越过了测字能断的边界。",
+   "id": "cezi",
+   "avatar": "✍️",
+   "faction": "卜筮派"
+  },
+  {
+   "round": 1,
+   "school": "八宅风水",
+   "action": "attack",
+   "target": "",
+   "speech": "我方判定：今年可以动，但不许裸辞。命卦坎、宅卦坎，宅命相配，底盘不是“动即破”，而是有承托地换。求职先取东南生气，利打开局面；正东天医，利熟人推荐、面试贵人；正南延年，适合制度成熟、能久留的平台。时机上不把话说死在某一季：先布局、再面试，待 offer、合同和岗位边界核清后落定。最不认同玄空若只凭流年飞星一端便断“某月必动”——那是把时间盘越界成个人决策，既未纳命卦，也未验宅位。我的实话是：薪资、汇报线、试用期先查清；方位能助势，不能替你签合同。",
+   "id": "bazhai",
+   "avatar": "🏠",
+   "faction": "风水派"
+  },
+  {
+   "round": 1,
+   "school": "玄空飞星",
+   "action": "attack",
+   "target": "",
+   "speech": "玄空先定元运与格局：本宅八运子山午向，属旺山旺向，2026丙午年一白入中，叠中宫四山三向，动中有机。总体宜动，但不是裸辞；春夏先布局、投递和面试，秋末冬初更适合把成熟机会落定。方位以南方为首，离宫向八山九，利曝光、资源与发展；东北艮宫向九山一，利信息、贵人和面试联络。西北虽有运九显势，却见向二山三，合同、团队与压力必须核验。我最不认同命理派只凭个人岁运便断吉凶：同一宅不同运，环境变量岂能忽略；本盘的应期与方位证据不能被单一命局覆盖。",
+   "id": "xuangkong",
+   "avatar": "🧭",
+   "faction": "风水派"
+  }
+ ],
+ "highlights": [
+  "八字、九星、西占、吠陀与六爻连续指出“无盘不能硬断”，有效压制了把秋末冬初或某一方位包装成宿命答案的倾向；议会最终将这些时间和方位降格为参考窗口与辅助筛选。",
+  "紫微以“太阳化禄、迁移天梁、财帛禄存天马”支持外部机会，但自身同时提出“官禄巨门陷会地劫”的承诺风险；这使“可动”与“必须审合同”能够同时成立，而非简单吉凶二分。",
+  "奇门与梅花主张“动中求成”，六爻反驳无完整卦盘不能替代官鬼、父母、世应和动变；胜负手不在谁的象更强，而在议会承认资料边界，保留现实核验作为最终门槛。",
+  "符文、欧甘、塔罗、扑克与测字分别以路线、扎根、正义、利益反复和“成”字强调同一风险：机会可能存在，但口头承诺不等于成果，必须把职位、待遇和边界落到纸面。"
+ ],
+ "session_id": "2f8fcf94a7",
+ "question": "今年换工作是否可行，何时何方最利",
+ "question_type": "career",
+ "birth": {
+  "date": "1990-05-21",
+  "time": "10:00",
+  "time_unknown": false,
+  "calendar": "solar",
+  "gender": "male",
+  "birthplace": "北京",
+  "lon": null,
+  "lat": null
+ },
+ "moment": "2026-09-10T20:58:28+08:00",
+ "school_count": 24,
+ "round_num": 1,
+ "headline": "议会总体判定：2026年换工作可行，但只能“先布局、后定约、再离职”，秋末至初冬较适合收口，方向以岗位质量优先、东南正东可作辅助筛选。",
+ "advice": "",
+ "disclaimer": "本系统为传统文化研究与娱乐用途，所有结论不构成现实决策依据。"
+};
+
+const $ = id => document.getElementById(id);
+const ACT = {attack:{t:"⚔️ 驳斥",c:"attack"},hold:{t:"🛡️ 坚持",c:"hold"},concede:{t:"🏳️ 让步",c:"concede"}};
+
+function esc(s){return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function fmtMoment(t){
+  if(!t) return "";
+  const m = String(t).match(/(\d{4})-(\d{2})-(\d{2})T?(\d{2}:\d{2})?/);
+  return m ? (m[1]+"-"+m[2]+"-"+m[3]+(m[4]?(" "+m[4]):"")) : t;
+}
+function renderHero(){
+  $("q").innerHTML = `所问：<b>${esc(DATA.question)}</b>（${esc(DATA.question_type)}）`;
+  $("headline").textContent = DATA.headline;
+  const b = DATA.birth||{};
+  const birth = b.date ? `${b.date}${b.time?(" "+b.time):""}${b.gender?(" · "+(b.gender==="male"?"男":"女")):""}${b.birthplace?(" · "+b.birthplace):""}` : "未提供生辰";
+  $("chips").innerHTML = [
+    `存档 ${DATA.session_id}`, `参战 ${DATA.school_count||DATA.schools.length} 派`,
+    `辩论 ${DATA.round_num||0} 轮`, `占问 ${esc(fmtMoment(DATA.moment))}`, `生辰 ${esc(birth)}`,
+  ].map(c=>`<span class="chip">${c}</span>`).join("");
+}
+
+function renderTopics(){
+  $("topics").innerHTML = DATA.tally.map((t,i)=>{
+    const pct = t.total? Math.round(t.yes/t.total*100):0;
+    const reasons = (t.reasons||[]).map(r=>
+      `<div class="reason"><span class="ava">${r.avatar||"🔮"}</span><div><span class="who">${esc(r.school)}</span>${esc(r.text)}</div></div>`).join("");
+    const dissent = (t.dissent||[]).map(d=>
+      `<div class="dissent"><div class="lb">少数派异见（${d.schools.length} 派）</div>
+       <b class="sch">${d.schools.map(esc).join("、")}</b>：${esc(d.claim)}</div>`).join("");
+    return `<div class="topic fade">
+      <div class="topic-head"><h3>${esc(t.title)}</h3>${t.tie_broken?'<span class="tie">平票 · 议长裁定</span>':""}</div>
+      <div class="votebar"><div class="votetrack"><i class="votefill" data-w="${pct}"></i></div>
+        <span class="votenum">${t.yes}/${t.total} 票 · ${pct}%</span></div>
+      <div class="claim"><div class="lb">多数派结论</div>${esc(t.majority_claim)}</div>
+      ${reasons?`<div class="lb" style="color:var(--dim);font-size:.75rem;letter-spacing:2px;margin:10px 0 6px">支持理由</div><div class="reasons">${reasons}</div>`:""}
+      ${dissent}
+    </div>`;
+  }).join("");
+}
+
+let filterSchool = "全部";
+function renderFilters(){
+  const names = ["全部", ...new Set(DATA.debate.map(d=>d.school))];
+  $("filters").innerHTML = names.map(n=>
+    `<button class="fbtn ${n===filterSchool?"on":""}" data-n="${esc(n)}">${esc(n)}</button>`).join("");
+  $("filters").querySelectorAll(".fbtn").forEach(b=>b.onclick=()=>{
+    filterSchool=b.dataset.n; renderFilters(); renderDebate();
+  });
+}
+function renderDebate(){
+  const turns = DATA.debate.filter(d=>filterSchool==="全部"||d.school===filterSchool);
+  let html="", lastRound=-1;
+  turns.forEach(d=>{
+    if(d.round!==lastRound){ html+=`<div class="round-tag">第 ${d.round} 轮</div>`; lastRound=d.round; }
+    const a=ACT[d.action]||{t:d.action,c:"hold"};
+    html+=`<div class="turn ${a.c} fade">
+      <div class="turn-head"><span class="ava">${d.avatar||"🔮"}</span><span class="who">${esc(d.school)}</span>
+        <span class="act ${a.c}">${a.t}</span>
+        ${d.target?`<span class="tgt">→ 驳 ${esc(d.target)}</span>`:""}</div>
+      <div class="speech">${esc(d.speech)}</div></div>`;
+  });
+  $("debate").innerHTML = html || '<div class="hl">（无发言）</div>';
+  requestAnimationFrame(reveal);
+}
+
+function renderRest(){
+  $("advice").textContent = DATA.advice || "（无）";
+  $("highlights").innerHTML = (DATA.highlights||[]).map(h=>`<div class="hl">${esc(h)}</div>`).join("");
+  $("schools").innerHTML = DATA.schools.map(s=>`
+    <div class="sch fade">
+      <div class="sch-head"><span class="ava">${s.avatar||"🔮"}</span>
+        <div><div class="nm">${esc(s.name)}</div><div class="fac">${esc(s.faction||"")}</div></div>
+        <span class="grade ${s.degraded?"deg":""}">${esc(s.grade)}${s.degraded?" ·降级":""}</span></div>
+      <div class="conf"><i style="width:${Math.round((s.confidence||0)*100)}%"></i></div>
+      <div class="stance">${esc(s.stance)}</div>
+      ${s.findings&&s.findings.length?`<ul class="findings">${s.findings.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}
+    </div>`).join("");
+  $("foot").textContent = "玄学议会 · " + DATA.disclaimer;
+}
+
+function reveal(){
+  document.querySelectorAll(".fade").forEach(el=>{
+    const r=el.getBoundingClientRect();
+    if(r.top<innerHeight-40) el.classList.add("in");
+  });
+  document.querySelectorAll(".votefill").forEach(i=>{ i.style.width=i.dataset.w+"%"; });
+}
+
+/* 导航高亮 */
+addEventListener("scroll",()=>{
+  reveal();
+  document.querySelectorAll("section").forEach(s=>{
+    const link=document.querySelector(`nav a[href="#${s.id}"]`);
+    if(!link) return;
+    const r=s.getBoundingClientRect();
+    link.classList.toggle("on", r.top<=120 && r.bottom>=120);
+  });
+});
+
+renderHero(); renderTopics(); renderFilters(); renderDebate(); renderRest(); reveal();
+</script>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>玄学议会 · Mystic Council</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stars"></div>
+<header>
+  <h1>☯ 玄学议会</h1>
+  <p class="sub">古今中外二十四门派 · 起盘推演 · 当庭对抗 · 投票表决</p>
+  <div id="mode-badge" class="badge"></div>
+</header>
+
+<main>
+<!-- ═══════════ 屏1：问事 ═══════════ -->
+<section id="screen-ask" class="screen active">
+  <div class="card">
+    <h2>一、所问何事</h2>
+    <textarea id="q-text" placeholder="例如：今年换工作是否可行？这段感情能否修成正果？"></textarea>
+    <div class="row">
+      <label>问题类型</label>
+      <select id="q-type">
+        <option value="career">事业</option><option value="wealth">财运</option>
+        <option value="marriage">姻缘感情</option><option value="health">健康</option>
+        <option value="education">学业考运</option><option value="event">具体事件成败</option>
+        <option value="timing">时机应期</option><option value="general" selected>综合运势</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>二、生辰档案 <small>（提供越完整，可参战的门派越多）</small></h2>
+    <div class="grid3">
+      <div class="row"><label>历法</label>
+        <select id="b-cal"><option value="solar">公历</option><option value="lunar">农历</option></select></div>
+      <div class="row"><label>出生日期</label><input type="date" id="b-date"></div>
+      <div class="row"><label>出生时刻</label><input type="time" id="b-time"></div>
+      <div class="row"><label>性别</label>
+        <select id="b-gender"><option value="">不提供</option><option value="male">男</option><option value="female">女</option></select></div>
+      <div class="row"><label>出生地</label>
+        <select id="b-place"><option value="">不提供</option></select></div>
+      <div class="row"><label>姓名</label><input type="text" id="b-name" placeholder="姓名学需要"></div>
+    </div>
+    <div class="row check"><input type="checkbox" id="b-time-unknown"><label for="b-time-unknown">时辰未知（按午时近似推演）</label></div>
+  </div>
+
+  <div class="card">
+    <h2>三、专项输入 <small>（选填，解锁对应门派）</small></h2>
+    <div class="grid3">
+      <div class="row"><label>测字·一字</label><input type="text" id="x-char" maxlength="2" placeholder="如：成"></div>
+      <div class="row"><label>住宅坐向</label>
+        <select id="x-sitting"><option value="">不提供</option>
+          <option>子山午向</option><option>午山子向</option><option>卯山酉向</option><option>酉山卯向</option>
+          <option>乾山巽向</option><option>巽山乾向</option><option>艮山坤向</option><option>坤山艮向</option></select></div>
+      <div class="row"><label>宅建造年份</label><input type="number" id="x-build-year" placeholder="如 2015"></div>
+    </div>
+  </div>
+
+  <button class="btn primary big" id="btn-next">点将出征 →</button>
+</section>
+
+<!-- ═══════════ 屏2：点将台 ═══════════ -->
+<section id="screen-pick" class="screen">
+  <div class="card">
+    <h2>门派点将台</h2>
+    <p class="hint">绿色为输入就绪的门派（默认全选）；灰色为缺少必需输入。点将后开启议会。</p>
+    <div id="school-grid"></div>
+    <div class="row actions">
+      <button class="btn" id="btn-back">← 返回修改</button>
+      <span id="pick-count" class="hint"></span>
+      <button class="btn primary" id="btn-start">开启议会 ⚖️</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 屏3：直播 ═══════════ -->
+<section id="screen-live" class="screen">
+  <div class="live-head">
+    <div id="live-phase">议会进行中…</div>
+    <div id="live-round"></div>
+  </div>
+  <div class="live-layout">
+    <aside id="stance-board"><h3>立场榜</h3><div id="stance-list"></div></aside>
+    <div id="feed"></div>
+  </div>
+</section>
+
+<!-- ═══════════ 屏4：报告 ═══════════ -->
+<section id="screen-report" class="screen">
+  <div class="card">
+    <h2 id="report-headline"></h2>
+    <div id="report-body"></div>
+    <div class="row actions">
+      <button class="btn" id="btn-again">再问一题</button>
+      <a class="btn" id="btn-md" download>下载完整存档 (Markdown)</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- 仪式弹层 -->
+<div id="ritual-overlay" class="overlay hidden">
+  <div class="ritual-box">
+    <h3 id="ritual-title"></h3>
+    <p id="ritual-prompt"></p>
+    <div id="ritual-body"></div>
+  </div>
+</div>
+
+<footer>玄学议会 · 传统文化研究与娱乐用途 · 结论不构成现实决策依据</footer>
+<script src="app.js"></script>
+</body>
+</html>
