@@ -53,13 +53,8 @@ async def set_agenda_node(state: dict) -> dict:
 请提炼 2~4 个各派结论存在差异、值得当庭对质的议题（例如总体走向、时机应期、行动建议方向）。
 每题给 id（t1/t2/...）、title（简短）、focus（该议题要回答什么）。"""
     writer({"type": "agenda_start"})
-    try:
-        out: AgendaOutput = await _llm().json(sys, user, AgendaOutput)
-        topics = out.topics[:4]
-    except Exception:
-        topics = [Topic(id="t1", title="总体走向", focus="此事总体吉凶走向如何"),
-                  Topic(id="t2", title="时机", focus="何时行动为宜")]
-    agenda = [t.model_dump() for t in topics]
+    out: AgendaOutput = await _llm().json(sys, user, AgendaOutput)  # 失败即硬失败
+    agenda = [t.model_dump() for t in out.topics[:4]]
     writer({"type": "agenda_done", "agenda": agenda})
     return {"agenda": agenda}
 
@@ -110,21 +105,18 @@ async def converge_node(state: dict) -> dict:
         report = {"overall": "consensus", "reason": "各议题方向已一致，提前散会",
                   "topic_status": [{"topic_id": t, "status": "一致", "note": ""} for t in spread]}
     else:
-        # 交议长 LLM 判断是否还有交锋价值
-        try:
-            digest = json.dumps(spread, ensure_ascii=False)
-            user = f"""第 {round_num}/{max_rounds} 轮已结束。各议题立场分布（方向×票数、置信差）：
+        # 交议长 LLM 判断是否还有交锋价值（失败即硬失败）
+        digest = json.dumps(spread, ensure_ascii=False)
+        user = f"""第 {round_num}/{max_rounds} 轮已结束。各议题立场分布（方向×票数、置信差）：
 {digest}
 
 辩论文本（最近一轮摘要）：
 {json.dumps([{'派': t['school_name'], '动作': t['action'], '发言': t['speech'][:80]} for t in state.get('debate_log', [])[-12:]], ensure_ascii=False)}
 
 判断是否继续辩论（continue/consensus/stalemate）并给理由。若各派已仅剩措辞差异、或连续无人让步且论据开始重复，判僵局。"""
-            rep: ConvergenceReport = await _llm().json(MODERATOR_PERSONA, user, ConvergenceReport)
-            report = rep.model_dump()
-        except Exception:
-            report = {"overall": "continue" if round_num < max_rounds else "stalemate",
-                      "reason": "（判定降级为轮数规则）", "topic_status": []}
+        rep: ConvergenceReport = await _llm().json(MODERATOR_PERSONA, user, ConvergenceReport)
+        report = rep.model_dump()
+
     writer({"type": "convergence", "round": round_num, **report})
     return {"convergence": report}
 
@@ -200,25 +192,24 @@ async def synthesize_node(state: dict) -> dict:
 
     llm = _llm(reasoner=True)
     writer({"type": "synthesis_start"})
-    try:
-        out: FinalReport = await llm.json(
-            f"{MODERATOR_PERSONA}\n\n{SYNTHESIS_INSTRUCTION}", dossier, FinalReport)
-        report = out.model_dump()
-    except Exception as e:
-        report = FinalReport(
-            headline="（综述生成失败）",
-            overall_advice=f"综述生成异常：{e}；请查看下方各派原始意见与计票结果。",
-        ).model_dump()
-        report["markdown"] = ""
+    # deepseek-reasoner 不支持 tool_choice：综述走纯文本，结构化字段由代码解析
+    body = await llm.text(MODERATOR_PERSONA + "\n\n" + SYNTHESIS_INSTRUCTION, dossier)
+    lines = [l.strip() for l in body.strip().splitlines() if l.strip()]
+    headline = lines[0].lstrip("#*> ：") if lines else "（无标题）"
+    highlights, advice_chunks, mode = [], [], None
+    for l in lines[1:]:
+        if l.startswith("##"):
+            mode = "hl" if "精彩" in l else ("adv" if "建议" in l else None)
+        elif mode == "hl" and l.startswith("-"):
+            highlights.append(l.lstrip("- ").strip())
+        elif mode == "adv":
+            advice_chunks.append(l)
+    report = FinalReport(
+        headline=headline,
+        highlights=highlights[:6],
+        overall_advice="\n".join(advice_chunks).strip(),
+    ).model_dump()
 
-    # 附：各派原始意见摘要（代码拼接，保证不丢失任何门派）
-    appendix = ["## 附录：各派原始意见"]
-    for r in readings:
-        appendix.append(
-            f"### {r['school_name']}（{r.get('verdict_grade','')}，置信{r.get('confidence',0):.2f}"
-            f"{'，引擎降级' if r.get('degraded') else ''}）\n{r.get('stance_summary','')}\n"
-            + ("- " + "\n- ".join(r.get("key_findings", [])[:5]) if r.get("key_findings") else "")
-        )
     md = _render_markdown(state, inp, report, tally, debate_log, readings)
     report["markdown"] = md
 
@@ -268,10 +259,15 @@ def _render_markdown(state: dict, inp: CouncilInput, report: dict, tally: list, 
         lines.append("## 四、精彩回合")
         lines.extend(f"- {h}" for h in report["highlights"])
         lines.append("")
+    errors = state.get("errors") or []
+    if errors:
+        lines.append("## 未出席 / 失败记录")
+        for e in errors:
+            lines.append(f"- [{e.get('where','?')}] {e.get('school', '')}：{e.get('msg','')}")
+        lines.append("")
     lines.append("## 附录：各派原始意见")
     for r in readings:
-        lines.append(f"### {r['school_name']}（{r.get('verdict_grade','')}，置信{r.get('confidence',0):.2f}"
-                     f"{'，引擎降级' if r.get('degraded') else ''}）")
+        lines.append(f"### {r['school_name']}（{r.get('verdict_grade','')}，置信{r.get('confidence',0):.2f}）")
         lines.append(r.get("stance_summary", ""))
         if r.get("key_findings"):
             lines.extend(f"- {k}" for k in r["key_findings"][:5])

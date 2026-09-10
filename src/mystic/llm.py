@@ -18,12 +18,40 @@ from .config import get_settings
 
 _SEMAPHORE: asyncio.Semaphore | None = None
 
+# 应用层退避重试：中转/官方端点 5xx、超时、限流时比内建重试更有耐心
+_RETRY_BACKOFFS = (5, 15, 30, 60, 90)
+
 
 def _sem() -> asyncio.Semaphore:
     global _SEMAPHORE
     if _SEMAPHORE is None:
         _SEMAPHORE = asyncio.Semaphore(max(1, get_settings().max_concurrency))
     return _SEMAPHORE
+
+
+def _retryable(exc: Exception) -> bool:
+    """5xx / 超时 / 限流类错误可退避重试。"""
+    msg = str(exc).lower()
+    if any(k in msg for k in ("502", "503", "504", "500", "overloaded", "temporarily unavailable",
+                              "rate limit", "timed out", "timeout", "connection",
+                              "empty structured output")):
+        return True
+    status = getattr(exc, "status_code", None)
+    return bool(status and int(status) >= 500)
+
+
+async def _with_backoff(coro_factory):
+    """带指数退避的调用包装。coro_factory 为零参协程工厂。"""
+    last: Exception | None = None
+    for attempt in range(len(_RETRY_BACKOFFS) + 1):
+        try:
+            return await coro_factory()
+        except Exception as e:
+            last = e
+            if attempt >= len(_RETRY_BACKOFFS) or not _retryable(e):
+                raise
+            await asyncio.sleep(_RETRY_BACKOFFS[attempt])
+    raise last  # pragma: no cover
 
 
 class MysticLLM:
@@ -53,13 +81,17 @@ class MysticLLM:
 
     # ---------- 普通文本 ----------
     async def text(self, system: str, user: str) -> str:
-        buf: list[str] = []
-        async for piece in self.astream(system, user):
-            buf.append(piece)
-        return "".join(buf)
+        if self.fake:
+            return self._fake_text(system, user)
+        from langchain_core.messages import HumanMessage, SystemMessage
+
+        msgs = [SystemMessage(content=system), HumanMessage(content=user)]
+        async with _sem():
+            resp = await _with_backoff(lambda: self._llm.ainvoke(msgs))
+        return resp.content if isinstance(resp.content, str) else str(resp.content)
 
     async def astream(self, system: str, user: str) -> AsyncIterator[str]:
-        """流式文本（辩论直播用）。Fake 模式按块吐出模拟文本。"""
+        """流式文本（前端直播用；管线主路径走 json/text，此处不做退避重试）。"""
         if self.fake:
             for piece in _chunk_text(self._fake_text(system, user)):
                 yield piece
@@ -71,6 +103,7 @@ class MysticLLM:
             async for chunk in self._llm.astream(msgs):
                 if isinstance(chunk.content, str) and chunk.content:
                     yield chunk.content
+
     # ---------- 结构化输出 ----------
     async def json(self, system: str, user: str, schema: Type[BaseModel]) -> BaseModel:
         if self.fake:
@@ -80,8 +113,15 @@ class MysticLLM:
         from langchain_core.messages import HumanMessage, SystemMessage
 
         msgs = [SystemMessage(content=system), HumanMessage(content=user)]
+
+        async def _invoke():
+            result = await bound.ainvoke(msgs)
+            if result is None:  # 模型未调用工具（DeepSeek 偶发）→ 视为可重试错误
+                raise RuntimeError("empty structured output (no tool call)")
+            return result
+
         async with _sem():
-            out = await bound.ainvoke(msgs)
+            out = await _with_backoff(_invoke)
         if isinstance(out, BaseModel):
             return out
         if isinstance(out, dict):  # 某些 provider 返回 dict

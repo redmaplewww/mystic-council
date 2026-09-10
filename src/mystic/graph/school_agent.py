@@ -1,7 +1,7 @@
 """门派 Agent 节点：解读（排盘→立论）、对抗辩论、投票。
 
 每个节点是异步函数，由主图经 Send 动态分发（并行）。
-LLM 失败时降级：读盘仍完成，解读以模板填充（degraded 标记）。
+严格模式：引擎或 LLM 调用失败 → 该派退场并记录错误，绝不伪造数据出席。
 """
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ def safe_writer():
 
 
 from ..config import get_settings
-from ..engines import EngineError, run_engine
+from ..engines import run_engine
 from ..llm import MysticLLM
 from ..models import SchoolReading, DebateAction, Vote
 from ..schools.registry import SCHOOL_MAP
@@ -33,7 +33,11 @@ def _llm() -> MysticLLM:
 
 
 async def reading_node(state: dict) -> dict:
-    """门派解读节点：确定性排盘 → LLM 依本派人设解读（结构化）。"""
+    """门派解读节点：确定性排盘 → LLM 依本派人设解读（结构化）。
+
+    严格模式（无降级兜底）：排盘引擎或解读调用失败 → 本派退场，
+    错误写入 state.errors，绝不以残缺/伪造数据出席议会。
+    """
     writer = safe_writer()
     school_id = state["school_id"]
     spec = SCHOOL_MAP[school_id]
@@ -45,24 +49,22 @@ async def reading_node(state: dict) -> dict:
     ritual = (state.get("rituals") or {}).get(school_id)
     seed = state["seed"]
 
-    # 1) 确定性排盘
-    board: dict = {}
-    degraded = False
-    engine_err = ""
+    # 1) 确定性排盘（失败即退场）
     writer({"type": "engine_start", "school": school_id, "name": spec.name})
     try:
         board = run_engine(school_id, inp, moment, ritual, seed)
-    except EngineError as e:
-        degraded = True
-        engine_err = str(e)
-    except Exception as e:  # 引擎意外异常
-        degraded = True
-        engine_err = f"{type(e).__name__}: {e}"
+    except Exception as e:
+        writer({"type": "school_dropped", "school": school_id, "name": spec.name,
+                "reason": f"排盘引擎失败：{type(e).__name__}: {e}"})
+        return {
+            "errors": [{"where": "reading", "school": spec.name,
+                        "msg": f"排盘引擎失败退场：{type(e).__name__}: {e}"}],
+        }
 
-    # 2) LLM 解读
+    # 2) LLM 解读（重试耗尽仍失败即退场）
     llm = _llm()
     sys_prompt = f"{spec.persona}\n\n{INTAKE_NOTE}"
-    board_text = json.dumps(board, ensure_ascii=False, default=str) if board else f"（排盘引擎不可用：{engine_err}）"
+    board_text = json.dumps(board, ensure_ascii=False, default=str)
     user_prompt = f"""用户问题：{inp.question}（类型：{inp.question_type}）
 出生信息：{inp.birth.model_dump_json()}  姓名：{inp.name or '未提供'}
 占问时刻：{state['moment']}
@@ -77,27 +79,21 @@ verdict_grade（大吉/吉/小吉/平/小凶/凶/条件性）、confidence(0~1)�
     try:
         reading: SchoolReading = await llm.json(sys_prompt, user_prompt, SchoolReading)
     except Exception as e:
-        degraded = True
-        reading = SchoolReading(
-            school_id=school_id, school_name=spec.name, ok=False, degraded=True,
-            engine_name=spec.engine_id or "", stance_summary=f"（解读生成失败：{e}）",
-            key_findings=[], verdict_grade="平", confidence=0.3, board=board,
-        )
+        writer({"type": "school_dropped", "school": school_id, "name": spec.name,
+                "reason": f"解读调用失败：{type(e).__name__}"})
+        return {
+            "errors": [{"where": "reading", "school": spec.name,
+                        "msg": f"解读调用失败退场：{type(e).__name__}: {e}"}],
+        }
     reading.school_id = school_id
     reading.school_name = spec.name
     reading.engine_name = spec.engine_id or ""
-    if llm.fake:  # fake 模式会随机填簿记字段，强制用真实值
-        reading.degraded = degraded
-        reading.caveats = []
-    reading.degraded = degraded or reading.degraded
     reading.board = board
-    if engine_err:
-        reading.caveats = list(reading.caveats or []) + [f"引擎降级：{engine_err}（本派以纯理论推演）"]
 
     writer({
         "type": "reading_done", "school": school_id, "name": spec.name,
         "stance": reading.stance_summary, "grade": reading.verdict_grade,
-        "confidence": reading.confidence, "degraded": reading.degraded,
+        "confidence": reading.confidence,
     })
     return {"readings": [reading.model_dump()]}
 
@@ -120,9 +116,13 @@ async def debate_node(state: dict) -> dict:
 
     llm = _llm()
     sys_prompt = f"{spec.persona}\n\n{INTAKE_NOTE}\n\n{DEBATE_PROTOCOL}"
+    own_board = json.dumps(own.get("board") or {}, ensure_ascii=False, default=str)[:1500]
     user_prompt = f"""用户问题：{question}
 【第 {rnd} 轮辩论】议题：
 {json.dumps([{'id': t['id'], 'title': t['title'], 'focus': t.get('focus','')} for t in agenda], ensure_ascii=False)}
+
+你的排盘盘面（节选，立论驳斥必须引用其中具体条目）：
+{own_board}
 
 你的初始立论（上一轮立场）：
 {own.get('stance_summary', '')}
@@ -138,13 +138,33 @@ async def debate_node(state: dict) -> dict:
    议题 id 必须取自上面列表：{', '.join(t['id'] for t in agenda)}。"""
 
     writer({"type": "debate_start", "school": school_id, "name": spec.name, "round": rnd})
+    if llm.fake:  # 离线测试脚手架：为真实议题生成模拟立场（生产路径不走此分支）
+        import random as _r
+        from ..models import DebateAction as _DA, Position as _P
+        rng = _r.Random(f"{state['school_id']}:{rnd}")
+        action = _DA(
+            school_id=school_id, round=rnd, action="hold", speech="（离线模拟发言）依本派盘面，立场如述。",
+            positions=[_P(school_id=school_id, topic_id=t["id"], round=rnd,
+                          direction=rng.choice(["positive", "negative", "neutral", "conditional"]),
+                          confidence=round(rng.uniform(0.4, 0.9), 2),
+                          key_reason="（模拟）盘面证据支撑", scope="") for t in agenda],
+        )
+        action.school_id, action.round = school_id, rnd
+        pos_dicts = [p.model_dump() for p in action.positions]
+        writer({"type": "debate_done", "school": school_id, "name": spec.name, "round": rnd,
+                "action": "hold", "target": None, "speech": action.speech, "positions": pos_dicts})
+        return {"debate_log": [{
+            "round": rnd, "school_id": school_id, "school_name": spec.name,
+            "action": "hold", "target_school_id": None,
+            "speech": action.speech, "positions": pos_dicts,
+        }], "positions": pos_dicts}
     try:
         action: DebateAction = await llm.json(sys_prompt, user_prompt, DebateAction)
     except Exception as e:
-        action = DebateAction(
-            school_id=school_id, round=rnd, action="hold", speech=f"（发言生成失败：{e}）",
-            positions=[],
-        )
+        # 严格模式：发言失败不伪造，记错误并跳过本回合
+        writer({"type": "debate_failed", "school": school_id, "name": spec.name, "round": rnd})
+        return {"errors": [{"where": "debate", "school": spec.name, "round": rnd,
+                            "msg": f"发言生成失败：{type(e).__name__}: {e}"}]}
     action.school_id = school_id
     action.round = rnd
     valid_ids = {t["id"] for t in agenda}
@@ -188,7 +208,14 @@ async def vote_node(state: dict) -> dict:
 请逐议题投票（每议题一票）：claim 写你支持的具体结论（可融合他人表述但必须是你真实认可的）、reason 引用本派盘面依据、confidence 置信度。"""
 
     writer({"type": "vote_start", "school": school_id, "name": spec.name})
-    votes_out: list[Vote] = []
+    if llm.fake:  # 离线测试脚手架
+        pos_map = {p.get("topic_id"): p for p in my_positions}
+        fake_votes = [Vote(school_id=school_id, topic_id=t["id"],
+                           claim=f"（模拟）{t['title']}之结论",
+                           reason="（离线模拟票）", confidence=0.5) for t in topics]
+        writer({"type": "vote_done", "school": school_id, "name": spec.name,
+                "votes": [v.model_dump() for v in fake_votes]})
+        return {"votes": [v.model_dump() for v in fake_votes]}
     try:
         from ..models import VoteOutput
 
@@ -196,15 +223,12 @@ async def vote_node(state: dict) -> dict:
         valid_ids = {t["id"] for t in topics}
         votes_out = [v for v in out.votes if v.topic_id in valid_ids]
     except Exception as e:
-        votes_out = []
-    if not votes_out:  # 兜底：用自身立场作为投票
-        for t in topics:
-            pos = next((p for p in my_positions if p.get("topic_id") == t["id"]), None)
-            votes_out.append(Vote(
-                school_id=school_id, topic_id=t["id"],
-                claim=pos["key_reason"] if pos else t["claims"][0] if t["claims"] else "（弃权）",
-                reason="（按辩论立场自动落票）", confidence=pos["confidence"] if pos else 0.5,
-            ))
+        # 严格模式：投票失败即明示弃权，不代投
+        writer({"type": "vote_failed", "school": school_id, "name": spec.name})
+        return {"errors": [{"where": "vote", "school": spec.name,
+                            "msg": f"投票失败弃权：{type(e).__name__}: {e}"}]}
+    if not votes_out:
+        return {"errors": [{"where": "vote", "school": spec.name, "msg": "投票输出为空，弃权"}]}
     for v in votes_out:
         v.school_id = school_id
 

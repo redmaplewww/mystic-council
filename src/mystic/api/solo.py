@@ -1,0 +1,166 @@
+"""单流派详卦服务：起卦 → 详细解读 → 多轮追问（带记忆）。
+
+与议会共用排盘引擎与门派人设；详卦 prompt 要求分节长文输出；
+追问对话历史存 memory.db，同一 session_id 内有上下文记忆。
+"""
+
+from __future__ import annotations
+
+import json
+import uuid
+from datetime import datetime
+from typing import Optional
+
+from fastapi import APIRouter, HTTPException
+from pydantic import BaseModel, Field
+
+from ..engines import run_engine
+from ..llm import MysticLLM
+from ..models import CouncilInput, SchoolReading
+from ..prompts.protocol import INTAKE_NOTE
+from ..schools.registry import SCHOOL_MAP, check_requirements
+from . import memory_store
+
+router = APIRouter(prefix="/api/solo", tags=["solo"])
+
+
+class SoloRequest(BaseModel):
+    school_id: str
+    question: str
+    question_type: str = "general"
+    birth: dict = Field(default_factory=dict)
+    name: Optional[str] = None
+    extras: dict = Field(default_factory=dict)
+    ritual: Optional[dict] = None          # 仪式数据（前端先收集：铜钱/选牌/报数/字/摇签）
+    deep: bool = True                       # 详卦模式（False 为快断）
+
+
+class SoloChatRequest(BaseModel):
+    session_id: str
+    message: str
+
+
+SOLO_DETAIL_INSTRUCTION = """【详卦输出要求】
+为用户做本派详卦，输出 markdown 结构（不要调用工具外的寒暄）：
+## 盘面总览 —— 用本派术语简述盘面关键（3~5条）
+## 核心论断 —— 直接回答用户所问（明确吉凶成败与条件）
+## 分项详断 —— 按用户所问展开（性格/时机/方位/人物等，依派别所长）
+## 应期与时机 —— 何时动作为宜（如本派有此概念）
+## 行动建议 —— 3~5条可执行建议（本派风格）
+依据必须来自真实盘面，引用具体条目；术语后用括号给人话解释。"""
+
+
+@router.post("/cast")
+async def solo_cast(req: SoloRequest):
+    spec = SCHOOL_MAP.get(req.school_id)
+    if not spec:
+        raise HTTPException(404, f"未知门派: {req.school_id}")
+    if not req.question.strip():
+        raise HTTPException(400, "问题不能为空")
+
+    inp = CouncilInput(question=req.question, question_type=req.question_type,
+                       birth=req.birth, name=req.name, extras=req.extras)
+    missing = check_requirements(spec, inp)
+    if missing:
+        raise HTTPException(400, f"缺少必需输入：{missing}")
+
+    moment = datetime.now().astimezone()
+    seed = uuid.uuid4().hex[:10]
+
+    # 1) 确定性排盘（含仪式随机源）
+    try:
+        board = run_engine(req.school_id, inp, moment, req.ritual, seed)
+    except Exception as e:
+        raise HTTPException(500, f"排盘失败：{type(e).__name__}: {e}")
+
+    # 2) 详细解读（失败硬失败，无兜底）
+    llm = MysticLLM()
+    sys_prompt = f"{spec.persona}\n\n{INTAKE_NOTE}\n\n{SOLO_DETAIL_INSTRUCTION}"
+    user_prompt = f"""用户问题：{req.question}（类型：{req.question_type}）
+出生信息：{json.dumps(req.birth, ensure_ascii=False)}　姓名：{req.name or '未提供'}
+占问时刻：{moment.isoformat(timespec='seconds')}
+
+你的排盘盘面（JSON，解读必须引用其中条目）：
+{json.dumps(board, ensure_ascii=False, default=str)}"""
+
+    if llm.fake:
+        detail_md = ("（离线模拟详卦）\n\n## 盘面总览\n- 盘面已成，关键条目如上\n\n## 核心论断\n"
+                     "（模拟）依本派盘面，此事平稳可图，宜谋定后动。\n\n## 行动建议\n-（模拟）先备后动")
+        grade, confidence, summary = "平", 0.5, "（离线模拟）盘面平稳，宜谋定后动。"
+    else:
+        try:
+            reading = await llm.json(
+                sys_prompt,
+                user_prompt + "\n\n输出结构化结果：stance_summary(50字内总结)、grade、confidence、"
+                              "detail_markdown(分节详文)。", _SoloReading)
+            grade = reading.grade
+            confidence = reading.confidence
+            summary = reading.stance_summary
+            detail_md = reading.detail_markdown
+        except Exception as e:
+            raise HTTPException(502, f"解读调用失败：{type(e).__name__}: {e}")
+
+    session_id = f"solo-{uuid.uuid4().hex[:10]}"
+    memory_store.save_session(session_id, "solo", req.question, req.question_type,
+                              [req.school_id], summary)
+    memory_store.append_chat(session_id, "user", req.question)
+    memory_store.append_chat(session_id, "assistant", detail_md)
+
+    return {
+        "session_id": session_id,
+        "school": {"id": spec.id, "name": spec.name, "avatar": spec.avatar, "faction": spec.faction,
+                   "expertise": spec.expertise},
+        "board": board,
+        "grade": grade, "confidence": confidence, "summary": summary,
+        "detail_markdown": detail_md,
+        "moment": moment.isoformat(timespec="seconds"),
+        "seed": seed,
+    }
+
+
+class _SoloReading(SchoolReading):
+    """详卦结构化输出：在议会 Reading 基础上加 markdown 长文。"""
+
+    detail_markdown: str = ""
+
+
+@router.post("/chat")
+async def solo_chat(req: SoloChatRequest):
+    """与门派宗师追问对话（同一 session 有记忆）。"""
+    sess = memory_store.get_session(req.session_id)
+    if not sess:
+        raise HTTPException(404, "详卦会话不存在")
+    spec = SCHOOL_MAP.get(sess["school_ids"][0])
+    if not spec:
+        raise HTTPException(404, "门派不存在")
+    history = memory_store.get_chat(req.session_id)
+
+    llm = MysticLLM()
+    sys_prompt = (f"{spec.persona}\n\n{INTAKE_NOTE}\n\n你正在为用户做本派详卦的追问解答：只依本派理论与已排盘面作答，"
+                  "不越派别边界（可提示用户去议会听多派意见）；保持门派语气。")
+    if llm.fake:
+        reply = "（离线模拟）依前盘所断，此事宜守不宜急，再问细节可再起一卦。"
+    else:
+        msgs_text = "\n".join(f"[{m['role']}] {m['content'][:600]}" for m in history[-12:])
+        user_prompt = f"""历史对话（含原始详卦）：
+{msgs_text}
+
+用户追问：{req.message}
+请以本派宗师身份作答（200~400字，引用盘面依据）。"""
+        try:
+            reply = await llm.text(sys_prompt, user_prompt)
+        except Exception as e:
+            raise HTTPException(502, f"追问调用失败：{type(e).__name__}: {e}")
+
+    memory_store.append_chat(req.session_id, "user", req.message)
+    memory_store.append_chat(req.session_id, "assistant", reply)
+    return {"reply": reply, "school": {"id": spec.id, "name": spec.name, "avatar": spec.avatar}}
+
+
+@router.get("/session/{session_id}")
+async def solo_session(session_id: str):
+    """恢复详卦会话（追问历史）。"""
+    sess = memory_store.get_session(session_id)
+    if not sess:
+        raise HTTPException(404, "会话不存在")
+    return {"session": sess, "chat": memory_store.get_chat(session_id)}

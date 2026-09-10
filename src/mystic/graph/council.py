@@ -25,7 +25,7 @@ from langgraph.types import Command, Send
 
 from ..config import get_settings
 from ..models import CouncilInput
-from ..schools.registry import SCHOOL_MAP, applicable_schools, ritual_schools
+from ..schools.registry import SCHOOL_MAP, auto_select, check_requirements, ritual_schools
 from .moderator import converge_node, set_agenda_node, synthesize_node, tally_node, _latest_positions
 from .school_agent import debate_node, reading_node, vote_node
 from .state import CouncilState
@@ -48,31 +48,48 @@ RITUAL_TITLES = {
 
 
 async def intake_node(state: CouncilState) -> dict:
-    """校验输入、确定参战门派、锚定占问时刻与审计seed。"""
+    """校验输入、确定参战门派、锚定占问时刻与审计seed。
+
+    点将规则：默认只选"输入就绪 且 擅长此题"的门派（缺输入者不启动，避免降级出场）；
+    用户显式点将时尊重选择，但缺必需输入的门派会被剔除并记录警告。
+    """
     writer = safe_writer()
     settings = get_settings()
     inp = CouncilInput.model_validate(state["user_input"])
+    errors: list[dict] = []
     if not inp.question.strip():
         return {"errors": [{"where": "intake", "msg": "问题为空"}]}
 
-    ranked = applicable_schools(inp)
-    ready = [s for s in ranked if not (s.requires - _have_set(inp))]
-    if settings.max_schools and settings.max_schools > 0:
-        ready = ready[: settings.max_schools]
-    school_ids = [s.id for s in ready] or ["tarot", "liuyao"]  # 极端兜底
+    if inp.school_ids:  # 用户显式点将：剔除缺输入者并告知
+        chosen = [i for i in inp.school_ids if i in SCHOOL_MAP]
+        dropped, kept = [], []
+        for i in chosen:
+            if check_requirements(SCHOOL_MAP[i], inp):
+                dropped.append(SCHOOL_MAP[i].name)
+            else:
+                kept.append(i)
+        if dropped:
+            errors.append({"where": "intake", "msg": "因缺少必需输入未启动：" + "、".join(dropped)})
+        school_ids = kept or auto_select(inp, limit=settings.max_schools)
+    else:  # 自动点将：就绪 ∩ 擅长
+        school_ids = auto_select(inp, limit=settings.max_schools)
+
+    if not school_ids:
+        school_ids = ["tarot"]  # 极端兜底：无任何就绪门派时至少塔罗出席
+        errors.append({"where": "intake", "msg": "无可参战门派，仅塔罗出席（补充生辰可解锁更多门派）"})
 
     moment = state.get("moment") or datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
     seed = state.get("seed") or f"{state.get('session_id', uuid.uuid4().hex[:8])}"
-    if inp.school_ids:  # 用户显式点将
-        chosen = [i for i in inp.school_ids if i in SCHOOL_MAP]
-        school_ids = chosen or school_ids
 
     writer({
         "type": "council_open", "school_ids": school_ids,
         "names": [SCHOOL_MAP[i].name for i in school_ids], "moment": moment, "seed": seed,
     })
-    return {"school_ids": school_ids, "moment": moment, "seed": seed, "round_num": 0,
-            "max_rounds": settings.max_rounds}
+    out = {"school_ids": school_ids, "moment": moment, "seed": seed, "round_num": 0,
+           "max_rounds": settings.max_rounds}
+    if errors:
+        out["errors"] = errors
+    return out
 
 
 def _have_set(inp: CouncilInput) -> set[str]:
@@ -160,7 +177,8 @@ def fan_out_debate(state: CouncilState):
     title_map = {t["id"]: t["title"] for t in state.get("agenda", [])}
     question = state["user_input"].get("question", "")
     sends = []
-    for sid in state["school_ids"]:
+    # 只让实际完成解读（出席）的门派发言
+    for sid in [i for i in state["school_ids"] if i in readings]:
         own = readings.get(sid, {})
         others = [
             {
@@ -202,12 +220,13 @@ def fan_out_votes(state: CouncilState):
         for t in agenda
     ]
     question = state["user_input"].get("question", "")
+    attended = {r["school_id"] for r in state.get("readings", [])}
     return [
         Send("vote", {
             "school_id": sid, "topics": topics, "question": question,
             "my_positions": [p for p in latest if p["school_id"] == sid],
         })
-        for sid in state["school_ids"]
+        for sid in state["school_ids"] if sid in attended
     ]
 
 

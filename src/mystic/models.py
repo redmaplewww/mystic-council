@@ -58,12 +58,11 @@ class CouncilInput(BaseModel):
 # ---------------- 门派解读 ----------------
 
 class SchoolReading(BaseModel):
-    """一个门派完成排盘+解读后的产出。"""
+    """一个门派完成排盘+解读后的产出。失败的门派不会产出 Reading（直接退场并记录错误）。"""
 
     school_id: str
     school_name: str
     ok: bool = True
-    degraded: bool = False  # 引擎失败退化为纯 LLM 推演
     engine_name: str = ""
     stance_summary: str = Field(description="本派对问事的总体结论（80~200字）")
     key_findings: list[str] = Field(default_factory=list, description="3~6条盘面关键依据")

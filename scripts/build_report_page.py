@@ -106,11 +106,17 @@ def parse_archive(md: str) -> dict:
     for h in re.finditer(r"^- (.+)$", _section(md, "## 四、精彩回合", "## 附录"), re.M):
         data["highlights"].append(h.group(1))
 
+    # ── 未出席/失败记录 ──
+    data["failures"] = [
+        {"text": f.group(1).strip()}
+        for f in re.finditer(r"^- \[(.+?)\] (.+?)：(.+)$", _section(md, "## 未出席 / 失败记录", "## 附录"), re.M)
+    ]
+
     # ── 附录：各派原始意见 ──
     sec5 = _section(md, "## 附录：各派原始意见", "---")
     for block in re.split(r"\n### ", sec5)[1:]:
         lines = block.strip().split("\n")
-        hm = re.match(r"(.+?)（(.+?)，置信([\d.]+)(，引擎降级)?）", lines[0].strip())
+        hm = re.match(r"(.+?)（(.+?)，置信([\d.]+)）", lines[0].strip())
         if not hm:
             continue
         name = hm.group(1)
@@ -118,7 +124,6 @@ def parse_archive(md: str) -> dict:
         sm = re.match(r"(.*?)(?=\n- |\Z)", body.strip(), re.S)
         data["schools"].append({
             "name": name, "grade": hm.group(2), "confidence": float(hm.group(3)),
-            "degraded": bool(hm.group(4)),
             "stance": sm.group(1).strip() if sm else "",
             "findings": [f.group(1).strip() for f in re.finditer(r"^- (.+)$", body, re.M)],
             **meta_of(name),
@@ -291,6 +296,10 @@ footer{text-align:center;color:#555b78;font-size:.75rem;padding:26px 16px;border
   <div id="highlights" style="margin-top:16px"></div>
 </section>
 
+<section id="sec-failures" style="display:none">
+  <h2 class="sec">⚠️ 未出席 / 失败记录</h2><div id="failures"></div>
+</section>
+
 <section id="sec-appendix">
   <h2 class="sec">📚 附录 · 各派原始意见（完整保留）</h2>
   <div class="grid" id="schools"></div>
@@ -374,12 +383,16 @@ function renderRest(){
     <div class="sch fade">
       <div class="sch-head"><span class="ava">${s.avatar||"🔮"}</span>
         <div><div class="nm">${esc(s.name)}</div><div class="fac">${esc(s.faction||"")}</div></div>
-        <span class="grade ${s.degraded?"deg":""}">${esc(s.grade)}${s.degraded?" ·降级":""}</span></div>
+        <span class="grade">${esc(s.grade)}</span></div>
       <div class="conf"><i style="width:${Math.round((s.confidence||0)*100)}%"></i></div>
       <div class="stance">${esc(s.stance)}</div>
       ${s.findings&&s.findings.length?`<ul class="findings">${s.findings.map(f=>`<li>${esc(f)}</li>`).join("")}</ul>`:""}
     </div>`).join("");
   $("foot").textContent = "玄学议会 · " + DATA.disclaimer;
+  if (DATA.failures && DATA.failures.length) {
+    $("sec-failures").style.display = "";
+    $("failures").innerHTML = DATA.failures.map(f => `<div class="hl">${esc(f.text)}</div>`).join("");
+  }
 }
 
 function reveal(){

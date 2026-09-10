@@ -11,6 +11,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from pydantic import BaseModel
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
@@ -19,7 +20,9 @@ from langgraph.types import Command
 from ..config import get_settings
 from ..graph.council import build_council_graph
 from ..models import CouncilInput
-from ..schools.registry import SCHOOLS, check_requirements
+from ..schools.registry import SCHOOLS, auto_select, check_requirements, classify_schools
+from . import memory_store
+from .solo import router as solo_router
 
 DB_PATH = Path("archives/sessions.db")
 STATIC_DIR = Path(__file__).parent.parent.parent.parent / "web" / "static"
@@ -34,11 +37,88 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="玄学议会 Mystic Council", lifespan=lifespan)
+app.include_router(solo_router)
 
 
 @app.get("/")
 async def index():
     return FileResponse(STATIC_DIR / "index.html")
+
+
+# ---------------- 记忆系统 ----------------
+
+class ProfileBody(BaseModel):
+    birth: dict = {}
+    name: str | None = None
+    extras: dict = {}
+
+
+@app.get("/api/memory/profile")
+async def get_profile():
+    return memory_store.get_profile()
+
+
+@app.post("/api/memory/profile")
+async def save_profile(body: ProfileBody):
+    return memory_store.save_profile(body.model_dump())
+
+
+@app.get("/api/memory/sessions")
+async def list_sessions(kind: str | None = None, limit: int = 50):
+    return memory_store.list_sessions(limit=limit, kind=kind)
+
+
+@app.get("/api/memory/sessions/{sid}")
+async def get_session(sid: str):
+    s = memory_store.get_session(sid)
+    if not s:
+        return JSONResponse({"error": "not found"}, status_code=404)
+    return s
+
+
+# ---------------- 对话预处理（一键卜卦入口） ----------------
+
+_QTYPE_KEYWORDS = {
+    "career": ["工作", "事业", "职业", "跳槽", "换工作", "升职", "求职", "岗位", "面试", "官运"],
+    "wealth": ["财", "钱", "投资", "生意", "赚", "亏", "破财", "股票", "创业"],
+    "marriage": ["婚", "感情", "恋爱", "对象", "姻缘", "伴侣", "复合", "脱单", "分手", "桃花"],
+    "health": ["病", "健康", "身体", "体检", "手术", "运势身体", "康复"],
+    "education": ["考", "学业", "升学", "高考", "考研", "证书", "读书", "留学", "答辩"],
+    "timing": ["何时", "几岁", "哪年", "哪个月", "什么时候", "应期", "多久"],
+    "event": ["能不能", "能否", "可否", "成败", "会不会", "是否", "可行"],
+}
+
+
+@app.post("/api/chat/prepare")
+async def chat_prepare(body: dict):
+    """对话入口预处理：识别问题类型 + 结合记忆档案给出起卦方案。"""
+    message = (body.get("message") or "").strip()
+    if not message:
+        return JSONResponse({"error": "message required"}, status_code=400)
+    qt = "general"
+    for t, kws in _QTYPE_KEYWORDS.items():
+        if any(k in message for k in kws):
+            qt = t
+            break
+    profile = memory_store.get_profile()
+    fake_input = CouncilInput(question=message, question_type=qt,
+                              birth=profile.get("birth") or {},
+                              name=profile.get("name"), extras=profile.get("extras") or {})
+    recommended = [s for s in auto_select(fake_input)]
+    has_birth = bool((profile.get("birth") or {}).get("date"))
+    return {
+        "question_type": qt,
+        "question_type_cn": {"career": "事业", "wealth": "财运", "marriage": "姻缘", "health": "健康",
+                             "education": "学业", "event": "事件成败", "timing": "时机应期",
+                             "general": "综合"}[qt],
+        "profile_ready": has_birth,
+        "recommended_count": len(recommended),
+        "recommended": recommended[:24],
+        "quick_count": len([i for i in recommended if i in
+                            {"liuyao", "meihua", "qimen", "liuren", "taiyi", "tarot",
+                             "cartomancy", "runes", "ogham", "qiuqian", "cezi"}]),
+    }
+
 
 
 @app.get("/api/schools")
@@ -54,14 +134,13 @@ async def list_schools():
 
 @app.post("/api/validate")
 async def validate(inp: CouncilInput):
-    """返回每个门派的就绪状态与缺失输入。"""
-    result = []
-    for s in SCHOOLS:
-        missing = check_requirements(s, inp)
-        applicable = s.applies is None or inp.question_type in s.applies
-        result.append({"id": s.id, "name": s.name, "avatar": s.avatar, "faction": s.faction,
-                       "ready": not missing, "missing": missing, "applicable": applicable,
-                       "ritual": s.ritual, "notes": s.notes})
+    """三档分类：recommended（就绪且擅长）/ optional（就绪非强项）/ unavailable（缺输入，不启动）。"""
+    from ..schools.registry import FACTION_ORDER, classify_schools
+
+    result = classify_schools(inp)
+    faction_rank = {f: i for i, f in enumerate(FACTION_ORDER)}
+    for bucket in result.values():
+        bucket.sort(key=lambda x: faction_rank.get(x["faction"], 99))
     return result
 
 
@@ -122,6 +201,15 @@ async def council_ws(websocket: WebSocket, session_id: str):
 
         snap = await graph.aget_state(config)
         v = snap.values
+        try:  # 写入记忆（失败不阻断返回）
+            inp_saved = CouncilInput.model_validate(user_input)
+            memory_store.save_session(
+                sid, "council", inp_saved.question, inp_saved.question_type,
+                v.get("school_ids") or [],
+                headline=(v.get("final_report") or {}).get("headline", ""),
+                archive_path=v.get("archive_path") or "")
+        except Exception:
+            pass
         await send({
             "kind": "final",
             "sid": sid,

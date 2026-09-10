@@ -101,15 +101,16 @@ async def test_ritual_inputs_honored():
     assert board["变卦"]["卦名"] == "坤为地"  # 六爻全动 → 变坤
 
 
-async def test_engine_failure_degrades():
-    """缺输入的门派（测字无字）引擎失败 → 降级但读完不崩溃。"""
+async def test_engine_failure_school_dropped():
+    """引擎失败 → 该派退场不出席（严格模式：无降级兜底），错误留痕。"""
     inp = dict(FULL_INPUT)
     inp["extras"] = {}
     result = await _run(inp, schools=["cezi", "tarot"], ritual_overrides={"char": {"char": ""}})
-    assert len(result["readings"]) == 2
-    cezi = next(r for r in result["readings"] if r["school_id"] == "cezi")
-    assert cezi["degraded"] is True
-    assert cezi["caveats"]
+    assert len(result["readings"]) == 1                 # 只有 tarot 出席
+    assert result["readings"][0]["school_id"] == "tarot"
+    assert any("排盘引擎失败" in str(e) for e in result.get("errors", []))
+    # 退场门派不参与后续辩论
+    assert all(t["school_id"] != "cezi" for t in result["debate_log"])
 
 
 async def test_state_replay_via_checkpoint():

@@ -142,3 +142,88 @@ textarea { min-height: 74px; resize: vertical; }
 #report-body .dissent { background: var(--card2); border-left: 3px solid var(--red); padding: 10px 12px; border-radius: 8px; margin: 8px 0; }
 #report-body .hl { color: var(--gold); }
 footer { text-align: center; color: #555b78; font-size: .75rem; padding: 18px; }
+
+/* 点将台分组 */
+.pick-group { margin-bottom: 18px; }
+.pg-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; color: var(--gold2); }
+.pg-head b { font-size: .95rem; }
+.pg-faction { color: var(--dim); font-size: .78rem; letter-spacing: 2px; margin: 8px 0 6px; }
+.pg-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.school-chip.locked { opacity: .32; cursor: not-allowed; filter: grayscale(.7); }
+
+/* ═══ SPA 视图框架 ═══ */
+.view { display: none; animation: fadein .35s; }
+.view.active { display: block; }
+#main-nav { display: flex; gap: 8px; justify-content: center; margin: 14px auto 22px; max-width: 640px; }
+.nav-btn {
+  background: var(--card2); color: var(--dim); border: 1px solid #2a3060; border-radius: 20px;
+  padding: 9px 20px; cursor: pointer; font-size: .92rem; transition: .15s;
+}
+.nav-btn:hover { color: var(--gold2); border-color: var(--gold); }
+.nav-btn.active { background: linear-gradient(135deg,#8a6d1f,#d4af37); color: #14100a; font-weight: bold; border: none; }
+
+/* ═══ 对话视图 ═══ */
+.chat-wrap { max-width: 860px; margin: 0 auto; }
+#chat-feed { display: flex; flex-direction: column; gap: 12px; min-height: 46vh; padding-bottom: 16px; }
+.chat-msg { display: flex; }
+.chat-msg.user { justify-content: flex-end; }
+.chat-msg .bubble {
+  max-width: 78%; padding: 12px 16px; border-radius: 14px; font-size: .93rem;
+  background: var(--card); border: 1px solid var(--line);
+}
+.chat-msg.user .bubble { background: #2a2410; border-color: #8a6d1f55; color: var(--gold2); }
+.chat-msg.bot .bubble { border-left: 3px solid var(--gold); }
+.chat-msg.evt .bubble { font-size: .84rem; color: #c9c7b8; border-left: 3px solid var(--blue); }
+.chat-msg.phase .bubble { color: var(--dim); font-size: .84rem; }
+.chat-report { background:#0e1226; border-radius:8px; padding:10px 12px; margin-top:4px; }
+.chat-chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.chat-input-row { display: flex; gap: 10px; align-items: flex-end; }
+.chat-input-row textarea { flex: 1; min-height: 54px; max-height: 140px; resize: vertical; }
+
+/* ═══ 详卦视图 ═══ */
+.solo-chip:hover { border-color: var(--gold); }
+.solo-title { font-size: 1.05rem; color: var(--gold2); flex: 1; }
+.solo-ritual-box { background: var(--card2); border: 1px dashed #8a6d1f66; border-radius: 12px; padding: 14px; margin-top: 12px; text-align: center; }
+.solo-ritual-box .ritual-inline { margin-top: 10px; }
+.solo-ritual-box .tarot-grid { grid-template-columns: repeat(10, 1fr); }
+.summary { color: var(--gold2); margin: 12px 0; font-size: .95rem; }
+.detail-md h3 { color: var(--gold2); margin: 14px 0 6px; font-size: 1rem; }
+.detail-md h4 { color: var(--gold); margin: 10px 0 4px; font-size: .92rem; }
+.detail-md p, .detail-md li { font-size: .9rem; color: #d5d3c5; }
+.detail-md ul { margin: 6px 0 6px 20px; }
+.board-box { margin-top: 12px; }
+.board-box summary { cursor: pointer; color: var(--dim); font-size: .84rem; }
+.board-box pre {
+  background: #0a0e20; border: 1px solid var(--line); border-radius: 8px; padding: 12px;
+  font-size: .74rem; max-height: 320px; overflow: auto; margin-top: 8px; color: #9fb4d8;
+}
+.solo-chat-feed { display: flex; flex-direction: column; gap: 10px; max-height: 380px; overflow-y: auto; padding: 6px 2px; margin-bottom: 10px; }
+.solo-msg { max-width: 88%; padding: 10px 14px; border-radius: 12px; font-size: .9rem; }
+.solo-msg.user { align-self: flex-end; background: #2a2410; border: 1px solid #8a6d1f55; color: var(--gold2); }
+.solo-msg.assistant { align-self: flex-start; background: var(--card2); border: 1px solid var(--line); }
+.solo-msg.assistant h3 { color: var(--gold); font-size: .95rem; margin: 8px 0 4px; }
+
+/* ═══ 记忆视图 ═══ */
+.mem-row {
+  display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px;
+  background: var(--card2); border: 1px solid var(--line); margin-bottom: 8px; cursor: pointer; transition: .15s;
+}
+.mem-row:hover { border-color: var(--gold); }
+.mem-badge { font-size: .74rem; padding: 3px 10px; border-radius: 9px; white-space: nowrap; }
+.mem-badge.council { background: #262c50; color: var(--blue); }
+.mem-badge.solo { background: #2a2410; color: var(--gold2); }
+.mem-main { flex: 1; min-width: 0; }
+.mem-q { font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mem-h { color: var(--dim); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mem-time { color: #555b78; font-size: .72rem; white-space: nowrap; }
+.hidden { display: none !important; }
+
+/* toast 提示 */
+.toast {
+  position: fixed; left: 50%; bottom: 38px; transform: translateX(-50%) translateY(20px);
+  background: #2a2410; color: var(--gold2); border: 1px solid #8a6d1f88; border-radius: 10px;
+  padding: 10px 22px; font-size: .88rem; z-index: 99; opacity: 0; transition: .3s;
+  box-shadow: 0 4px 24px #0008;
+}
+.toast.warn { background: #3a1d1d; color: #ff9a8a; border-color: #e06c5a66; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
