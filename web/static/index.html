@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>玄学议会 · Mystic Council</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 <div id="stars"></div>
@@ -15,12 +15,17 @@
     <div class="sub">古今中外二十四门派 · 起盘推演 · 当庭对抗 · 投票表决</div>
   </div>
   <div id="mode-badge" class="badge"></div>
+  <div id="user-bar" class="user-bar hidden">
+    <span id="user-name"></span>
+    <button class="av-link" id="btn-logout">退出</button>
+  </div>
 </header>
 
 <nav id="main-nav">
   <button class="nav-btn active" data-view="chat">💬 对话起卦</button>
   <button class="nav-btn" data-view="council">🏛️ 议会大厅</button>
   <button class="nav-btn" data-view="solo">📿 单派详卦</button>
+  <a class="nav-btn" href="avatar.html">🤖 赛博分身</a>
   <button class="nav-btn" data-view="memory">🧠 记忆</button>
 </nav>
 
@@ -175,6 +180,7 @@
     <div id="memory-list"></div>
   </div>
 </section>
+
 </main>
 
 <!-- 仪式弹层（议会与详卦共用） -->
@@ -203,7 +209,23 @@
   </div>
 </div>
 
+<div id="auth-overlay" class="overlay auth-overlay hidden">
+  <div class="ritual-box auth-box">
+    <h3 id="auth-title">🔐 登录玄学议会</h3>
+    <p class="hint" id="auth-sub">账号用于隔离你的档案、卦例与赛博分身数据</p>
+    <div class="row auth-tabs">
+      <button class="btn primary" id="auth-tab-login">登录</button>
+      <button class="btn" id="auth-tab-register">注册</button>
+    </div>
+    <div class="row"><label>用户名</label><input type="text" id="auth-username" autocomplete="username" placeholder="2~32 个字符"></div>
+    <div class="row"><label>密码</label><input type="password" id="auth-password" autocomplete="current-password" placeholder="至少 6 位"></div>
+    <div class="row actions"><span class="hint" id="auth-note"></span>
+      <button class="btn primary" id="auth-submit">登录</button></div>
+  </div>
+</div>
+
 <footer>玄学议会 · 传统文化研究与娱乐用途 · 结论不构成现实决策依据</footer>
-<script src="app.js"></script>
+<script src="auth.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

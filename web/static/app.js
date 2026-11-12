@@ -96,7 +96,7 @@ async function onChatSend() {
   if (!text) return;
   $("chat-input").value = "";
   chatBubble("user", esc(text));
-  const res = await fetch("/api/chat/prepare", {
+  const res = await fetch("api/chat/prepare", {
     method: "POST", headers: {"Content-Type": "application/json"},
     body: JSON.stringify({ message: text }),
   });
@@ -122,7 +122,7 @@ async function onChatSend() {
 }
 
 async function startFromChat(question, qtype, mode) {
-  const profile = await (await fetch("/api/memory/profile")).json();
+  const profile = await (await fetch("api/memory/profile")).json();
   const input = {
     question, question_type: qtype,
     birth: profile.birth || {}, name: profile.name || null,
@@ -161,7 +161,7 @@ function openProfileOverlay(question, qtype) {
       name: $("p-name").value.trim() || null,
       extras: {},
     };
-    await fetch("/api/memory/profile", {
+    await fetch("api/memory/profile", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify(profile),
     });
@@ -197,7 +197,8 @@ function openCouncil(input, onFinal) {
     $("live-phase").textContent = "开启议会…";
   }
   const proto = location.protocol === "https:" ? "wss" : "ws";
-  ws = new WebSocket(`${proto}://${location.host}/ws/${sessionId}`);
+  const wsBase = location.pathname.endsWith("/") ? location.pathname : location.pathname.replace(/[^/]*$/, "");
+  ws = new WebSocket(`${proto}://${location.host}${wsBase}ws/${sessionId}`);
   ws.onmessage = (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg.kind === "event") handleEvent(msg.data);
@@ -296,7 +297,7 @@ $("b-time-unknown").addEventListener("change", e => { $("b-time").disabled = e.t
 $("btn-next").onclick = async () => {
   const input = collectInput();
   if (!input.question.trim()) { toast("请写下你要问的事情", true); return; }
-  const res = await fetch("/api/validate", {
+  const res = await fetch("api/validate", {
     method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(input),
   });
   renderPicks(await res.json());
@@ -511,7 +512,7 @@ function buildRitualUI(kind, container, done) {
 
 /* ═══════════ 视图3：单派详卦 ═══════════ */
 async function initSolo() {
-  const schools = await (await fetch("/api/schools")).json();
+  const schools = await (await fetch("api/schools")).json();
   const byFaction = {};
   schools.forEach(s => { SCHOOLS[s.id] = s; (byFaction[s.faction] = byFaction[s.faction] || []).push(s); });
   const grid = $("solo-grid"); grid.innerHTML = "";
@@ -547,7 +548,7 @@ async function openSolo(s) {
     <span class="hint" style="margin-left:10px">${esc((s.expertise || []).join(" · "))}</span>`;
   if (!$("solo-question").value) $("solo-question").value = $("q-text").value || "";
 
-  const profile = await (await fetch("/api/memory/profile")).json();
+  const profile = await (await fetch("api/memory/profile")).json();
   const req = new Set(s.requires || []);
   const inputs = $("solo-inputs"); inputs.innerHTML = "";
   const mk = (id, label, el) => {
@@ -631,7 +632,7 @@ $("solo-cast").onclick = async () => {
   if (soloRitualData && soloRitualData.char) payload.extras.char = soloRitualData.char;
   $("solo-cast").disabled = true; $("solo-cast").textContent = "推演中…";
   try {
-    const res = await fetch("/api/solo/cast", {
+    const res = await fetch("api/solo/cast", {
       method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload),
     });
     if (!res.ok) {
@@ -682,7 +683,7 @@ async function soloChatSend() {
   if (!text || !soloSessionId) return;
   $("solo-chat-input").value = "";
   soloChatBubble("user", text);
-  const res = await fetch("/api/solo/chat", {
+  const res = await fetch("api/solo/chat", {
     method: "POST", headers: {"Content-Type": "application/json"},
     body: JSON.stringify({ session_id: soloSessionId, message: text }),
   });
@@ -697,7 +698,7 @@ $("solo-chat-input").addEventListener("keydown", e => {
 
 /* ═══════════ 视图4：记忆 ═══════════ */
 async function loadProfileForm() {
-  const p = await (await fetch("/api/memory/profile")).json();
+  const p = await (await fetch("api/memory/profile")).json();
   $("m-date").value = p.birth?.date || "";
   $("m-time").value = p.birth?.time || "";
   $("m-time-unknown").checked = !!p.birth?.time_unknown;
@@ -720,7 +721,7 @@ $("m-save").onclick = async () => {
     name: $("m-name").value.trim() || null,
     extras: $("m-char").value.trim() ? { char: $("m-char").value.trim() } : {},
   };
-  await fetch("/api/memory/profile", {
+  await fetch("api/memory/profile", {
     method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body),
   });
   $("m-save").textContent = "已保存 ✓";
@@ -728,7 +729,7 @@ $("m-save").onclick = async () => {
 };
 
 async function loadMemoryView() {
-  const list = await (await fetch("/api/memory/sessions")).json();
+  const list = await (await fetch("api/memory/sessions")).json();
   const box = $("memory-list");
   if (!list.length) { box.innerHTML = `<p class="hint">暂无记录。去「对话起卦」或「单派详卦」试一卦。</p>`; return; }
   box.innerHTML = list.map(s => `
@@ -744,11 +745,11 @@ async function loadMemoryView() {
     row.onclick = async () => {
       const sid = row.dataset.sid, kind = row.dataset.kind;
       if (kind === "council") {
-        const res = await fetch(`/api/report/${sid}`);
+        const res = await fetch(`api/report/${sid}`);
         if (!res.ok) { toast("该议会记录不可恢复（可能来自 CLI 本地运行）", true); return; }
         renderReportScreen(await res.json());
       } else {
-        const res = await fetch(`/api/solo/session/${sid}`);
+        const res = await fetch(`api/solo/session/${sid}`);
         if (!res.ok) { toast("详卦记录不可恢复", true); return; }
         const d = await res.json();
         const spec = SCHOOLS[d.session.school_ids[0]] || { avatar: "🔮", name: d.session.school_ids[0], expertise: [] };
@@ -773,7 +774,7 @@ async function loadMemoryView() {
   loadProfileForm();
   loadMemoryView();
   initSolo();
-  fetch("/api/config").then(r => r.json()).then(c => {
+  fetch("api/config").then(r => r.json()).then(c => {
     $("mode-badge").textContent = c.fake_llm
       ? "离线模拟模式（未配置 API Key）"
       : `推理引擎：${c.model} · 辩论轮数：${c.max_rounds}`;

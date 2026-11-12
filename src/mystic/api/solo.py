@@ -11,7 +11,7 @@ import uuid
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from ..engines import run_engine
@@ -20,6 +20,7 @@ from ..models import CouncilInput, SchoolReading
 from ..prompts.protocol import INTAKE_NOTE
 from ..schools.registry import SCHOOL_MAP, check_requirements
 from . import memory_store
+from .auth import current_user
 
 router = APIRouter(prefix="/api/solo", tags=["solo"])
 
@@ -51,7 +52,7 @@ SOLO_DETAIL_INSTRUCTION = """【详卦输出要求】
 
 
 @router.post("/cast")
-async def solo_cast(req: SoloRequest):
+async def solo_cast(req: SoloRequest, user: dict = Depends(current_user)):
     spec = SCHOOL_MAP.get(req.school_id)
     if not spec:
         raise HTTPException(404, f"未知门派: {req.school_id}")
@@ -102,7 +103,7 @@ async def solo_cast(req: SoloRequest):
 
     session_id = f"solo-{uuid.uuid4().hex[:10]}"
     memory_store.save_session(session_id, "solo", req.question, req.question_type,
-                              [req.school_id], summary)
+                              [req.school_id], summary, user_id=user["user_id"])
     memory_store.append_chat(session_id, "user", req.question)
     memory_store.append_chat(session_id, "assistant", detail_md)
 
@@ -125,9 +126,9 @@ class _SoloReading(SchoolReading):
 
 
 @router.post("/chat")
-async def solo_chat(req: SoloChatRequest):
+async def solo_chat(req: SoloChatRequest, user: dict = Depends(current_user)):
     """与门派宗师追问对话（同一 session 有记忆）。"""
-    sess = memory_store.get_session(req.session_id)
+    sess = memory_store.get_session(req.session_id, user_id=user["user_id"])
     if not sess:
         raise HTTPException(404, "详卦会话不存在")
     spec = SCHOOL_MAP.get(sess["school_ids"][0])
@@ -158,9 +159,9 @@ async def solo_chat(req: SoloChatRequest):
 
 
 @router.get("/session/{session_id}")
-async def solo_session(session_id: str):
+async def solo_session(session_id: str, user: dict = Depends(current_user)):
     """恢复详卦会话（追问历史）。"""
-    sess = memory_store.get_session(session_id)
+    sess = memory_store.get_session(session_id, user_id=user["user_id"])
     if not sess:
         raise HTTPException(404, "会话不存在")
     return {"session": sess, "chat": memory_store.get_chat(session_id)}

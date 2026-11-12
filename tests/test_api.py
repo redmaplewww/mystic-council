@@ -28,6 +28,8 @@ def client():
     from mystic.api.app import app
 
     with TestClient(app) as c:
+        r = c.post("/api/auth/register", json={"username": "tester", "password": "secret123"})
+        assert r.status_code == 200, r.text
         yield c
 
 

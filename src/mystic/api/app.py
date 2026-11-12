@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import uuid4
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -22,6 +22,8 @@ from ..graph.council import build_council_graph
 from ..models import CouncilInput
 from ..schools.registry import SCHOOLS, auto_select, check_requirements, classify_schools
 from . import memory_store
+from .auth import COOKIE_NAME, current_user, router as auth_router
+from .avatar import router as avatar_router
 from .solo import router as solo_router
 
 DB_PATH = Path("archives/sessions.db")
@@ -38,6 +40,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="玄学议会 Mystic Council", lifespan=lifespan)
 app.include_router(solo_router)
+app.include_router(avatar_router)
+app.include_router(auth_router)
 
 
 @app.get("/")
@@ -54,23 +58,24 @@ class ProfileBody(BaseModel):
 
 
 @app.get("/api/memory/profile")
-async def get_profile():
-    return memory_store.get_profile()
+async def get_profile(user: dict = Depends(current_user)):
+    return memory_store.get_profile(user["user_id"])
 
 
 @app.post("/api/memory/profile")
-async def save_profile(body: ProfileBody):
-    return memory_store.save_profile(body.model_dump())
+async def save_profile(body: ProfileBody, user: dict = Depends(current_user)):
+    return memory_store.save_profile(body.model_dump(), user["user_id"])
 
 
 @app.get("/api/memory/sessions")
-async def list_sessions(kind: str | None = None, limit: int = 50):
-    return memory_store.list_sessions(limit=limit, kind=kind)
+async def list_sessions(kind: str | None = None, limit: int = 50,
+                        user: dict = Depends(current_user)):
+    return memory_store.list_sessions(limit=limit, kind=kind, user_id=user["user_id"])
 
 
 @app.get("/api/memory/sessions/{sid}")
-async def get_session(sid: str):
-    s = memory_store.get_session(sid)
+async def get_session(sid: str, user: dict = Depends(current_user)):
+    s = memory_store.get_session(sid, user_id=user["user_id"])
     if not s:
         return JSONResponse({"error": "not found"}, status_code=404)
     return s
@@ -90,7 +95,7 @@ _QTYPE_KEYWORDS = {
 
 
 @app.post("/api/chat/prepare")
-async def chat_prepare(body: dict):
+async def chat_prepare(body: dict, user: dict = Depends(current_user)):
     """对话入口预处理：识别问题类型 + 结合记忆档案给出起卦方案。"""
     message = (body.get("message") or "").strip()
     if not message:
@@ -100,7 +105,7 @@ async def chat_prepare(body: dict):
         if any(k in message for k in kws):
             qt = t
             break
-    profile = memory_store.get_profile()
+    profile = memory_store.get_profile(user["user_id"])
     fake_input = CouncilInput(question=message, question_type=qt,
                               birth=profile.get("birth") or {},
                               name=profile.get("name"), extras=profile.get("extras") or {})
@@ -154,6 +159,11 @@ async def config_info():
 @app.websocket("/ws/{session_id}")
 async def council_ws(websocket: WebSocket, session_id: str):
     """议会 WebSocket：start → 流式事件 → 仪式请求/回复 → 终局报告。"""
+    token = websocket.cookies.get(COOKIE_NAME)
+    user = memory_store.get_user_by_token(token) if token else None
+    if not user:
+        await websocket.close(code=1008)
+        return
     await websocket.accept()
     try:
         start = await websocket.receive_json()
@@ -207,7 +217,7 @@ async def council_ws(websocket: WebSocket, session_id: str):
                 sid, "council", inp_saved.question, inp_saved.question_type,
                 v.get("school_ids") or [],
                 headline=(v.get("final_report") or {}).get("headline", ""),
-                archive_path=v.get("archive_path") or "")
+                archive_path=v.get("archive_path") or "", user_id=user["user_id"])
         except Exception:
             pass
         await send({
@@ -228,8 +238,10 @@ async def council_ws(websocket: WebSocket, session_id: str):
 
 
 @app.get("/api/report/{sid}")
-async def get_report(sid: str):
+async def get_report(sid: str, user: dict = Depends(current_user)):
     """从 checkpoint 恢复某场议会的最终状态（回放/分享）。"""
+    if not memory_store.get_session(sid, user_id=user["user_id"]):
+        return JSONResponse({"error": "not found"}, status_code=404)
     graph = app.state.graph
     config = {"configurable": {"thread_id": sid}}
     try:

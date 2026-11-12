@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "玄学议会：命理玄学多智能体对抗系统（LangGraph）"
 readme = "README.md"
 requires-python = ">=3.10"
+license = {text = "MIT"}
 dependencies = [
     "langgraph>=0.4",
     "langchain-core>=0.3",
@@ -36,7 +37,7 @@ dependencies = [
 dev = ["pytest>=8.0", "pytest-asyncio>=0.23"]
 # py-iztro 依赖 pythonmonkey，Windows 安装可能失败；失败时走 iztro-py / Node 兜底
 ziwei = ["py-iztro>=1.0"]
-ziwei-py = ["iztro-py>=1.0"]
+ziwei-py = ["iztro-py>=0.5"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

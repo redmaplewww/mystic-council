@@ -1,0 +1,611 @@
+{
+  "version": 1,
+  "note": "人格分身访谈题库。tier1=快速档核心10题，tier2=标准档补充，tier3=深度档（含回测事件采集与风格采样）。calibration 为 held-out 校准题，不入画像，只做分身与用户的一致性比对。updates 的 path 为画像点分路径，op: set|adjust|append。",
+  "questions": [
+    {"id": "t1_edu", "tier": 1, "order": 1, "domain": "facts", "kind": "choice",
+     "text": "你的最高学历是？",
+     "options": [
+       {"id": "a", "label": "高中及以下", "updates": [{"path": "facts.education", "op": "set", "value": "高中及以下"}]},
+       {"id": "b", "label": "大专", "updates": [{"path": "facts.education", "op": "set", "value": "大专"}]},
+       {"id": "c", "label": "本科", "updates": [{"path": "facts.education", "op": "set", "value": "本科"}]},
+       {"id": "d", "label": "硕士及以上", "updates": [{"path": "facts.education", "op": "set", "value": "硕士及以上"}]}
+     ]},
+    {"id": "t1_job", "tier": 1, "order": 2, "domain": "facts", "kind": "short_text", "direct_path": "facts.occupation",
+     "text": "你目前的职业/行业是？（一句话，如：互联网公司后端工程师）", "hint": "一句话即可"},
+    {"id": "t1_family", "tier": 1, "order": 3, "domain": "facts", "kind": "choice",
+     "text": "你目前的家庭/感情状态是？",
+     "options": [
+       {"id": "a", "label": "单身，没有稳定对象", "updates": [{"path": "facts.family", "op": "set", "value": "单身无对象"}]},
+       {"id": "b", "label": "恋爱中/有稳定伴侣", "updates": [{"path": "facts.family", "op": "set", "value": "恋爱中"}]},
+       {"id": "c", "label": "已婚未育", "updates": [{"path": "facts.family", "op": "set", "value": "已婚未育"}]},
+       {"id": "d", "label": "已婚有孩子", "updates": [{"path": "facts.family", "op": "set", "value": "已婚有孩"}]},
+       {"id": "e", "label": "其他/不愿透露", "updates": [{"path": "facts.family", "op": "set", "value": "未透露"}]}
+     ]},
+    {"id": "t1_city", "tier": 1, "order": 4, "domain": "facts", "kind": "short_text", "direct_path": "facts.city",
+     "text": "你目前常居的城市是？", "hint": "如：杭州"},
+    {"id": "t1_open", "tier": 1, "order": 5, "domain": "personality", "kind": "choice",
+     "text": "朋友临时拉你参加一个你从没接触过的活动（比如即兴戏剧工作坊），明天就开始。你会：",
+     "options": [
+       {"id": "a", "label": "立刻答应，新鲜感拉满", "updates": [
+         {"path": "personality.big5.openness", "op": "adjust", "value": 1.5},
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": 0.5}]},
+       {"id": "b", "label": "先问清楚细节，看时间安排合不合适", "updates": [
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 0.5},
+         {"path": "personality.big5.openness", "op": "adjust", "value": 0.3}]},
+       {"id": "c", "label": "更想待在家做熟悉的事", "updates": [
+         {"path": "personality.big5.openness", "op": "adjust", "value": -1.0},
+         {"path": "values.weights.安稳", "op": "adjust", "value": 0.5}]},
+       {"id": "d", "label": "去，但要有熟人陪着才踏实", "updates": [
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": 0.5},
+         {"path": "personality.big5.openness", "op": "adjust", "value": 0.3}]}
+     ]},
+    {"id": "t1_plan", "tier": 1, "order": 6, "domain": "personality", "kind": "choice",
+     "text": "精心计划了一周的旅行，出发当天航班取消、目的地暴雨。你的第一反应更接近：",
+     "options": [
+       {"id": "a", "label": "烦躁半天缓不过来，这趟算毁了", "updates": [
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": 1.0}]},
+       {"id": "b", "label": "有点郁闷，但很快开始查替代方案", "updates": [
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 0.8},
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": -0.3}]},
+       {"id": "c", "label": "正好，随遇而安改行程就是了", "updates": [
+         {"path": "personality.big5.openness", "op": "adjust", "value": 0.8},
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": -0.8}]},
+       {"id": "d", "label": "怪自己没买保险/没查天气，自责一阵", "updates": [
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": 0.7},
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 0.4}]}
+     ]},
+    {"id": "t1_party", "tier": 1, "order": 7, "domain": "personality", "kind": "choice",
+     "text": "部门团建，一屋子半熟的人。你在饭桌上的状态更像：",
+     "options": [
+       {"id": "a", "label": "活跃气氛的那个，能跟陌生人聊起来", "updates": [
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": 1.5}]},
+       {"id": "b", "label": "跟旁边一两个人深聊", "updates": [
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": -0.2},
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": 0.5}]},
+       {"id": "c", "label": "盼着早点散场，回家才回血", "updates": [
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": -1.2}]},
+       {"id": "d", "label": "安静吃菜，被点名才发言", "updates": [
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": -0.8},
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": 0.2}]}
+     ]},
+    {"id": "t1_risk", "tier": 1, "order": 8, "domain": "personality", "kind": "choice",
+     "text": "公司给你升职机会，但要外派到陌生城市两年，回来职位更高。你的第一直觉：",
+     "options": [
+       {"id": "a", "label": "干！机会不等人", "updates": [
+         {"path": "personality.risk_appetite", "op": "set", "value": "激进"},
+         {"path": "personality.big5.openness", "op": "adjust", "value": 0.8},
+         {"path": "values.weights.成就", "op": "adjust", "value": 0.5}]},
+       {"id": "b", "label": "心动但纠结：伴侣/生活怎么办", "updates": [
+         {"path": "personality.risk_appetite", "op": "set", "value": "适中"},
+         {"path": "values.weights.家庭", "op": "adjust", "value": 0.8}]},
+       {"id": "c", "label": "先算清楚回报和风险再决定", "updates": [
+         {"path": "personality.decision_style", "op": "set", "value": "理性"},
+         {"path": "personality.risk_appetite", "op": "set", "value": "适中"}]},
+       {"id": "d", "label": "大概率不去，现在的生活挺好", "updates": [
+         {"path": "personality.risk_appetite", "op": "set", "value": "保守"},
+         {"path": "values.weights.安稳", "op": "adjust", "value": 1.0}]}
+     ]},
+    {"id": "t1_keep", "tier": 1, "order": 9, "domain": "values", "kind": "choice",
+     "text": "如果人生只能保住一样，你最不能放弃的是：",
+     "options": [
+       {"id": "a", "label": "家人的平安与陪伴", "updates": [{"path": "values.weights.家庭", "op": "adjust", "value": 1.5}]},
+       {"id": "b", "label": "来去自由的行动权", "updates": [{"path": "values.weights.自由", "op": "adjust", "value": 1.5}]},
+       {"id": "c", "label": "做成一件事的成就感", "updates": [{"path": "values.weights.成就", "op": "adjust", "value": 1.5}]},
+       {"id": "d", "label": "稳定安全的生活底座", "updates": [{"path": "values.weights.安稳", "op": "adjust", "value": 1.5}]},
+       {"id": "e", "label": "足够的钱", "updates": [{"path": "values.weights.财富", "op": "adjust", "value": 1.5}]}
+     ]},
+    {"id": "t1_drop", "tier": 1, "order": 10, "domain": "values", "kind": "choice",
+     "text": "接上题。如果必须舍弃一样，你会最先放弃：",
+     "options": [
+       {"id": "a", "label": "名声和社会地位", "updates": [{"path": "values.weights.声望", "op": "adjust", "value": -1.5}]},
+       {"id": "b", "label": "赚大钱的机会", "updates": [{"path": "values.weights.财富", "op": "adjust", "value": -1.5}]},
+       {"id": "c", "label": "安稳（愿意折腾）", "updates": [{"path": "values.weights.安稳", "op": "adjust", "value": -1.5},
+                                                              {"path": "personality.big5.openness", "op": "adjust", "value": 0.5}]},
+       {"id": "d", "label": "个人自由（愿意被牵绊）", "updates": [{"path": "values.weights.自由", "op": "adjust", "value": -1.5},
+                                                                  {"path": "values.weights.家庭", "op": "adjust", "value": 0.5}]},
+       {"id": "e", "label": "自我表达和创造", "updates": [{"path": "values.weights.创造", "op": "adjust", "value": -1.5}]}
+     ]},
+
+    {"id": "t2_goal", "tier": 2, "order": 11, "domain": "values", "kind": "text",
+     "text": "未来 5~10 年，你最想实现的目标是什么？（可以列 2~3 个）", "extract": ["values.goals"]},
+    {"id": "t2_fear", "tier": 2, "order": 12, "domain": "values", "kind": "text",
+     "text": "夜深人静时，你最害怕失去或最担心发生的是什么？", "extract": ["values.fears"]},
+    {"id": "t2_bottom", "tier": 2, "order": 13, "domain": "values", "kind": "text",
+     "text": "什么事情是你绝对不能接受的底线？（无论代价多大都不会妥协）", "extract": ["values.bottom_lines"]},
+    {"id": "t2_conflict", "tier": 2, "order": 14, "domain": "personality", "kind": "choice",
+     "text": "同事把锅甩给你，领导在会上问起。你会：",
+     "options": [
+       {"id": "a", "label": "当场摆事实怼回去", "updates": [
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": -1.0},
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": 0.5}]},
+       {"id": "b", "label": "会后私下找领导和同事分别说清", "updates": [
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": 0.3},
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 0.5}]},
+       {"id": "c", "label": "咽下去，懒得撕破脸", "updates": [
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": 0.8},
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": 0.5}]},
+       {"id": "d", "label": "留证据，等关键时机再出手", "updates": [
+         {"path": "personality.decision_style", "op": "set", "value": "理性"},
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 0.8}]}
+     ]},
+    {"id": "t2_deadline", "tier": 2, "order": 15, "domain": "personality", "kind": "choice",
+     "text": "重要方案明早要交，你现在的状态是：",
+     "options": [
+       {"id": "a", "label": "早就写完了，正在做第三轮检查", "updates": [
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 1.5}]},
+       {"id": "b", "label": "列了大纲，按部就班今晚收尾", "updates": [
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 0.8}]},
+       {"id": "c", "label": "deadline 是第一生产力，凌晨爆肝", "updates": [
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": -0.5},
+         {"path": "personality.big5.openness", "op": "adjust", "value": 0.3}]},
+       {"id": "d", "label": "越想越焦虑，效率反而很低", "updates": [
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": 1.0}]}
+     ]},
+    {"id": "t2_emotion", "tier": 2, "order": 16, "domain": "personality", "kind": "choice",
+     "text": "被在意的人当面批评了。之后几天里你更可能：",
+     "options": [
+       {"id": "a", "label": "反复回想，睡不好", "updates": [
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": 1.2}]},
+       {"id": "b", "label": "难受一阵，找人倾诉后翻篇", "updates": [
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": 0.3},
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": 0.2}]},
+       {"id": "c", "label": "先判断批评对不对，对的改", "updates": [
+         {"path": "personality.decision_style", "op": "set", "value": "理性"},
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": -0.5}]},
+       {"id": "d", "label": "表面没事，心里记很久", "updates": [
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": 0.6},
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": -0.3}]}
+     ]},
+    {"id": "t2_decide", "tier": 2, "order": 17, "domain": "personality", "kind": "choice",
+     "text": "面对人生级大决定（换城市/换行业/结婚），你的决策方式是：",
+     "options": [
+       {"id": "a", "label": "列利弊清单、做调研、算概率", "updates": [
+         {"path": "personality.decision_style", "op": "set", "value": "理性"}]},
+       {"id": "b", "label": "问一圈亲友，听大多数人意见", "updates": [
+         {"path": "personality.decision_style", "op": "set", "value": "混合"},
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": 0.8}]},
+       {"id": "c", "label": "跟着感觉走，直觉会告诉我答案", "updates": [
+         {"path": "personality.decision_style", "op": "set", "value": "直觉"},
+         {"path": "personality.big5.openness", "op": "adjust", "value": 0.5}]},
+       {"id": "d", "label": "看征兆和机缘（卦象/黄历/梦境也算）", "updates": [
+         {"path": "personality.decision_style", "op": "set", "value": "直觉"},
+         {"path": "personality.agency", "op": "set", "value": "听天由命"}]}
+     ]},
+    {"id": "t2_money", "tier": 2, "order": 18, "domain": "values", "kind": "choice",
+     "text": "突然拿到一笔意外之财（比如 10 万），你的分配直觉是：",
+     "options": [
+       {"id": "a", "label": "先花掉一部分犒劳自己", "updates": [
+         {"path": "values.weights.财富", "op": "adjust", "value": -0.3},
+         {"path": "personality.risk_appetite", "op": "adjust", "value": 0.2}]},
+       {"id": "b", "label": "大部分存起来/提前还贷", "updates": [
+         {"path": "personality.risk_appetite", "op": "set", "value": "保守"},
+         {"path": "values.weights.安稳", "op": "adjust", "value": 0.8}]},
+       {"id": "c", "label": "拿一部分投股票/基金/币", "updates": [
+         {"path": "personality.risk_appetite", "op": "set", "value": "激进"},
+         {"path": "values.weights.财富", "op": "adjust", "value": 0.8}]},
+       {"id": "d", "label": "投自己：课程、设备、健康", "updates": [
+         {"path": "values.weights.成就", "op": "adjust", "value": 0.8},
+         {"path": "values.weights.健康", "op": "adjust", "value": 0.5}]}
+     ]},
+    {"id": "t2_health", "tier": 2, "order": 19, "domain": "facts", "kind": "choice",
+     "text": "你的健康习惯自评：",
+     "options": [
+       {"id": "a", "label": "规律运动+饮食注意，身体是本钱", "updates": [
+         {"path": "values.weights.健康", "op": "adjust", "value": 1.2},
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 0.5}]},
+       {"id": "b", "label": "想起来才锻炼，随缘养生", "updates": [
+         {"path": "values.weights.健康", "op": "adjust", "value": 0.3}]},
+       {"id": "c", "label": "熬夜/外卖/久坐，全占了", "updates": [
+         {"path": "values.weights.健康", "op": "adjust", "value": -0.5}]},
+       {"id": "d", "label": "已有需要长期关注的健康问题", "updates": [
+         {"path": "values.weights.健康", "op": "adjust", "value": 0.8}]}
+     ]},
+    {"id": "t2_love", "tier": 2, "order": 20, "domain": "personality", "kind": "choice",
+     "text": "在感情关系里，你更像：",
+     "options": [
+       {"id": "a", "label": "主动表达、密集分享日常", "updates": [
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": 0.8},
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": 0.4}]},
+       {"id": "b", "label": "外冷内热，行动多于言语", "updates": [
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": -0.5},
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 0.4}]},
+       {"id": "c", "label": "需要大量独处空间，亲密有间", "updates": [
+         {"path": "values.weights.自由", "op": "adjust", "value": 0.8},
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": -0.5}]},
+       {"id": "d", "label": "容易焦虑依恋，患得患失", "updates": [
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": 0.8},
+         {"path": "values.fears", "op": "append", "value": "害怕被亲密关系抛弃"}]}
+     ]},
+    {"id": "t2_fate", "tier": 2, "order": 21, "domain": "personality", "kind": "choice",
+     "text": "你更相信哪种说法？",
+     "options": [
+       {"id": "a", "label": "我命由我不由天，路是自己走出来的", "updates": [
+         {"path": "personality.agency", "op": "set", "value": "我命由我"}]},
+       {"id": "b", "label": "尽人事听天命，一半努力一半缘", "updates": [
+         {"path": "personality.agency", "op": "set", "value": "顺势而为"}]},
+       {"id": "c", "label": "万般皆是命，半点不由人", "updates": [
+         {"path": "personality.agency", "op": "set", "value": "听天由命"}]},
+       {"id": "d", "label": "命是底牌，运是打法，都重要", "updates": [
+         {"path": "personality.agency", "op": "set", "value": "顺势而为"},
+         {"path": "personality.decision_style", "op": "set", "value": "混合"}]}
+     ]},
+    {"id": "t2_learn", "tier": 2, "order": 22, "domain": "personality", "kind": "choice",
+     "text": "学一门新东西，你的方式是：",
+     "options": [
+       {"id": "a", "label": "直接上手做，边错边学", "updates": [
+         {"path": "personality.big5.openness", "op": "adjust", "value": 0.8},
+         {"path": "personality.risk_appetite", "op": "adjust", "value": 0.3}]},
+       {"id": "b", "label": "先系统看完教程/书再动手", "updates": [
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 0.8}]},
+       {"id": "c", "label": "找个人带我最快", "updates": [
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": 0.5},
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": 0.3}]},
+       {"id": "d", "label": "三分钟热度，收藏=学会", "updates": [
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": -0.8},
+         {"path": "personality.big5.openness", "op": "adjust", "value": 0.3}]}
+     ]},
+    {"id": "t2_msg", "tier": 2, "order": 23, "domain": "personality", "kind": "choice",
+     "text": "微信上不太熟的人发来长消息，你通常：",
+     "options": [
+       {"id": "a", "label": "很快就回，有来有往", "updates": [
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": 0.5},
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": 0.5}]},
+       {"id": "b", "label": "看心情，可能晾几天", "updates": [
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": -0.3},
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": -0.3}]},
+       {"id": "c", "label": "简短回复，就事论事", "updates": [
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": -0.3},
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 0.3}]},
+       {"id": "d", "label": "不爱闲聊，能电话说的不打字", "updates": [
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": 0.4}]}
+     ]},
+    {"id": "t2_energy", "tier": 2, "order": 24, "domain": "personality", "kind": "choice",
+     "text": "连轴转了一周，周末哪种方式最能让你回血？",
+     "options": [
+       {"id": "a", "label": "约朋友出去，人越多越嗨", "updates": [
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": 1.2}]},
+       {"id": "b", "label": "独处：看书/游戏/发呆", "updates": [
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": -1.0}]},
+       {"id": "c", "label": "和一两个知己安静待着", "updates": [
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": -0.3},
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": 0.4}]},
+       {"id": "d", "label": "出门浪：徒步/旅行/新地方", "updates": [
+         {"path": "personality.big5.openness", "op": "adjust", "value": 0.8}]}
+     ]},
+    {"id": "t2_stability", "tier": 2, "order": 25, "domain": "values", "kind": "choice",
+     "text": "两份工作：A 稳定但一眼望到头；B 有起伏但可能三年翻倍。你倾向：",
+     "options": [
+       {"id": "a", "label": "选 A，稳字当头", "updates": [
+         {"path": "values.weights.安稳", "op": "adjust", "value": 1.2},
+         {"path": "personality.risk_appetite", "op": "set", "value": "保守"}]},
+       {"id": "b", "label": "选 B，搏一把", "updates": [
+         {"path": "values.weights.成就", "op": "adjust", "value": 1.0},
+         {"path": "values.weights.财富", "op": "adjust", "value": 0.5},
+         {"path": "personality.risk_appetite", "op": "set", "value": "激进"}]},
+       {"id": "c", "label": "看家庭/财务状况允许哪种", "updates": [
+         {"path": "personality.decision_style", "op": "set", "value": "理性"},
+         {"path": "values.weights.家庭", "op": "adjust", "value": 0.5}]},
+       {"id": "d", "label": "A 为主业 B 为副业，都要", "updates": [
+         {"path": "personality.decision_style", "op": "set", "value": "混合"},
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 0.5}]}
+     ]},
+
+    {"id": "t3_evt1", "tier": 3, "order": 26, "domain": "backtest", "kind": "event",
+     "text": "回顾你人生至今一次重大转折或取舍（换城市/换行业/感情抉择/重大决定都算）。请描述：当时的处境是什么？你最终是怎么选的？",
+     "hint": "处境和选择都写清楚，这是校验分身像不像你的关键样本",
+     "tag_options": [
+       {"tag": "主动求变", "updates": [{"path": "personality.big5.openness", "op": "adjust", "value": 0.5},
+                                        {"path": "personality.risk_appetite", "op": "adjust", "value": 0.3}]},
+       {"tag": "稳妥维持", "updates": [{"path": "personality.big5.conscientiousness", "op": "adjust", "value": 0.5},
+                                        {"path": "values.weights.安稳", "op": "adjust", "value": 0.5}]},
+       {"tag": "被迫接受", "updates": [{"path": "personality.big5.neuroticism", "op": "adjust", "value": 0.3},
+                                        {"path": "personality.agency", "op": "adjust", "value": 0.0}]},
+       {"tag": "寻求折中", "updates": [{"path": "personality.big5.agreeableness", "op": "adjust", "value": 0.5}]}
+     ]},
+    {"id": "t3_evt2", "tier": 3, "order": 27, "domain": "backtest", "kind": "event",
+     "text": "再回忆一次不同类型的关键选择（上次写了事业，这次可以写感情/家庭/财务/健康）。处境与你的选择是？",
+     "hint": "与上一件事不同领域更好",
+     "tag_options": [
+       {"tag": "主动求变", "updates": [{"path": "personality.big5.openness", "op": "adjust", "value": 0.4}]},
+       {"tag": "稳妥维持", "updates": [{"path": "values.weights.安稳", "op": "adjust", "value": 0.4}]},
+       {"tag": "被迫接受", "updates": [{"path": "personality.big5.neuroticism", "op": "adjust", "value": 0.3}]},
+       {"tag": "寻求折中", "updates": [{"path": "personality.big5.agreeableness", "op": "adjust", "value": 0.4}]}
+     ]},
+    {"id": "t3_evt3", "tier": 3, "order": 28, "domain": "backtest", "kind": "event",
+     "text": "最后一件：如果只能再讲一件影响你人生走向的事，会是哪件？处境与选择？",
+     "hint": "可以不填（跳过），但样本越多分身越准",
+     "tag_options": [
+       {"tag": "主动求变", "updates": [{"path": "personality.big5.openness", "op": "adjust", "value": 0.4}]},
+       {"tag": "稳妥维持", "updates": [{"path": "values.weights.安稳", "op": "adjust", "value": 0.4}]},
+       {"tag": "被迫接受", "updates": [{"path": "personality.big5.neuroticism", "op": "adjust", "value": 0.3}]},
+       {"tag": "寻求折中", "updates": [{"path": "personality.big5.agreeableness", "op": "adjust", "value": 0.4}]}
+     ]},
+    {"id": "t3_style", "tier": 3, "order": 29, "domain": "style", "kind": "text",
+     "text": "请用你日常说话的语气，抱怨一件最近让你不爽的小事（就像跟朋友吐槽那样，几句话就行）。这是为了让分身说话像你。",
+     "hint": "怎么顺口怎么写，方言口头禅都行", "extract": ["style.summary", "style.keywords"]},
+    {"id": "t3_selfdesc", "tier": 3, "order": 30, "domain": "style", "kind": "text",
+     "text": "用 3~5 个词形容你自己（别人未必同意，你自己知道的那种）。", "extract": ["style.keywords"]},
+    {"id": "t3_regret", "tier": 3, "order": 31, "domain": "values", "kind": "text",
+     "text": "到目前为止，你最后悔的一次选择是什么？为什么？", "extract": ["values.fears", "values.goals"]},
+    {"id": "t3_proud", "tier": 3, "order": 32, "domain": "values", "kind": "text",
+     "text": "你最有成就感的一件事是什么？当时什么感觉？", "extract": ["values.goals", "values.weights.成就"]},
+    {"id": "t3_praise", "tier": 3, "order": 33, "domain": "values", "kind": "choice",
+     "text": "哪句夸奖最让你舒服？",
+     "options": [
+       {"id": "a", "label": "\"你真的太厉害了，这事没你不行\"", "updates": [
+         {"path": "values.weights.成就", "op": "adjust", "value": 0.8},
+         {"path": "values.weights.声望", "op": "adjust", "value": 0.5}]},
+       {"id": "b", "label": "\"有你在，特别安心\"", "updates": [
+         {"path": "values.weights.家庭", "op": "adjust", "value": 0.8},
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": 0.4}]},
+       {"id": "c", "label": "\"你活得太自由了，羡慕\"", "updates": [
+         {"path": "values.weights.自由", "op": "adjust", "value": 0.8}]},
+       {"id": "d", "label": "\"你把生活安排得明明白白\"", "updates": [
+         {"path": "values.weights.安稳", "op": "adjust", "value": 0.8},
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 0.4}]}
+     ]},
+    {"id": "t3_leave", "tier": 3, "order": 34, "domain": "values", "kind": "choice",
+     "text": "什么情况会让你毫不犹豫地辞职/离开一段关系？",
+     "options": [
+       {"id": "a", "label": "被背叛、被欺骗", "updates": [
+         {"path": "values.bottom_lines", "op": "append", "value": "不能容忍欺骗与背叛"}]},
+       {"id": "b", "label": "被控制、失去自主权", "updates": [
+         {"path": "values.bottom_lines", "op": "append", "value": "不能容忍被控制"},
+         {"path": "values.weights.自由", "op": "adjust", "value": 0.8}]},
+       {"id": "c", "label": "价值观冲突、看不惯其行事", "updates": [
+         {"path": "values.bottom_lines", "op": "append", "value": "不能容忍价值观相悖"}]},
+       {"id": "d", "label": "付出长期得不到回报", "updates": [
+         {"path": "values.bottom_lines", "op": "append", "value": "不能容忍付出无回报"},
+         {"path": "values.weights.成就", "op": "adjust", "value": 0.5}]}
+     ]},
+    {"id": "t3_fearlife", "tier": 3, "order": 35, "domain": "values", "kind": "choice",
+     "text": "60 岁回头看，你最怕看到的是哪种人生？",
+     "options": [
+       {"id": "a", "label": "一事无成，平平庸庸", "updates": [
+         {"path": "values.fears", "op": "append", "value": "害怕平庸一生"},
+         {"path": "values.weights.成就", "op": "adjust", "value": 0.5}]},
+       {"id": "b", "label": "众叛亲离，孤身一人", "updates": [
+         {"path": "values.fears", "op": "append", "value": "害怕孤独终老"},
+         {"path": "values.weights.家庭", "op": "adjust", "value": 0.5}]},
+       {"id": "c", "label": "为钱困住，处处将就", "updates": [
+         {"path": "values.fears", "op": "append", "value": "害怕财务困窘"},
+         {"path": "values.weights.财富", "op": "adjust", "value": 0.5}]},
+       {"id": "d", "label": "从没为自己活过", "updates": [
+         {"path": "values.fears", "op": "append", "value": "害怕从未做自己"},
+         {"path": "values.weights.自由", "op": "adjust", "value": 0.5}]}
+     ]},
+    {"id": "t3_role", "tier": 3, "order": 36, "domain": "personality", "kind": "choice",
+     "text": "在朋友圈子里，你的角色是：",
+     "options": [
+       {"id": "a", "label": "组织者，聚会基本我张罗", "updates": [
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": 0.8},
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 0.4}]},
+       {"id": "b", "label": "核心智囊，大事都来问我", "updates": [
+         {"path": "personality.decision_style", "op": "set", "value": "理性"},
+         {"path": "values.weights.声望", "op": "adjust", "value": 0.4}]},
+       {"id": "c", "label": "随叫随到的捧场王", "updates": [
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": 0.8}]},
+       {"id": "d", "label": "潜水型，深交的就两三人", "updates": [
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": -0.8},
+         {"path": "personality.big5.openness", "op": "adjust", "value": -0.2}]}
+     ]},
+    {"id": "t3_work", "tier": 3, "order": 37, "domain": "personality", "kind": "choice",
+     "text": "推进工作时你更像：",
+     "options": [
+       {"id": "a", "label": "目标导向，拆解任务逐个击破", "updates": [
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 1.0},
+         {"path": "personality.decision_style", "op": "set", "value": "理性"}]},
+       {"id": "b", "label": "灵感驱动，状态来了猛干", "updates": [
+         {"path": "personality.big5.openness", "op": "adjust", "value": 0.8},
+         {"path": "personality.decision_style", "op": "set", "value": "直觉"}]},
+       {"id": "c", "label": "协作型，和人一起才有动力", "updates": [
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": 0.6},
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": 0.5}]},
+       {"id": "d", "label": "完美主义，细节抠到死线", "updates": [
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 1.0},
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": 0.4}]}
+     ]},
+    {"id": "t3_switch", "tier": 3, "order": 38, "domain": "personality", "kind": "choice",
+     "text": "35 岁上下有个转行机会，收入先降三成但方向是你真正想做的。你会：",
+     "options": [
+       {"id": "a", "label": "果断转，人生苦短", "updates": [
+         {"path": "personality.risk_appetite", "op": "set", "value": "激进"},
+         {"path": "values.weights.自由", "op": "adjust", "value": 0.6}]},
+       {"id": "b", "label": "先做副业验证，稳了再转", "updates": [
+         {"path": "personality.risk_appetite", "op": "set", "value": "适中"},
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 0.5}]},
+       {"id": "c", "label": "这个年纪不折腾了", "updates": [
+         {"path": "personality.risk_appetite", "op": "set", "value": "保守"},
+         {"path": "values.weights.安稳", "op": "adjust", "value": 0.6}]},
+       {"id": "d", "label": "看家庭责任允许程度", "updates": [
+         {"path": "values.weights.家庭", "op": "adjust", "value": 0.8},
+         {"path": "personality.decision_style", "op": "set", "value": "理性"}]}
+     ]},
+    {"id": "t3_famplan", "tier": 3, "order": 39, "domain": "facts", "kind": "choice",
+     "text": "未来 3~5 年，家庭方面的计划更接近：",
+     "options": [
+       {"id": "a", "label": "结婚/要孩子提上日程", "updates": [
+         {"path": "values.weights.家庭", "op": "adjust", "value": 0.8},
+         {"path": "values.goals", "op": "append", "value": "成家/育儿"}]},
+       {"id": "b", "label": "维持现状，重心在事业", "updates": [
+         {"path": "values.weights.成就", "op": "adjust", "value": 0.6}]},
+       {"id": "c", "label": "暂不考虑，享受单身/二人世界", "updates": [
+         {"path": "values.weights.自由", "op": "adjust", "value": 0.6}]},
+       {"id": "d", "label": "照顾父母成为重要议题", "updates": [
+         {"path": "values.weights.家庭", "op": "adjust", "value": 0.8},
+         {"path": "values.goals", "op": "append", "value": "照顾父母"}]}
+     ]},
+    {"id": "t3_stage", "tier": 3, "order": 40, "domain": "facts", "kind": "choice",
+     "text": "你当前的事业阶段：",
+     "options": [
+       {"id": "a", "label": "上升期，还有很大空间", "updates": [
+         {"path": "values.weights.成就", "op": "adjust", "value": 0.4}]},
+       {"id": "b", "label": "平台期，在寻找突破", "updates": [
+         {"path": "values.goals", "op": "append", "value": "突破事业平台期"}]},
+       {"id": "c", "label": "转型期，考虑换赛道", "updates": [
+         {"path": "values.goals", "op": "append", "value": "转换职业赛道"}]},
+       {"id": "d", "label": "求稳期，守住就好", "updates": [
+         {"path": "values.weights.安稳", "op": "adjust", "value": 0.6}]}
+     ]},
+    {"id": "t3_wealth", "tier": 3, "order": 41, "domain": "facts", "kind": "choice",
+     "text": "财务状况自评：",
+     "options": [
+       {"id": "a", "label": "宽裕，有可观积蓄/资产", "updates": [
+         {"path": "personality.risk_appetite", "op": "adjust", "value": 0.3}]},
+       {"id": "b", "label": "小康，收支平衡略有结余", "updates": []},
+       {"id": "c", "label": "紧张，负债或月光", "updates": [
+         {"path": "values.weights.财富", "op": "adjust", "value": 0.6},
+         {"path": "personality.risk_appetite", "op": "adjust", "value": -0.3}]},
+       {"id": "d", "label": "主要负担来自房贷/家庭支出", "updates": [
+         {"path": "values.weights.家庭", "op": "adjust", "value": 0.4}]}
+     ]},
+    {"id": "t3_body", "tier": 3, "order": 42, "domain": "facts", "kind": "choice",
+     "text": "身体状态自评：",
+     "options": [
+       {"id": "a", "label": "倍儿棒，几乎不生病", "updates": []},
+       {"id": "b", "label": "亚健康，小毛病不断", "updates": [
+         {"path": "values.weights.健康", "op": "adjust", "value": 0.5}]},
+       {"id": "c", "label": "有需要管理的慢性问题", "updates": [
+         {"path": "values.weights.健康", "op": "adjust", "value": 1.0},
+         {"path": "values.fears", "op": "append", "value": "担心健康恶化"}]},
+       {"id": "d", "label": "最近状态很差，需要重视", "updates": [
+         {"path": "values.weights.健康", "op": "adjust", "value": 1.0}]}
+     ]},
+    {"id": "t3_press", "tier": 3, "order": 43, "domain": "personality", "kind": "choice",
+     "text": "压力大到临界点时，你会：",
+     "options": [
+       {"id": "a", "label": "爆发出去：吵架/冲动消费/辞职信", "updates": [
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": 0.8},
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": -0.5}]},
+       {"id": "b", "label": "向内消化：失眠/暴食/沉默", "updates": [
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": 0.8}]},
+       {"id": "c", "label": "运动/倾诉/写下来，主动排解", "updates": [
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 0.5},
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": -0.3}]},
+       {"id": "d", "label": "无所谓，压力滚过我就没了", "updates": [
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": -1.0}]}
+     ]},
+    {"id": "t3_retire", "tier": 3, "order": 44, "domain": "values", "kind": "text",
+     "text": "想象你理想的晚年生活画面：在哪里、和谁、每天做什么？", "extract": ["values.goals"]},
+    {"id": "t3_advice", "tier": 3, "order": 45, "domain": "style", "kind": "text",
+     "text": "好朋友深夜问你\"我要不要辞职\"，把你大概率会说的话写下来（口语化，像微信打字那样）。",
+     "extract": ["style.summary", "personality.decision_style"]},
+    {"id": "t3_uncert", "tier": 3, "order": 46, "domain": "personality", "kind": "choice",
+     "text": "对\"不确定性\"本身，你的态度是：",
+     "options": [
+       {"id": "a", "label": "刺激，未知才有意思", "updates": [
+         {"path": "personality.big5.openness", "op": "adjust", "value": 0.8},
+         {"path": "personality.risk_appetite", "op": "adjust", "value": 0.5}]},
+       {"id": "b", "label": "能接受，但要留好退路", "updates": [
+         {"path": "personality.risk_appetite", "op": "set", "value": "适中"}]},
+       {"id": "c", "label": "尽量避免，确定感让我安心", "updates": [
+         {"path": "personality.risk_appetite", "op": "set", "value": "保守"},
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": 0.4}]},
+       {"id": "d", "label": "看情况，大事求稳小事随意", "updates": [
+         {"path": "personality.decision_style", "op": "set", "value": "混合"}]}
+     ]},
+    {"id": "t3_fight", "tier": 3, "order": 47, "domain": "personality", "kind": "choice",
+     "text": "和亲近的人意见严重不合时，你通常：",
+     "options": [
+       {"id": "a", "label": "当面说清，吵完就过", "updates": [
+         {"path": "personality.big5.extraversion", "op": "adjust", "value": 0.6},
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": -0.3}]},
+       {"id": "b", "label": "冷处理，等对方先低头", "updates": [
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": -0.5},
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": 0.4}]},
+       {"id": "c", "label": "各退一步，关系最重要", "updates": [
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": 1.0},
+         {"path": "values.weights.家庭", "op": "adjust", "value": 0.4}]},
+       {"id": "d", "label": "表面妥协，心里不改", "updates": [
+         {"path": "personality.big5.agreeableness", "op": "adjust", "value": -0.3},
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": 0.3}]}
+     ]},
+    {"id": "t3_routine", "tier": 3, "order": 48, "domain": "personality", "kind": "choice",
+     "text": "如果连续三个月生活一成不变，你会：",
+     "options": [
+       {"id": "a", "label": "挺舒服，稳定就是幸福", "updates": [
+         {"path": "values.weights.安稳", "op": "adjust", "value": 1.0},
+         {"path": "personality.big5.openness", "op": "adjust", "value": -0.8}]},
+       {"id": "b", "label": "憋不住，必须整点新动静", "updates": [
+         {"path": "personality.big5.openness", "op": "adjust", "value": 1.0},
+         {"path": "values.weights.自由", "op": "adjust", "value": 0.5}]},
+       {"id": "c", "label": "例行里找小变化：换路线学新菜", "updates": [
+         {"path": "personality.big5.openness", "op": "adjust", "value": 0.5},
+         {"path": "personality.big5.conscientiousness", "op": "adjust", "value": 0.3}]},
+       {"id": "d", "label": "无所谓，我本来就不太在意", "updates": [
+         {"path": "personality.big5.neuroticism", "op": "adjust", "value": -0.4}]}
+     ]}
+  ],
+  "calibration": [
+    {"id": "c1", "text": "周五晚上临时通知周末加班，但你早就答应了家人聚餐。你会：",
+     "options": [
+       {"id": "a", "label": "跟领导说明，争取调开", "tags": {"priority": "family", "style": "negotiate"}},
+       {"id": "b", "label": "加班要紧，跟家人道歉改期", "tags": {"priority": "work", "style": "comply"}},
+       {"id": "c", "label": "看哪边更不能推迟再说", "tags": {"priority": "context", "style": "analyze"}},
+       {"id": "d", "label": "糊弄过去，两边都应付一下", "tags": {"priority": "self", "style": "avoid"}}
+     ]},
+    {"id": "c2", "text": "突然拿到 10 万意外奖金，第一直觉是：",
+     "options": [
+       {"id": "a", "label": "拿去旅行/买想要很久的东西", "tags": {"money": "enjoy", "risk": "medium"}},
+       {"id": "b", "label": "定存/还房贷，落袋为安", "tags": {"money": "save", "risk": "low"}},
+       {"id": "c", "label": "投进股市/基金搏收益", "tags": {"money": "invest", "risk": "high"}},
+       {"id": "d", "label": "报课/设备/健身，投资自己", "tags": {"money": "grow", "risk": "medium"}}
+     ]},
+    {"id": "c3", "text": "伴侣拿到外地很好的 offer，希望你一起搬过去。你会：",
+     "options": [
+       {"id": "a", "label": "支持！两个人在一起比什么都重要", "tags": {"relation": "follow", "priority": "family"}},
+       {"id": "b", "label": "难接受，我的事业和圈子在这里", "tags": {"relation": "refuse", "priority": "self"}},
+       {"id": "c", "label": "异地过渡一段，再谈长远", "tags": {"relation": "negotiate", "style": "compromise"}},
+       {"id": "d", "label": "算清楚两边利弊再做决定", "tags": {"relation": "analyze", "style": "analyze"}}
+     ]},
+    {"id": "c4", "text": "体检查出一个指标轻度异常，医生说\"观察即可，也可进一步检查\"。你会：",
+     "options": [
+       {"id": "a", "label": "立刻挂号做全套进一步检查", "tags": {"health": "vigilant", "style": "act"}},
+       {"id": "b", "label": "调整作息饮食，半年后复查", "tags": {"health": "moderate", "style": "moderate"}},
+       {"id": "c", "label": "观察即可？那就先不管", "tags": {"health": "ignore", "style": "avoid"}},
+       {"id": "d", "label": "焦虑地上网查一晚上资料", "tags": {"health": "vigilant", "style": "worry"}}
+     ]},
+    {"id": "c5", "text": "朋友内推一个项目：预期收益很高，但要锁三年不能取。你会：",
+     "options": [
+       {"id": "a", "label": "投！朋友靠谱自己判断也行", "tags": {"risk": "high", "trust": "people"}},
+       {"id": "b", "label": "投一小部分试试水", "tags": {"risk": "medium", "style": "moderate"}},
+       {"id": "c", "label": "三年锁仓？不考虑", "tags": {"risk": "low"}},
+       {"id": "d", "label": "要来全部材料研究一周", "tags": {"risk": "medium", "style": "analyze"}}
+     ]},
+    {"id": "c6", "text": "方案被领导当众质疑\"考虑不周\"。你会：",
+     "options": [
+       {"id": "a", "label": "当场逐条回应，守住专业判断", "tags": {"conflict": "defend", "style": "confront"}},
+       {"id": "b", "label": "先记下来，会后补充材料再谈", "tags": {"conflict": "reflect", "style": "analyze"}},
+       {"id": "c", "label": "面子挂不住，但嘴上认了", "tags": {"conflict": "withdraw"}},
+       {"id": "d", "label": "有道理就改，没道理就当没听见", "tags": {"conflict": "deflect", "style": "moderate"}}
+     ]},
+    {"id": "c7", "text": "猎头来电：陌生领域、薪资翻倍、但要降级从头做起。你会：",
+     "options": [
+       {"id": "a", "label": "详聊！新鲜领域正合我意", "tags": {"risk": "high", "career": "explore"}},
+       {"id": "b", "label": "看看领域前景和自己的可迁移性", "tags": {"risk": "medium", "style": "analyze"}},
+       {"id": "c", "label": "降级不可接受，婉拒", "tags": {"risk": "low", "career": "stay"}},
+       {"id": "d", "label": "跟家人/伴侣商量后再定", "tags": {"risk": "medium", "trust": "people"}}
+     ]},
+    {"id": "c8", "text": "两种周末：A 独自山里徒步两天；B 十个人的饭局桌游。更想要：",
+     "options": [
+       {"id": "a", "label": "A，充电就是独处", "tags": {"energy": "introvert"}},
+       {"id": "b", "label": "B，热闹才叫周末", "tags": {"energy": "extrovert"}},
+       {"id": "c", "label": "一天 A 一天 B", "tags": {"energy": "ambivert"}},
+       {"id": "d", "label": "都不想，在家躺着最好", "tags": {"energy": "introvert"}}
+     ]},
+    {"id": "c9", "text": "计划三个月的旅行出发前三天，目的地发布台风红色预警。你会：",
+     "options": [
+       {"id": "a", "label": "立刻改签改行程，安全第一", "tags": {"plan": "adapt", "style": "act"}},
+       {"id": "b", "label": "赌台风改道，按原计划走", "tags": {"plan": "insist", "risk": "high"}},
+       {"id": "c", "label": "整趟取消，改期再说", "tags": {"plan": "cancel", "risk": "low"}},
+       {"id": "d", "label": "改到附近备选地，行程缩水但不停", "tags": {"plan": "adapt", "style": "compromise"}}
+     ]},
+    {"id": "c10", "text": "父母强烈希望你回老家考编，说\"稳定、离家近、好找对象\"。你会：",
+     "options": [
+       {"id": "a", "label": "认真考虑，家人的话有分量", "tags": {"family": "follow", "stability": "stable"}},
+       {"id": "b", "label": "坚定拒绝，我的人生我做主", "tags": {"family": "refuse", "stability": "free"}},
+       {"id": "c", "label": "找折中：考本地编或远程工作", "tags": {"family": "negotiate", "style": "compromise"}},
+       {"id": "d", "label": "拖字诀，先不正面回应", "tags": {"family": "avoid"}}
+     ]}
+  ]
+}

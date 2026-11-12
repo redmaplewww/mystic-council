@@ -54,6 +54,21 @@ async def _with_backoff(coro_factory):
     raise last  # pragma: no cover
 
 
+def _content_to_str(content) -> str:
+    """兼容不同 provider 的消息内容形态：str / content blocks 列表（Responses API）。"""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for b in content:
+            if isinstance(b, str):
+                parts.append(b)
+            elif isinstance(b, dict) and isinstance(b.get("text"), str):
+                parts.append(b["text"])
+        return "".join(parts)
+    return str(content)
+
+
 class MysticLLM:
     """门派/议长共用的 LLM 包装。reasoner=True 使用深度思考模型（综述等）。"""
 
@@ -88,7 +103,7 @@ class MysticLLM:
         msgs = [SystemMessage(content=system), HumanMessage(content=user)]
         async with _sem():
             resp = await _with_backoff(lambda: self._llm.ainvoke(msgs))
-        return resp.content if isinstance(resp.content, str) else str(resp.content)
+        return _content_to_str(resp.content)
 
     async def astream(self, system: str, user: str) -> AsyncIterator[str]:
         """流式文本（前端直播用；管线主路径走 json/text，此处不做退避重试）。"""
@@ -101,8 +116,9 @@ class MysticLLM:
         msgs = [SystemMessage(content=system), HumanMessage(content=user)]
         async with _sem():
             async for chunk in self._llm.astream(msgs):
-                if isinstance(chunk.content, str) and chunk.content:
-                    yield chunk.content
+                piece = _content_to_str(chunk.content)
+                if piece:
+                    yield piece
 
     # ---------- 结构化输出 ----------
     async def json(self, system: str, user: str, schema: Type[BaseModel]) -> BaseModel:

@@ -1,0 +1,296 @@
+/* ═══════════════════════════════════════════════════════════
+   赛博分身 · 「命盘制图」主题
+   设计依据：产品核心是"排盘 + 决策分叉"，界面做成一张摊开的
+   制图纸：冷白格纸、松墨绿线条、楷体标题、朱印一处点睛。
+   仅作用于 body.av-page
+   ═══════════════════════════════════════════════════════════ */
+
+body.av-page {
+  --bg: #eef1ee;
+  --card: #fbfcfa;
+  --card2: #f1f5f1;
+  --gold: #1c4a42;          /* 松墨绿（主动作色） */
+  --gold2: #12332d;
+  --ink: #17211f;
+  --dim: #66756f;
+  --green: #3f6b4f;
+  --red: #b23a2e;           /* 朱印，仅用于印章与凶象 */
+  --blue: #3d5a7a;
+  --line: #c7d2cc;
+  --brass: #9a7b2f;
+
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(#1c4a4209 1px, transparent 1px),
+    linear-gradient(90deg, #1c4a4209 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--ink);
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.av-page #stars { display: none; }
+body.av-page > *:not(.overlay) { position: relative; z-index: 1; }
+body.av-page .overlay {
+  position: fixed; inset: 0; z-index: 300; display: flex;
+  align-items: center; justify-content: center; background: #10201bcc;
+}
+body.av-page .overlay.hidden { display: none; }
+
+/* ── 页头：图纸标题栏 ── */
+body.av-page header {
+  text-align: left; padding: 26px 40px 12px; max-width: 1180px; margin: 0 auto;
+  border-bottom: 2px solid var(--gold);
+}
+body.av-page header::after {
+  content: ""; display: block; height: 1px; background: var(--line); margin-top: 10px;
+}
+body.av-page header h1 {
+  font-family: "KaiTi", "STKaiti", "楷体", "Songti SC", serif;
+  font-size: 2.35rem; font-weight: 700; letter-spacing: 14px; color: var(--ink);
+  text-shadow: none; line-height: 1.2;
+}
+body.av-page header .sub {
+  color: var(--dim); letter-spacing: 5px; margin-top: 6px; font-size: .8rem;
+}
+body.av-page .badge {
+  margin-top: 10px; border: 1px solid var(--line); border-radius: 0;
+  color: var(--dim); background: #ffffff66; font-size: .7rem; letter-spacing: 1px;
+}
+body.av-page .user-bar { top: 28px; right: 40px; color: var(--dim); font-size: .8rem; }
+body.av-page .user-bar #user-name { color: var(--ink); }
+
+/* ── 导航：制图标签栏 ── */
+body.av-page #main-nav {
+  max-width: 1180px; margin: 0 auto; padding: 0 40px;
+  background: transparent; border-bottom: 1px solid var(--line);
+  display: flex; justify-content: flex-start; gap: 0; flex-wrap: wrap;
+}
+body.av-page #main-nav .nav-btn {
+  background: none; border: none; border-radius: 0; box-shadow: none;
+  color: var(--dim); padding: 12px 0 10px; margin-right: 30px;
+  font-size: .85rem; letter-spacing: 2px; border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+body.av-page #main-nav .nav-btn::before {
+  content: ""; display: inline-block; width: 5px; height: 5px;
+  border: 1px solid currentColor; margin-right: 9px; vertical-align: 2px;
+}
+body.av-page #main-nav .nav-btn:hover { color: var(--ink); }
+body.av-page #main-nav .nav-btn.active {
+  color: var(--ink); border-bottom-color: var(--gold); background: none;
+}
+body.av-page #main-nav .nav-btn.active::before { background: var(--gold); }
+
+/* ── 主体 ── */
+body.av-page main { max-width: 1180px; margin: 0 auto; padding: 30px 40px 44px; }
+
+/* ── Hero：图纸上的手写批注 ── */
+body.av-page .av-hero {
+  text-align: left; padding: 26px 0 24px; margin: 0 0 26px;
+  background: none; border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+body.av-page .av-hero h2 {
+  font-family: "KaiTi", "STKaiti", "楷体", serif;
+  font-size: 2.05rem; line-height: 1.7; color: var(--ink); font-weight: 700;
+  letter-spacing: 3px; margin-bottom: 10px; max-width: 840px;
+}
+body.av-page .av-hero p {
+  color: var(--dim); font-size: .9rem; line-height: 2.05; max-width: 700px; margin: 0;
+}
+body.av-page .av-hero-hint {
+  color: var(--dim) !important; font-size: .76rem !important;
+  letter-spacing: 3px; margin-top: 16px !important;
+}
+body.av-page .av-hero-sm h2 { font-size: 1.55rem; }
+
+/* 朱印：整页唯一的高饱和色块 */
+body.av-page .av-hero::after {
+  content: "赛博分身"; position: absolute; right: 4px; top: 30px;
+  writing-mode: vertical-rl; letter-spacing: 5px; line-height: 1.9;
+  font-family: "KaiTi", "STKaiti", serif; font-size: .8rem; font-weight: 700;
+  color: #fdf8f0; background: var(--red);
+  padding: 12px 8px; border: 1px solid #8f2c22;
+  box-shadow: inset 0 0 0 2px #ffffff33;
+}
+
+/* ── 卡片：图纸框，无圆角无阴影 ── */
+body.av-page .card {
+  background: var(--card); border: 1px solid var(--line);
+  border-left: 3px solid var(--gold); border-radius: 0;
+  box-shadow: none; padding: 24px 28px; margin-bottom: 20px;
+  position: relative;
+}
+body.av-page .card::after {
+  content: ""; position: absolute; right: 8px; top: 8px;
+  width: 7px; height: 7px; border-top: 1px solid var(--line); border-right: 1px solid var(--line);
+}
+body.av-page .card h2 {
+  font-family: "KaiTi", "STKaiti", serif; color: var(--ink);
+  font-size: 1.18rem; letter-spacing: 4px; font-weight: 700;
+  border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 16px;
+}
+body.av-page .card h2 small { color: var(--dim); letter-spacing: 0; font-family: inherit; }
+
+/* 引导文案：边注 */
+body.av-page .av-guide {
+  color: #5d6b64; border-left: 2px solid var(--brass);
+  padding-left: 12px; font-size: .84rem; line-height: 1.95; margin-bottom: 14px;
+}
+body.av-page .av-guide b { color: var(--gold2); font-weight: 700; }
+
+/* ── 按钮：实心松墨绿 / 细线框 ── */
+body.av-page .btn {
+  background: transparent; border: 1px solid #a9b8b1; border-radius: 0;
+  color: var(--ink); padding: 9px 18px; letter-spacing: 1px;
+  font-family: inherit; box-shadow: none; transition: background .15s, color .15s;
+}
+body.av-page .btn:hover { border-color: var(--gold); color: var(--gold2); background: #ffffff88; }
+body.av-page .btn.primary {
+  background: var(--gold); border-color: var(--gold); color: #f7faf8;
+}
+body.av-page .btn.primary:hover { background: var(--gold2); border-color: var(--gold2); color: #fff; }
+body.av-page .btn.primary.big { width: 100%; padding: 13px; letter-spacing: 8px; }
+body.av-page .btn.ghost { color: var(--dim); border-color: transparent; }
+body.av-page .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ── 表单 ── */
+body.av-page input[type="text"], body.av-page input[type="date"],
+body.av-page input[type="time"], body.av-page input[type="password"],
+body.av-page input[type="number"], body.av-page select, body.av-page textarea {
+  background: #fff; border: 1px solid #b9c6bf; border-radius: 0;
+  color: var(--ink); padding: 9px 10px; font-family: inherit; font-size: .88rem;
+}
+body.av-page input:focus, body.av-page select:focus, body.av-page textarea:focus {
+  outline: none; border-color: var(--gold); box-shadow: 0 0 0 2px #1c4a4214;
+}
+body.av-page .row label { color: var(--dim); letter-spacing: 1px; }
+body.av-page .hint { color: var(--dim); }
+
+/* ── 步骤 ── */
+body.av-page .av-mini-steps { gap: 24px; letter-spacing: 1px; }
+body.av-page .av-mini-step { color: #9aa8a1; }
+body.av-page .av-mini-step.on { color: var(--gold2); font-weight: 700; }
+
+/* ── 模式选择：两张图板，不是卡片 ── */
+body.av-page .av-mode-row { gap: 0; border: 1px solid var(--line); }
+body.av-page .av-mode {
+  background: #fff; border: none; border-right: 1px solid var(--line);
+  border-radius: 0; padding: 18px 20px; box-shadow: none;
+}
+body.av-page .av-mode:last-child { border-right: none; }
+body.av-page .av-mode b {
+  color: var(--ink); font-family: "KaiTi", "STKaiti", serif; letter-spacing: 3px;
+  font-size: 1.05rem; font-weight: 700;
+}
+body.av-page .av-mode span { color: var(--dim); line-height: 1.7; }
+body.av-page .av-mode.active { background: #eef3ef; box-shadow: inset 0 -3px 0 var(--gold); }
+body.av-page .av-mode:hover { background: #f4f8f4; }
+
+/* ── 折叠 / 标签 ── */
+body.av-page .av-advanced { border-top: 1px solid var(--line); }
+body.av-page .av-advanced summary { color: var(--dim); letter-spacing: 1px; }
+body.av-page .av-subtab {
+  background: transparent; border: 1px solid var(--line); border-radius: 0; color: var(--dim);
+}
+body.av-page .av-subtab.active { border-color: var(--gold); color: var(--gold2); background: #eef3ef; }
+body.av-page .av-link { color: var(--dim); }
+body.av-page .av-link:hover { color: var(--gold2); }
+
+/* ── 会诊直播 ── */
+body.av-page .mini-feed { max-height: 320px; }
+body.av-page .evt {
+  background: #fff; border: 1px solid var(--line); border-left: 2px solid var(--gold);
+  border-radius: 0; color: var(--ink); font-size: .82rem; line-height: 1.75; box-shadow: none;
+}
+body.av-page .evt .tag { color: var(--dim); }
+body.av-page .evt.debate, body.av-page .evt.sys, body.av-page .evt.reading,
+body.av-page .evt.vote { border-left-color: var(--gold); }
+body.av-page .evt.debate .who { color: var(--ink); }
+
+/* ── 时间线 / 决策树：图纸节点 ── */
+body.av-page .tl-node {
+  background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--gold);
+  border-radius: 0; box-shadow: none;
+}
+body.av-page .dnode-card {
+  background: #fff; border: 1px solid var(--line); border-radius: 0; box-shadow: none;
+}
+body.av-page .dnode-card.root { border: 1.5px solid var(--gold); }
+body.av-page .dnode-card.chosen { border-color: var(--gold); background: #f6faf7; }
+body.av-page .dnode-card.side { border-style: dashed; background: #f7f9f7; opacity: 1; }
+body.av-page .tl-year, body.av-page .dnode-year {
+  color: var(--gold); font-family: "Georgia", "Songti SC", serif; letter-spacing: 1px;
+}
+body.av-page .tl-q, body.av-page .dnode-title { color: var(--ink); }
+body.av-page .tl-cons, body.av-page .dnode-meta { color: #55635c; }
+body.av-page .tl-decision { background: #eef3ef; border-left: 2px solid var(--gold); border-radius: 0; }
+body.av-page .tl-consensus { background: #f2f6f2; border-radius: 0; color: var(--ink); }
+body.av-page .tl-dissent { background: #f7ece9; border-left: 2px solid var(--red); border-radius: 0; color: #8f2c22; }
+body.av-page .dchildren { border-left: 1px dashed #aebcb4; }
+body.av-page .tl-forks .tl-fork { border-radius: 0; }
+body.av-page .tl-fork.f-seize { background: #f0f5f0; border: 1px dashed var(--gold); }
+body.av-page .tl-fork.f-avoid { background: #f6f5ee; border: 1px dashed #8a8a6a; }
+
+/* ── 六面芯片：方形标签 ── */
+body.av-page .av-facet, body.av-page .pf {
+  border-radius: 0; font-size: .72rem; letter-spacing: .5px; padding: 2px 8px;
+  background: #fff; border: 1px solid currentColor;
+}
+body.av-page .av-facet.good, body.av-page .pf.good { background: #edf4ee; color: #35624a; }
+body.av-page .av-facet.mid, body.av-page .pf.mid { background: #f7f3e6; color: #7d6524; }
+body.av-page .av-facet.low, body.av-page .pf.low { background: #f9ece8; color: #a03428; }
+body.av-page .grade { background: #eef3ef; color: var(--gold2); border-radius: 0; border: 1px solid var(--line); }
+body.av-page .grade.good { color: #35624a; background: #edf4ee; }
+body.av-page .grade.low { color: #a03428; background: #f9ece8; }
+
+/* ── 画像卡 ── */
+body.av-page .av-layer { background: #fff; border: 1px solid var(--line); border-radius: 0; }
+body.av-page .av-layer h4 { color: var(--gold2); font-family: "KaiTi", serif; letter-spacing: 2px; }
+body.av-page .av-bar-t { background: #e4ebe6; border-radius: 0; }
+body.av-page .av-bar-t > i { background: var(--gold); border-radius: 0; }
+body.av-page .av-bar-v { color: var(--gold2); }
+body.av-page .av-cal-summary { border-top: 1px solid var(--line); color: var(--dim); }
+body.av-page .av-charcard { background: #fff; border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 0; }
+body.av-page .av-charcard h3 { color: var(--ink); font-family: "KaiTi", serif; letter-spacing: 2px; }
+
+/* ── 对话 ── */
+body.av-page .av-msg { border-radius: 0; }
+body.av-page .av-msg.me { background: #e9f0ea; color: var(--ink); border: 1px solid var(--line); }
+body.av-page .av-msg.twin { background: #fff; border: 1px solid var(--line); color: var(--ink); }
+
+/* ── 校准 ── */
+body.av-page .av-cal-cmp.good { background: #edf4ee; color: #35624a; }
+body.av-page .av-cal-cmp.mid { background: #f7f3e6; color: #7d6524; }
+body.av-page .av-cal-cmp.low { background: #f9ece8; color: #a03428; }
+body.av-page .av-bt-table th { background: #eef3ef; color: var(--gold2); }
+body.av-page .av-bt-table th, body.av-page .av-bt-table td { border-color: var(--line); }
+
+/* ── 登录弹层 ── */
+body.av-page .ritual-box {
+  background: var(--card); border: 1.5px solid var(--gold); border-radius: 0;
+  box-shadow: 8px 8px 0 #1c4a4214;
+}
+body.av-page .ritual-box h3 { color: var(--ink); font-family: "KaiTi", serif; letter-spacing: 3px; }
+body.av-page .ritual-box p { color: var(--dim); }
+
+/* ── 页脚 ── */
+body.av-page footer {
+  max-width: 1180px; margin: 0 auto; padding: 18px 40px 34px;
+  border-top: 1px solid var(--line); color: #93a099;
+  font-size: .72rem; letter-spacing: 2px; text-align: left;
+}
+
+/* ── 移动端 ── */
+@media (max-width: 720px) {
+  body.av-page header, body.av-page #main-nav, body.av-page main, body.av-page footer {
+    padding-left: 18px; padding-right: 18px;
+  }
+  body.av-page .av-hero h2 { font-size: 1.5rem; }
+  body.av-page .av-hero::after { display: none; }
+  body.av-page .user-bar { right: 18px; }
+  body.av-page .av-mode-row { grid-template-columns: 1fr; }
+  body.av-page .av-mode { border-right: none; border-bottom: 1px solid var(--line); }
+}
