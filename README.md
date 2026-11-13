@@ -51,6 +51,11 @@
 - Python 3.10+（**推荐 3.11**；3.12 下 `pyswisseph` 需源码编译，且建议安装后补 `pip install "ephem>=4.2"`）
 - Windows / Linux / macOS，无需 GPU
 - 可选 Node 22（iztro 兜底，非必需）
+- **奇门遁甲（可选）**：`kinqimen` 钉死 `ephem==4.1.3`（Python 3.11+ 无预编译轮子）。启用：
+  ```bash
+  pip install "ephem>=4.2" "sxtwl==2.0.6"
+  pip install --no-deps "kinqimen==0.0.6.6"
+  ```
 
 ## 快速开始
 
@@ -130,7 +135,7 @@ POST     /api/auth/register | login | logout            账号系统
 | 阵营 | 门派（引擎） |
 |---|---|
 | 命理派 | 八字(lunar_python) · 紫微(iztro-py) · 称骨(自研查表) · 河洛理数(自研) · 姓名五格(自研康熙库) |
-| 三式殿 | 奇门遁甲(kinqimen) · 大六壬(kinliuren) · 太乙神数(kintaiyi，宏观大势席位) |
+| 三式殿 | 奇门遁甲(kinqimen，可选安装) · 大六壬(kinliuren) · 太乙神数(kintaiyi，宏观大势席位) |
 | 卜筮派 | 六爻纳甲(自研装卦，摇卦仪式) · 梅花易数(自研，报数仪式) · 观音灵签(100签真实数据，摇签仪式) · 测字(纯LLM拆字) |
 | 风水派 | 八宅(自研游年翻卦) · 玄空飞星(自研下卦排盘) |
 | 西方玄学 | 西方占星(kerykeion+行运) · 塔罗(78牌数据集，亲选牌仪式) · 数字命理(自研) · 扑克占卜 · 卢恩符文 |

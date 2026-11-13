@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 奇门遁甲（kinqimen）改为可选安装：其钉死的 `ephem==4.1.3` 在 Python 3.11+ 无法构建；CI 使用 `ephem>=4.2` + `--no-deps` 方式覆盖测试
+
 ## [0.2.0] - 2026-11-12
 
 ### Added

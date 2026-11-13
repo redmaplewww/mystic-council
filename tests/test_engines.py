@@ -169,6 +169,7 @@ def test_divination_reproducible():
 
 
 def test_qimen_liuren_taiyi():
+    pytest.importorskip("kinqimen")
     q = run_engine("qimen", INP, NOW, None, "t")
     assert q["干支"].startswith("丙午年")
     lr = run_engine("liuren", INP, NOW, None, "t")

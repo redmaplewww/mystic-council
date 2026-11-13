@@ -44,6 +44,11 @@ Open `http://127.0.0.1:8420` (register an account first):
 - Python 3.10+ (**3.11 recommended**; on 3.12 `pyswisseph` compiles from source and `pip install "ephem>=4.2"` is advised)
 - Windows / Linux / macOS, no GPU
 - Node 22 optional (iztro fallback)
+- **Qimen (optional)**: `kinqimen` pins legacy `ephem==4.1.3` (no wheels for Python 3.11+). Enable with:
+  ```bash
+  pip install "ephem>=4.2" "sxtwl==2.0.6"
+  pip install --no-deps "kinqimen==0.0.6.6"
+  ```
 
 ## Quick start
 
@@ -93,7 +98,7 @@ intake(select schools) → rituals(interrupt) → fan_out_readings(Send × N)
 | Faction | Schools |
 |---|---|
 | Fate | Bazi (lunar_python) · Ziwei (iztro-py) · Chenggu · Heluo · Name numerology |
-| Three Styles | Qimen (kinqimen) · Liuren (kinliuren) · Taiyi (kintaiyi) |
+| Three Styles | Qimen (kinqimen, optional) · Liuren (kinliuren) · Taiyi (kintaiyi) |
 | Divination | Liuyao · Meihua · Guanyin oracle (100 lots) · Character reading |
 | Feng shui | Bazhai · Xuankong flying stars |
 | Western | Astrology (kerykeion) · Tarot (78 cards) · Numerology · Cartomancy · Runes |
