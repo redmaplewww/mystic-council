@@ -1,0 +1,46 @@
+name: Bug 报告
+description: 报告一个可复现的问题
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！请尽量提供可复现步骤；如果涉及排盘结果，请附上 seed 与盘面 JSON。
+  - type: input
+    id: version
+    attributes:
+      label: 运行环境
+      description: 操作系统 + Python 版本 + 部署方式（本地/服务器）
+      placeholder: Windows 11 / Python 3.11 / 本地 uvicorn
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 /avatar.html
+        2. 点击 ① 算命看这个决策
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果 / 报错日志
+      render: shell
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 自查
+      options:
+        - label: 已在离线模式（MYSTIC_FAKE_LLM=1）下复现过
+        - label: 已确认 `.env` / 密钥没有粘贴到本 issue 中

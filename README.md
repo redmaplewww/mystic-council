@@ -1,7 +1,22 @@
-# ☯ 玄学议会 Mystic Council
+<h1 align="center">☯ 玄学议会 Mystic Council</h1>
 
-> 命理玄学多智能体对抗系统 —— 古今中外 24 个算命门派同堂议事：独立起盘推演 → 当庭对抗辩论 → 投票表决 → 专家团意见综述（少数派异见完整保留）。
-> 🤖 **赛博分身**：五层用户画像 → 一致性校准（含历史回测）→ 决策树推演（先算命、再指定选择、递归分叉出人生树）。
+<p align="center">
+命理玄学多智能体对抗系统 · 24 门派议会 · 赛博分身决策树
+</p>
+
+<p align="center">
+简体中文 | <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
+  <img alt="license" src="https://img.shields.io/badge/license-MIT-3f6b4f.svg">
+  <img alt="python" src="https://img.shields.io/badge/python-3.10%2B-1c4a42.svg">
+  <img alt="tests" src="https://img.shields.io/badge/tests-70%20passed-3f6b4f.svg">
+</p>
+
+> 古今中外 24 个算命门派同堂议事：独立起盘推演 → 当庭对抗辩论 → 投票表决 → 专家团意见综述（少数派异见完整保留）。
+>
+> **赛博分身**：五层用户画像 → 一致性校准（含历史回测）→ 决策树推演（先算命、再指定选择、递归分叉出人生树）。
 
 ![报告页预览](docs/img/report-preview.png)
 
@@ -31,12 +46,18 @@
 - **首个注册账号**自动继承本机旧的单用户（`local`）数据；未登录访问业务接口返回 401，前端自动弹出登录框
 - 接口：`POST /api/auth/register | login | logout`、`GET /api/auth/me`
 
+## 环境要求
+
+- Python 3.10+（**推荐 3.11**；3.12 下 `pyswisseph` 需源码编译，且建议安装后补 `pip install "ephem>=4.2"`）
+- Windows / Linux / macOS，无需 GPU
+- 可选 Node 22（iztro 兜底，非必需）
+
 ## 快速开始
 
 ```bash
 cd mystic-council
 python -m venv .venv
-.venv\Scripts\pip install -e .          # Windows；Linux/macOS: .venv/bin/pip
+.venv\Scripts\pip install -e ".[ziwei-py]"   # Windows；Linux/macOS: .venv/bin/pip
 copy .env.example .env                   # 见下方"LLM 配置档案"
 .venv\Scripts\python.exe -m uvicorn mystic.api.app:app --port 8420
 # 浏览器打开 http://127.0.0.1:8420
@@ -162,3 +183,7 @@ tests/            # 70 项测试：引擎锚定 + 主图端到端 + 画像/骨�
 ```bash
 .venv/Scripts/python.exe -m pytest tests/ -q   # 70 项：引擎锚定 + 主图端到端 + 分身全链路 + 账号隔离
 ```
+
+## 贡献
+
+欢迎提交 issue / PR，开发与提交规范见 [CONTRIBUTING.md](CONTRIBUTING.md)；版本记录见 [CHANGELOG.md](CHANGELOG.md)。
