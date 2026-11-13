@@ -12,6 +12,7 @@ A multi-agent Chinese metaphysics system · 24 divination schools · a cyber-ava
   <img alt="license" src="https://img.shields.io/badge/license-MIT-3f6b4f.svg">
   <img alt="python" src="https://img.shields.io/badge/python-3.10%2B-1c4a42.svg">
   <img alt="tests" src="https://img.shields.io/badge/tests-70%20passed-3f6b4f.svg">
+  <a href="https://github.com/redmaplewww/mystic-council/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/redmaplewww/mystic-council/actions/workflows/ci.yml/badge.svg"></a>
 </p>
 
 > 24 divination schools, East and West, sit in one council: independent chart casting → adversarial debate → vote → synthesized report (dissenting opinions preserved).

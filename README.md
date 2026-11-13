@@ -12,6 +12,7 @@
   <img alt="license" src="https://img.shields.io/badge/license-MIT-3f6b4f.svg">
   <img alt="python" src="https://img.shields.io/badge/python-3.10%2B-1c4a42.svg">
   <img alt="tests" src="https://img.shields.io/badge/tests-70%20passed-3f6b4f.svg">
+  <a href="https://github.com/redmaplewww/mystic-council/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/redmaplewww/mystic-council/actions/workflows/ci.yml/badge.svg"></a>
 </p>
 
 > 古今中外 24 个算命门派同堂议事：独立起盘推演 → 当庭对抗辩论 → 投票表决 → 专家团意见综述（少数派异见完整保留）。
