@@ -1,0 +1,538 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-19T13:22:04.332Z",
+  "title": "Design System: 赛博分身",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#0c1519",
+        "tonalRamp": [
+          "oklch(15% 0.0059 227.29)",
+          "oklch(25% 0.0098 227.29)",
+          "oklch(35% 0.0137 227.29)",
+          "oklch(45% 0.0156 227.29)",
+          "oklch(58% 0.0156 227.29)",
+          "oklch(70% 0.0156 227.29)",
+          "oklch(83% 0.0133 227.29)",
+          "oklch(95% 0.0039 227.29)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Deep Teal Panel",
+        "canonical": "#131f23",
+        "tonalRamp": [
+          "oklch(15% 0.0070 220.61)",
+          "oklch(25% 0.0116 220.61)",
+          "oklch(35% 0.0162 220.61)",
+          "oklch(45% 0.0186 220.61)",
+          "oklch(58% 0.0186 220.61)",
+          "oklch(70% 0.0186 220.61)",
+          "oklch(83% 0.0158 220.61)",
+          "oklch(95% 0.0046 220.61)"
+        ]
+      },
+      "card2": {
+        "role": "neutral",
+        "displayName": "Raised Teal",
+        "canonical": "#19282a",
+        "tonalRamp": [
+          "oklch(15% 0.0077 206.40)",
+          "oklch(25% 0.0129 206.40)",
+          "oklch(35% 0.0180 206.40)",
+          "oklch(45% 0.0206 206.40)",
+          "oklch(58% 0.0206 206.40)",
+          "oklch(70% 0.0206 206.40)",
+          "oklch(83% 0.0175 206.40)",
+          "oklch(95% 0.0051 206.40)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Moon White",
+        "canonical": "#ede6d6",
+        "tonalRamp": [
+          "oklch(15% 0.0085 87.15)",
+          "oklch(25% 0.0141 87.15)",
+          "oklch(35% 0.0198 87.15)",
+          "oklch(45% 0.0226 87.15)",
+          "oklch(58% 0.0226 87.15)",
+          "oklch(70% 0.0226 87.15)",
+          "oklch(83% 0.0192 87.15)",
+          "oklch(95% 0.0057 87.15)"
+        ]
+      },
+      "dim": {
+        "role": "neutral",
+        "displayName": "Stone Text",
+        "canonical": "#b1b3a9",
+        "tonalRamp": [
+          "oklch(15% 0.0053 115.92)",
+          "oklch(25% 0.0089 115.92)",
+          "oklch(35% 0.0124 115.92)",
+          "oklch(45% 0.0142 115.92)",
+          "oklch(58% 0.0142 115.92)",
+          "oklch(70% 0.0142 115.92)",
+          "oklch(83% 0.0120 115.92)",
+          "oklch(95% 0.0035 115.92)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Stone Text Alias",
+        "canonical": "#b1b3a9",
+        "tonalRamp": [
+          "oklch(15% 0.0053 115.92)",
+          "oklch(25% 0.0089 115.92)",
+          "oklch(35% 0.0124 115.92)",
+          "oklch(45% 0.0142 115.92)",
+          "oklch(58% 0.0142 115.92)",
+          "oklch(70% 0.0142 115.92)",
+          "oklch(83% 0.0120 115.92)",
+          "oklch(95% 0.0035 115.92)"
+        ]
+      },
+      "gold": {
+        "role": "primary",
+        "displayName": "Antique Gold",
+        "canonical": "#d4b77b",
+        "tonalRamp": [
+          "oklch(15% 0.0317 84.79)",
+          "oklch(25% 0.0529 84.79)",
+          "oklch(35% 0.0740 84.79)",
+          "oklch(45% 0.0846 84.79)",
+          "oklch(58% 0.0846 84.79)",
+          "oklch(70% 0.0846 84.79)",
+          "oklch(83% 0.0719 84.79)",
+          "oklch(95% 0.0212 84.79)"
+        ]
+      },
+      "gold2": {
+        "role": "primary",
+        "displayName": "Lit Gold",
+        "canonical": "#e9cb92",
+        "tonalRamp": [
+          "oklch(15% 0.0303 83.10)",
+          "oklch(25% 0.0506 83.10)",
+          "oklch(35% 0.0708 83.10)",
+          "oklch(45% 0.0809 83.10)",
+          "oklch(58% 0.0809 83.10)",
+          "oklch(70% 0.0809 83.10)",
+          "oklch(83% 0.0688 83.10)",
+          "oklch(95% 0.0202 83.10)"
+        ]
+      },
+      "blue": {
+        "role": "secondary",
+        "displayName": "Astral Jade",
+        "canonical": "#99c4b4",
+        "tonalRamp": [
+          "oklch(15% 0.0191 170.21)",
+          "oklch(25% 0.0319 170.21)",
+          "oklch(35% 0.0446 170.21)",
+          "oklch(45% 0.0510 170.21)",
+          "oklch(58% 0.0510 170.21)",
+          "oklch(70% 0.0510 170.21)",
+          "oklch(83% 0.0433 170.21)",
+          "oklch(95% 0.0127 170.21)"
+        ]
+      },
+      "green": {
+        "role": "secondary",
+        "displayName": "Success Jade",
+        "canonical": "#a3cfb4",
+        "tonalRamp": [
+          "oklch(15% 0.0224 157.84)",
+          "oklch(25% 0.0374 157.84)",
+          "oklch(35% 0.0524 157.84)",
+          "oklch(45% 0.0598 157.84)",
+          "oklch(58% 0.0598 157.84)",
+          "oklch(70% 0.0598 157.84)",
+          "oklch(83% 0.0509 157.84)",
+          "oklch(95% 0.0150 157.84)"
+        ]
+      },
+      "red": {
+        "role": "secondary",
+        "displayName": "Error Coral",
+        "canonical": "#f0a29b",
+        "tonalRamp": [
+          "oklch(15% 0.0353 25.07)",
+          "oklch(25% 0.0588 25.07)",
+          "oklch(35% 0.0823 25.07)",
+          "oklch(45% 0.0940 25.07)",
+          "oklch(58% 0.0940 25.07)",
+          "oklch(70% 0.0940 25.07)",
+          "oklch(83% 0.0799 25.07)",
+          "oklch(95% 0.0235 25.07)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Quiet Edge",
+        "canonical": "#34403d",
+        "tonalRamp": [
+          "oklch(15% 0.0062 178.49)",
+          "oklch(25% 0.0103 178.49)",
+          "oklch(35% 0.0145 178.49)",
+          "oklch(45% 0.0166 178.49)",
+          "oklch(58% 0.0166 178.49)",
+          "oklch(70% 0.0166 178.49)",
+          "oklch(83% 0.0141 178.49)",
+          "oklch(95% 0.0041 178.49)"
+        ]
+      },
+      "nav-bg": {
+        "role": "neutral",
+        "displayName": "Observatory Night",
+        "canonical": "#0a1215",
+        "tonalRamp": [
+          "oklch(15% 0.0051 223.13)",
+          "oklch(25% 0.0085 223.13)",
+          "oklch(35% 0.0119 223.13)",
+          "oklch(45% 0.0136 223.13)",
+          "oklch(58% 0.0136 223.13)",
+          "oklch(70% 0.0136 223.13)",
+          "oklch(83% 0.0116 223.13)",
+          "oklch(95% 0.0034 223.13)"
+        ]
+      },
+      "nav-ink": {
+        "role": "neutral",
+        "displayName": "Navigation Stone",
+        "canonical": "#b1b3a9",
+        "tonalRamp": [
+          "oklch(15% 0.0053 115.92)",
+          "oklch(25% 0.0089 115.92)",
+          "oklch(35% 0.0124 115.92)",
+          "oklch(45% 0.0142 115.92)",
+          "oklch(58% 0.0142 115.92)",
+          "oklch(70% 0.0142 115.92)",
+          "oklch(83% 0.0120 115.92)",
+          "oklch(95% 0.0035 115.92)"
+        ]
+      },
+      "nav-active": {
+        "role": "neutral",
+        "displayName": "Active Teal",
+        "canonical": "#24312e",
+        "tonalRamp": [
+          "oklch(15% 0.0069 179.29)",
+          "oklch(25% 0.0115 179.29)",
+          "oklch(35% 0.0161 179.29)",
+          "oklch(45% 0.0183 179.29)",
+          "oklch(58% 0.0183 179.29)",
+          "oklch(70% 0.0183 179.29)",
+          "oklch(83% 0.0156 179.29)",
+          "oklch(95% 0.0046 179.29)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Dark Surface Alias",
+        "canonical": "#131f23",
+        "tonalRamp": [
+          "oklch(15% 0.0070 220.61)",
+          "oklch(25% 0.0116 220.61)",
+          "oklch(35% 0.0162 220.61)",
+          "oklch(45% 0.0186 220.61)",
+          "oklch(58% 0.0186 220.61)",
+          "oklch(70% 0.0186 220.61)",
+          "oklch(83% 0.0158 220.61)",
+          "oklch(95% 0.0046 220.61)"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Gold Wash",
+        "canonical": "#29302a",
+        "tonalRamp": [
+          "oklch(15% 0.0054 149.37)",
+          "oklch(25% 0.0090 149.37)",
+          "oklch(35% 0.0126 149.37)",
+          "oklch(45% 0.0144 149.37)",
+          "oklch(58% 0.0144 149.37)",
+          "oklch(70% 0.0144 149.37)",
+          "oklch(83% 0.0123 149.37)",
+          "oklch(95% 0.0036 149.37)"
+        ]
+      },
+      "accent-line": {
+        "role": "primary",
+        "displayName": "Gold Edge",
+        "canonical": "#756a4a",
+        "tonalRamp": [
+          "oklch(15% 0.0183 91.31)",
+          "oklch(25% 0.0305 91.31)",
+          "oklch(35% 0.0426 91.31)",
+          "oklch(45% 0.0487 91.31)",
+          "oklch(58% 0.0487 91.31)",
+          "oklch(70% 0.0487 91.31)",
+          "oklch(83% 0.0414 91.31)",
+          "oklch(95% 0.0122 91.31)"
+        ]
+      },
+      "success-bg": {
+        "role": "secondary",
+        "displayName": "Success Depth",
+        "canonical": "#1d302a",
+        "tonalRamp": [
+          "oklch(15% 0.0102 172.53)",
+          "oklch(25% 0.0170 172.53)",
+          "oklch(35% 0.0238 172.53)",
+          "oklch(45% 0.0272 172.53)",
+          "oklch(58% 0.0272 172.53)",
+          "oklch(70% 0.0272 172.53)",
+          "oklch(83% 0.0231 172.53)",
+          "oklch(95% 0.0068 172.53)"
+        ]
+      },
+      "warning": {
+        "role": "secondary",
+        "displayName": "Caution Gold",
+        "canonical": "#d8be85",
+        "tonalRamp": [
+          "oklch(15% 0.0299 86.11)",
+          "oklch(25% 0.0499 86.11)",
+          "oklch(35% 0.0699 86.11)",
+          "oklch(45% 0.0799 86.11)",
+          "oklch(58% 0.0799 86.11)",
+          "oklch(70% 0.0799 86.11)",
+          "oklch(83% 0.0679 86.11)",
+          "oklch(95% 0.0200 86.11)"
+        ]
+      },
+      "warning-bg": {
+        "role": "secondary",
+        "displayName": "Caution Depth",
+        "canonical": "#332e22",
+        "tonalRamp": [
+          "oklch(15% 0.0082 88.06)",
+          "oklch(25% 0.0136 88.06)",
+          "oklch(35% 0.0190 88.06)",
+          "oklch(45% 0.0217 88.06)",
+          "oklch(58% 0.0217 88.06)",
+          "oklch(70% 0.0217 88.06)",
+          "oklch(83% 0.0185 88.06)",
+          "oklch(95% 0.0054 88.06)"
+        ]
+      },
+      "error-bg": {
+        "role": "secondary",
+        "displayName": "Error Depth",
+        "canonical": "#3b2527",
+        "tonalRamp": [
+          "oklch(15% 0.0126 13.36)",
+          "oklch(25% 0.0210 13.36)",
+          "oklch(35% 0.0294 13.36)",
+          "oklch(45% 0.0336 13.36)",
+          "oklch(58% 0.0336 13.36)",
+          "oklch(70% 0.0336 13.36)",
+          "oklch(83% 0.0286 13.36)",
+          "oklch(95% 0.0084 13.36)"
+        ]
+      },
+      "focus": {
+        "role": "primary",
+        "displayName": "Focus Gold",
+        "canonical": "#d4b77b",
+        "tonalRamp": [
+          "oklch(15% 0.0317 84.79)",
+          "oklch(25% 0.0529 84.79)",
+          "oklch(35% 0.0740 84.79)",
+          "oklch(45% 0.0846 84.79)",
+          "oklch(58% 0.0846 84.79)",
+          "oklch(70% 0.0846 84.79)",
+          "oklch(83% 0.0719 84.79)",
+          "oklch(95% 0.0212 84.79)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page, brand and selected cultural headings using the locally hosted Avatar Serif / Noto Serif SC 600 subset."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Working-panel headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Compact section headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "UI text and longer reading passages."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Visible field labels."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "state-transition",
+        "value": "160ms cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Background, border and text-color state changes, removed for reduced motion."
+      },
+      {
+        "name": "drawer-transition",
+        "value": "200ms cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Mobile navigation transform, removed for reduced motion."
+      },
+      {
+        "name": "finite-year-path",
+        "value": "clamp(3200ms, recorded year count × 1600ms, 9000ms)",
+        "purpose": "One finite SVG trace with a traveling point; actual year selection and summary stay synchronized. Paused offscreen, in background tabs and outside journey. Reduced motion retains the static path and manual year controls."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1600px"
+      },
+      {
+        "name": "compact-desktop",
+        "value": "1250px"
+      },
+      {
+        "name": "single-column",
+        "value": "1050px"
+      },
+      {
+        "name": "drawer",
+        "value": "720px"
+      },
+      {
+        "name": "narrow-form",
+        "value": "380px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The next working action in a form or decision flow.",
+      "html": "<button class=\"ds-btn ds-primary\">保存并继续</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 19px;border:1px solid var(--line,#34403d);border-radius:var(--radius-control,7px);font-size:13px;font-weight:550;line-height:1.5;cursor:pointer;font-family:var(--font-ui,\"Segoe UI\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif);transition:background-color 160ms cubic-bezier(.16,1,.3,1),border-color 160ms cubic-bezier(.16,1,.3,1),color 160ms cubic-bezier(.16,1,.3,1)}.ds-btn:focus-visible{outline:3px solid var(--focus,#d4b77b);outline-offset:3px}.ds-btn:active{transform:translateY(1px)}.ds-btn:disabled{cursor:wait;opacity:.55}@media(prefers-reduced-motion:reduce){.ds-btn{transition:none}}.ds-primary{background:var(--gold,#d4b77b);border-color:var(--gold,#d4b77b);color:var(--white,#131f23)}.ds-primary:hover{background:var(--gold2,#e9cb92);border-color:var(--gold2,#e9cb92)}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A supporting action beside the primary flow.",
+      "html": "<button class=\"ds-btn ds-secondary\">查看人生轨迹</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 19px;border:1px solid var(--line,#34403d);border-radius:var(--radius-control,7px);font-size:13px;font-weight:550;line-height:1.5;cursor:pointer;font-family:var(--font-ui,\"Segoe UI\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif);transition:background-color 160ms cubic-bezier(.16,1,.3,1),border-color 160ms cubic-bezier(.16,1,.3,1),color 160ms cubic-bezier(.16,1,.3,1)}.ds-btn:focus-visible{outline:3px solid var(--focus,#d4b77b);outline-offset:3px}.ds-btn:active{transform:translateY(1px)}.ds-btn:disabled{cursor:wait;opacity:.55}@media(prefers-reduced-motion:reduce){.ds-btn{transition:none}}.ds-secondary{background:var(--white,#131f23);color:var(--ink,#ede6d6)}.ds-secondary:hover{background:var(--bg,#0c1519);border-color:var(--accent-line,#756a4a)}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "A quiet optional action within the working surface.",
+      "html": "<button class=\"ds-btn ds-ghost\">暂时跳过</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 19px;border:1px solid var(--line,#34403d);border-radius:var(--radius-control,7px);font-size:13px;font-weight:550;line-height:1.5;cursor:pointer;font-family:var(--font-ui,\"Segoe UI\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif);transition:background-color 160ms cubic-bezier(.16,1,.3,1),border-color 160ms cubic-bezier(.16,1,.3,1),color 160ms cubic-bezier(.16,1,.3,1)}.ds-btn:focus-visible{outline:3px solid var(--focus,#d4b77b);outline-offset:3px}.ds-btn:active{transform:translateY(1px)}.ds-btn:disabled{cursor:wait;opacity:.55}@media(prefers-reduced-motion:reduce){.ds-btn{transition:none}}.ds-ghost{background:var(--white,#131f23);border-color:transparent;color:var(--dim,#b1b3a9)}.ds-ghost:hover{background:var(--bg,#0c1519);border-color:var(--accent-line,#756a4a)}"
+    },
+    {
+      "name": "Labeled Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A visible field label with neutral outline and keyboard focus.",
+      "html": "<label class=\"ds-field\">姓名<input class=\"ds-input\" placeholder=\"你的称呼\" autocomplete=\"name\"></label>",
+      "css": ".ds-field{display:flex;flex-direction:column;gap:7px;color:var(--ink,#ede6d6);font-size:13px;font-weight:500;font-family:var(--font-ui,\"Segoe UI\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif);}.ds-input{min-width:0;min-height:42px;padding:10px 12px;border:1px solid var(--line,#34403d);border-radius:var(--radius-control,7px);background:var(--white,#131f23);color:var(--ink,#ede6d6);font-size:14px;line-height:1.5;font-family:var(--font-ui,\"Segoe UI\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif);transition:border-color 160ms cubic-bezier(.16,1,.3,1)}.ds-input::placeholder{color:var(--dim,#b1b3a9);opacity:1}.ds-input:hover{border-color:var(--accent-line,#756a4a)}.ds-input:focus-visible{outline:3px solid var(--focus,#d4b77b);outline-offset:3px}.ds-input:disabled{background:var(--bg,#0c1519);color:var(--dim,#b1b3a9);cursor:not-allowed}@media(max-width:720px){.ds-input{font-size:16px;padding:10px}}@media(prefers-reduced-motion:reduce){.ds-input{transition:none}}"
+    },
+    {
+      "name": "Workspace Navigation",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Dark navigation with a persistent selected-page treatment.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"赛博分身功能\"><button class=\"ds-nav-item ds-current\" aria-current=\"page\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M5 21v-2a7 7 0 0 1 14 0v2\"/></svg>我的分身</button><button class=\"ds-nav-item\"><svg class=\"ds-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 5v10a4 4 0 0 0 4 4h6M6 8h8a4 4 0 0 0 4-4\"/><circle cx=\"6\" cy=\"3\" r=\"2\"/><circle cx=\"18\" cy=\"3\" r=\"2\"/><circle cx=\"18\" cy=\"19\" r=\"2\"/></svg>决策推演</button></nav>",
+      "css": ".ds-nav{display:flex;flex-direction:column;gap:7px;width:200px;padding:16px;background:var(--nav-bg,#0a1215)}.ds-nav-item{display:flex;align-items:center;gap:12px;min-height:46px;padding:11px 13px;border:0;border-radius:var(--radius-control,7px);background:transparent;color:var(--nav-ink,#b1b3a9);font-size:14px;text-align:left;cursor:pointer;font-family:var(--font-ui,\"Segoe UI\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif);transition:background-color 160ms cubic-bezier(.16,1,.3,1),color 160ms cubic-bezier(.16,1,.3,1)}.ds-nav-item:hover{background:var(--nav-active,#24312e);color:var(--ink,#ede6d6)}.ds-current{background:var(--nav-active,#24312e);color:var(--gold2,#e9cb92)}.ds-current{font-weight:600}.ds-nav-item:focus-visible{outline:3px solid var(--focus,#d4b77b);outline-offset:3px}.ds-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}@media(prefers-reduced-motion:reduce){.ds-nav-item{transition:none}}"
+    },
+    {
+      "name": "Assessment Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "A compact grade whose text accompanies semantic color.",
+      "html": "<span class=\"ds-tag\">中</span><span class=\"ds-tag ds-good\">高</span><span class=\"ds-tag ds-low\">低</span>",
+      "css": ".ds-tag{display:inline-block;margin-right:6px;padding:3px 7px;border-radius:4px;background:var(--warning-bg,#332e22);color:var(--warning,#d8be85);font-size:12px;line-height:1.5;font-family:var(--font-ui,\"Segoe UI\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif);}.ds-good{background:var(--success-bg,#1d302a);color:var(--green,#a3cfb4)}.ds-low{background:var(--error-bg,#3b2527);color:var(--red,#f0a29b)}"
+    },
+    {
+      "name": "Working Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "An outlined deep teal surface for the current task.",
+      "html": "<section class=\"ds-panel\"><h2 class=\"ds-panel-title\">让分身认识你</h2><p class=\"ds-panel-copy\">填写出生信息，建立你的命理时间轴。</p></section>",
+      "css": ".ds-panel{padding:28px 30px 0;background:var(--card,#131f23);color:var(--ink,#ede6d6);border:1px solid var(--line,#34403d);border-radius:var(--radius,12px);font-family:var(--font-ui,\"Segoe UI\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif);}.ds-panel-title{margin:0;font-size:18px;font-weight:650;line-height:1.5}.ds-panel-copy{margin:5px 0 0;color:var(--dim,#b1b3a9);font-size:13px;line-height:1.6}"
+    },
+    {
+      "name": "Chosen Path Node",
+      "kind": "custom",
+      "refersTo": "path-node",
+      "description": "A labeled main-route node with expandable supporting detail.",
+      "html": "<article class=\"ds-node\"><div class=\"ds-node-meta\"><span class=\"ds-path-label\">主线</span> 2027年 · 30岁</div><h3 class=\"ds-node-title\">工作变动</h3><details class=\"ds-node-detail\"><summary>详情</summary><p>查看这一节点的条件与推演依据。</p></details></article>",
+      "css": ".ds-node{width:264px;max-width:100%;padding:17px;border:1px solid var(--accent-line,#756a4a);border-radius:12px;background:var(--accent-soft,#29302a);color:var(--ink,#ede6d6);font-family:var(--font-ui,\"Segoe UI\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif);}.ds-node-meta{font-size:12px;color:var(--dim,#b1b3a9);font-variant-numeric:tabular-nums}.ds-path-label{font-weight:600;color:var(--gold2,#e9cb92)}.ds-node-title{margin:10px 0;font-size:14px;font-weight:650;line-height:1.7}.ds-node-detail{margin-top:13px;font-size:12px}.ds-node-detail summary{color:var(--gold2,#e9cb92);cursor:pointer}.ds-node-detail summary:focus-visible{outline:3px solid var(--focus,#d4b77b);outline-offset:3px}.ds-node-detail p{margin:8px 0 0;color:var(--dim,#b1b3a9);line-height:1.9}"
+    },
+    {
+      "name": "Astral Dial",
+      "kind": "custom",
+      "description": "Original inline geometry from the decision aside: concentric rings, jade orbit and a four-point star.",
+      "html": "<svg class=\"ds-dial\" viewBox=\"0 0 240 240\" role=\"img\" aria-label=\"观星命盘\">\n    <g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\">\n      <circle cx=\"120\" cy=\"120\" r=\"109\" class=\"ds-dial-fine\"/><circle cx=\"120\" cy=\"120\" r=\"97\"/>\n      <circle cx=\"120\" cy=\"120\" r=\"82\" class=\"ds-dial-fine\" stroke-dasharray=\"1 9.73\"/>\n      <circle cx=\"120\" cy=\"120\" r=\"64\" class=\"ds-dial-fine\"/>\n      <path d=\"M120 7v21m0 184v21M7 120h21m184 0h21M40 40l15 15m130 130 15 15M40 200l15-15M185 55l15-15\"/>\n      <ellipse cx=\"120\" cy=\"120\" rx=\"103\" ry=\"35\" transform=\"rotate(-38 120 120)\" class=\"ds-dial-jade\"/>\n      <path d=\"m120 75 10 35 35 10-35 10-10 35-10-35-35-10 35-10Z\"/>\n      <circle cx=\"120\" cy=\"120\" r=\"17\" class=\"ds-dial-fine\"/>\n    </g><g fill=\"currentColor\"><circle cx=\"197\" cy=\"65\" r=\"3\"/><circle cx=\"43\" cy=\"175\" r=\"3\"/><circle cx=\"120\" cy=\"23\" r=\"2\"/></g>\n  </svg>",
+      "css": ".ds-dial{display:block;width:190px;max-width:100%;height:auto;padding:12px;background:var(--card2,#19282a);color:var(--gold,#d4b77b)}.ds-dial-fine{stroke:var(--accent-line,#756a4a)}.ds-dial-jade{stroke:var(--blue,#99c4b4)}"
+    },
+    {
+      "name": "Year Star Path",
+      "kind": "custom",
+      "description": "Static preview of the real-year star path. The shipped controller supplies finite playback, synchronized summaries and year selection.",
+      "html": "<section class=\"ds-orbit\"><h3>行运星轨</h3><svg class=\"ds-orbit-map\" viewBox=\"0 0 960 190\" aria-hidden=\"true\"><path class=\"ds-orbit-track\" d=\"M 48 143 C 192 143 244 52 408 70 S 703 162 912 52\"/><path class=\"ds-orbit-trace\" d=\"M 48 143 C 192 143 244 52 408 70\"/><circle cx=\"48\" cy=\"143\" r=\"5\"/><circle cx=\"408\" cy=\"70\" r=\"5\"/><circle cx=\"912\" cy=\"52\" r=\"5\"/><circle class=\"ds-orbit-ring\" cx=\"408\" cy=\"70\" r=\"11\"/><circle class=\"ds-orbit-star\" cx=\"408\" cy=\"70\" r=\"4\"/></svg><div class=\"ds-orbit-years\" role=\"group\" aria-label=\"按年份查看经历\"><button>第 1 年<br><b>2027</b></button><button aria-current=\"step\">第 2 年<br><b>2028</b></button><button>第 3 年<br><b>2029</b></button></div><p>第 2 年 · 2028 年</p></section>",
+      "css": ".ds-orbit{max-width:680px;padding:24px 28px;background:var(--card,#131f23);color:var(--ink,#ede6d6);font-family:var(--font-ui,\"Segoe UI\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif)}.ds-orbit h3{margin:0;font:600 23px var(--font-display,\"Avatar Serif\",\"Songti SC\",\"SimSun\",serif);letter-spacing:.04em}.ds-orbit-map{display:block;width:100%;height:auto;margin:13px 0 0;overflow:visible}.ds-orbit-map path{fill:none}.ds-orbit-track{stroke:var(--accent-line,#756a4a);stroke-width:1.4}.ds-orbit-trace{stroke:var(--gold,#d4b77b);stroke-width:2}.ds-orbit-map circle{fill:var(--card,#131f23);stroke:var(--gold,#d4b77b);stroke-width:1.5}.ds-orbit-map .ds-orbit-star{fill:var(--gold2,#e9cb92);stroke:none}.ds-orbit-years{display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap}.ds-orbit-years button{flex:1;max-width:110px;min-width:45px;min-height:55px;padding:7px 5px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--dim,#b1b3a9);font:11px var(--font-ui,\"Segoe UI\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif);cursor:pointer}.ds-orbit-years b{font-size:16px;font-weight:500;font-variant-numeric:tabular-nums}.ds-orbit-years button:hover{color:var(--gold2,#e9cb92);background:var(--card2,#19282a)}.ds-orbit-years button[aria-current]{color:var(--gold2,#e9cb92);border-color:var(--accent-line,#756a4a);background:var(--accent-soft,#29302a)}.ds-orbit-years button:focus-visible{outline:3px solid var(--focus,#d4b77b);outline-offset:3px}.ds-orbit p{color:var(--gold,#d4b77b);font-size:12px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "观星问命",
+    "overview": "This system applies to the independent avatar workspace at `web/static/avatar.html`, its stylesheet `web/static/avatar-theme.css`, and avatar-scoped output in `avatar.js` and `auth.js`. The main council site at `web/static/index.html` has its own visual system and scope.\n\nInk-dark surroundings, deep teal working surfaces, antique-gold actions and moon-white text make the workspace feel like an observatory for personal choices. Chinese serif titles establish the cultural atmosphere; familiar form controls and quiet UI typography support dense reading. Fine inline geometry gives the astral dial its character, and the finite star path maps actual recorded years to their events.",
+    "keyCharacteristics": [
+      "Persistent orientation through the navigation rail, current-page label and current-step state.",
+      "Antique gold marks actions and chosen routes; jade provides a restrained companion accent.",
+      "Chinese serif titles paired with compact UI typography and spacious long-form result text.",
+      "Real-year star paths and responsive route graphs with explicit labels and expandable evidence."
+    ],
+    "rules": [
+      {
+        "name": "The Route Evidence Rule",
+        "body": "Express selected main routes and comparison branches with text labels and connector styles alongside their color treatment.",
+        "section": "colors"
+      },
+      {
+        "name": "The Reading Hierarchy Rule",
+        "body": "Use the serif face for page, brand, selected aside, star-path and annual-entry titles; keep controls and result prose in the UI stack.",
+        "section": "typography"
+      },
+      {
+        "name": "The Recorded Years Rule",
+        "body": "Drive star-path stops, selection and event summaries from the rendered record's actual years; never imply a separate fortune measure through the curve's height.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "Do apply this system within the independent avatar workspace and its avatar-scoped supporting components.",
+      "Do pair route colors with route labels and solid or dashed connectors.",
+      "Do preserve the distinct main text, supporting text, field labels and semantic status hierarchy.",
+      "Do retain visible keyboard focus, labeled controls and the reduced-motion behavior.",
+      "Do keep star-path playback finite, user-controlled and synchronized with actual year records.",
+      "Do preserve responsive graph reflow and full-width direct mobile actions."
+    ],
+    "donts": [
+      "Don't propagate this avatar theme into the separate council-site visual system.",
+      "Don't remove route labels when using selected or comparison colors.",
+      "Don't stretch the fixed-width desktop path graph across a narrow mobile viewport.",
+      "Don't assume the heading font subset covers newly introduced text.",
+      "Don't restart playback indefinitely or continue it offscreen, in a hidden tab or after leaving the journey screen."
+    ]
+  }
+}

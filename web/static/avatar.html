@@ -1,252 +1,159 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>赛博分身 · 玄学议会</title>
-<link rel="stylesheet" href="style.css?v=7">
-<link rel="stylesheet" href="avatar-theme.css?v=2">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0c1519">
+  <title>赛博分身 · 玄学议会</title>
+  <link rel="stylesheet" href="avatar-theme.css?v=9">
 </head>
 <body class="av-page">
-<div id="stars"></div>
+<a class="skip-link" href="#workspace">跳到工作区</a>
+<svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="icon-branch" viewBox="0 0 24 24"><path d="M6 5v10a4 4 0 0 0 4 4h6M6 8h8a4 4 0 0 0 4-4"/><circle cx="6" cy="3" r="2"/><circle cx="18" cy="3" r="2"/><circle cx="18" cy="19" r="2"/></symbol>
+  <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></symbol>
+  <symbol id="icon-path" viewBox="0 0 24 24"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h8a4 4 0 0 1 0 8H9a4 4 0 0 0 0 8h8"/></symbol>
+  <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></symbol>
+  <symbol id="icon-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8M3 3v5h5M12 7v5l3 2"/></symbol>
+  <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="icon-back" viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></symbol>
+  <symbol id="icon-stars" viewBox="0 0 24 24"><path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2Z"/><circle cx="19" cy="4" r="1"/><circle cx="4" cy="20" r="1"/></symbol>
+  <symbol id="astral-dial" viewBox="0 0 240 240">
+    <g fill="none" stroke="currentColor" stroke-width="1">
+      <circle cx="120" cy="120" r="109" class="dial-fine"/><circle cx="120" cy="120" r="97"/>
+      <circle cx="120" cy="120" r="82" class="dial-fine" stroke-dasharray="1 9.73"/>
+      <circle cx="120" cy="120" r="64" class="dial-fine"/>
+      <path d="M120 7v21m0 184v21M7 120h21m184 0h21M40 40l15 15m130 130 15 15M40 200l15-15M185 55l15-15"/>
+      <ellipse cx="120" cy="120" rx="103" ry="35" transform="rotate(-38 120 120)" class="dial-jade"/>
+      <path d="m120 75 10 35 35 10-35 10-10 35-10-35-35-10 35-10Z"/>
+      <circle cx="120" cy="120" r="17" class="dial-fine"/>
+    </g><g fill="currentColor"><circle cx="197" cy="65" r="3"/><circle cx="43" cy="175" r="3"/><circle cx="120" cy="23" r="2"/></g>
+  </symbol>
+</svg>
 
-<header>
-  <div class="logo-row">
-    <h1>赛博分身</h1>
-    <div class="sub">一份关于你的档案　先算命，再替你走一遍人生</div>
+<aside class="app-sidebar" id="app-sidebar" aria-label="应用导航">
+  <a class="app-brand" href="avatar.html" aria-label="赛博分身首页">
+    <span class="brand-symbol"><svg class="icon"><use href="#icon-stars"/></svg></span>
+    <span><strong>赛博分身</strong><span class="brand-sub">选择的另一种可能</span></span>
+  </a>
+  <nav id="main-nav" aria-label="赛博分身功能">
+    <button class="nav-btn active" data-av="setup" aria-current="page"><svg class="icon"><use href="#icon-user"/></svg>我的分身<span class="nav-state" id="av-nav-setup-state">待建立</span></button>
+    <button class="nav-btn" data-av="decide"><svg class="icon"><use href="#icon-branch"/></svg>决策推演</button>
+    <button class="nav-btn" data-av="journey"><svg class="icon"><use href="#icon-path"/></svg>人生轨迹</button>
+    <div class="nav-divider"></div>
+    <button class="nav-btn" data-av="verify"><svg class="icon"><use href="#icon-chat"/></svg>对话与校准</button>
+    <button class="nav-btn" data-av="history"><svg class="icon"><use href="#icon-history"/></svg>推演记录</button>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="sidebar-profile"><span class="profile-monogram" id="av-sidebar-initial">你</span><div><strong id="av-sidebar-name">你的赛博分身</strong><span id="av-sidebar-state">从认识自己开始</span></div></div>
+    <a class="back-to-council" href="index.html"><svg class="icon"><use href="#icon-back"/></svg>返回玄学议会</a>
   </div>
-  <div id="mode-badge" class="badge"></div>
-  <div id="user-bar" class="user-bar hidden">
-    <span id="user-name"></span>
-    <button class="av-link" id="btn-logout">退出</button>
-  </div>
-</header>
+</aside>
+<button class="sidebar-scrim hidden" id="sidebar-scrim" aria-label="关闭导航"></button>
 
-<nav id="main-nav">
-  <a class="nav-btn" href="index.html">玄学议会</a>
-  <button class="nav-btn active" data-av="setup">一　建分身</button>
-  <button class="nav-btn" data-av="decide">二　关键决策算命</button>
-  <button class="nav-btn" data-av="journey">三　人生轨迹</button>
-  <button class="nav-btn" data-av="verify">验证分身</button>
-  <button class="nav-btn" data-av="history">历史</button>
-</nav>
+<div class="app-shell">
+  <header class="app-topbar">
+    <div class="workspace-location"><button class="icon-button mobile-menu" id="menu-toggle" aria-label="打开导航" aria-expanded="false" aria-controls="app-sidebar"><svg class="icon"><use href="#icon-menu"/></svg></button><span>个人空间</span><span class="breadcrumb-separator">/</span><strong id="av-page-name">我的分身</strong></div>
+    <div class="topbar-account"><span id="mode-badge" class="badge hidden"></span><div id="user-bar" class="user-bar hidden"><span id="user-name"></span></div></div>
+  </header>
 
-<main>
-  <!-- 一　建分身 -->
-  <section id="av-screen-setup" class="screen active">
-    <div class="av-hero">
-      <h2>你有没有想过——<br>如果当初做了另一个选择，现在的你会过着什么样的人生？</h2>
-      <p>赛博分身会先学会"你是怎样的人"：你的生辰、你的性格、你看重什么、你过去怎么做的选择。
-         然后，它替你把还没走的路，先走一遍给你看。</p>
-      <p class="av-hero-hint">三步建立 · 约 3 分钟 · 之后越用越像你</p>
-    </div>
-
-    <div class="card">
-      <h2 id="av-setup-title">第一步 · 让分身认识你</h2>
-      <p class="av-guide">分身要先知道你的"底牌"：出生时间决定命理时间轴，身份信息决定它推演时的现实约束。
-        <b>不用填得太细，先填生辰就能开始。</b></p>
-      <div class="av-mini-steps">
-        <span class="av-mini-step on" id="av-m1">① 生辰与身份</span>
-        <span class="av-mini-step" id="av-m2">② 性格快测</span>
-        <span class="av-mini-step" id="av-m3">③ 生成分身</span>
-      </div>
-
-      <div id="av-wiz-1">
-        <div class="grid3">
-          <div class="row"><label>出生日期</label><input type="date" id="av-w-date"></div>
-          <div class="row"><label>出生时刻</label><input type="time" id="av-w-time"></div>
-          <div class="row"><label>性别</label>
-            <select id="av-w-gender"><option value="male">男</option><option value="female">女</option></select></div>
-          <div class="row"><label>出生地</label><select id="av-w-place"><option value="">不提供</option></select></div>
-          <div class="row"><label>姓名（可选）</label><input type="text" id="av-w-name" placeholder="用于姓名学等门派"></div>
-          <div class="row check"><label class="av-check"><input type="checkbox" id="av-w-tu"><span>时辰未知</span></label></div>
-          <div class="row"><label>最高学历</label>
-            <select id="av-w-edu"><option value="">不填</option><option value="a">高中及以下</option>
-              <option value="b">大专</option><option value="c">本科</option><option value="d">硕士及以上</option></select></div>
-          <div class="row"><label>职业</label><input type="text" id="av-w-job" placeholder="如：互联网后端工程师"></div>
-          <div class="row"><label>常居城市</label><input type="text" id="av-w-city" placeholder="如：杭州"></div>
-          <div class="row"><label>家庭状态</label>
-            <select id="av-w-fam"><option value="">不填</option><option value="a">单身无对象</option>
-              <option value="b">恋爱中</option><option value="c">已婚未育</option><option value="d">已婚有孩</option>
-              <option value="e">其他</option></select></div>
-        </div>
-        <div class="av-actions">
-          <span class="hint" id="av-wiz1-note">生辰越完整，可参断的门派越多（八字/紫微/吠陀/占星）</span>
-          <button class="btn primary" id="av-wiz1-next">保存并继续</button>
-        </div>
-      </div>
-
-      <div id="av-wiz-2" class="hidden">
-        <p class="av-guide">接下来几道情境题，不是考试，也没有标准答案。
-          <b>按你真实的第一反应选</b>——这决定了分身遇事时是激进、保守还是先试探。</p>
-        <div id="av-quick-box"><div class="hint">加载中…</div></div>
-        <div class="av-actions">
-          <span class="hint" id="av-wiz2-note"></span>
-          <span>
-            <button class="btn ghost" id="av-wiz2-skip">跳过</button>
-            <button class="btn primary" id="av-wiz2-next">继续</button>
-          </span>
-        </div>
-      </div>
-
-      <div id="av-wiz-3" class="hidden">
-        <p class="av-guide">最后一步：分身会从你过去的卦例里提炼画像，再用你的出生盘排出命理底座。
-          <b>这一步完成后，它就能开始替你做决策了。</b></p>
-        <div class="av-actions">
-          <span class="hint" id="av-wiz3-note"></span>
-          <button class="btn primary" id="av-wiz3-go">⚡ 生成分身</button>
-        </div>
-        <div id="av-profile-card"></div>
-        <div id="av-wiz-ready" class="av-actions hidden">
-          <span class="av-links-inline">
-            <button class="av-link" id="av-wiz-deep">深度完善画像</button>
-            <button class="av-link" id="av-wiz-verify">和分身聊聊</button>
-          </span>
-          <button class="btn primary" id="av-wiz-todecide">去关键决策算命</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 二　关键决策算命 -->
-  <section id="av-screen-decide" class="screen">
-    <div class="av-hero av-hero-sm">
-      <h2>把那个你一直拿不定的选择，交给分身先走一遍。</h2>
-      <p>它会先算这个选择本身的吉凶与条件，再由你决定分身选哪条路——
-        然后沿着这条路往后推演 3~10 年，把途中冒出来的新岔路也一并算给你看。</p>
-    </div>
-
-    <div class="card">
-      <h2>关键决策算命</h2>
-      <div class="av-mode-row">
-        <button class="av-mode active" data-mode="trajectory">
-          <b>决策推演</b><span>提出你的决策，算命后推演不同选择的影响树</span>
-        </button>
-        <button class="av-mode" data-mode="panorama">
-          <b>全景人生</b><span>基于你的画像，从当前年龄推演 18 年</span>
-        </button>
-      </div>
-      <p class="hint" id="av-mode-desc"></p>
-
-      <div id="av-traj-block">
-        <div class="av-block-title">第一步 · 说出你正在纠结的那个决定</div>
-        <p class="av-guide">写得越具体，算得越准。比如"要不要接受外派深圳两年""要不要现在结婚""要不要辞职创业"。</p>
-        <textarea id="av-decision-text" rows="2" placeholder="例如：要不要接受公司外派深圳两年的机会？要不要和现在的对象结婚？"></textarea>
-        <div class="row av-adv-row">
-          <label>推演年限</label>
-          <select id="av-decision-horizon">
-            <option value="3">未来 3 年</option>
-            <option value="6" selected>未来 6 年</option>
-            <option value="10">未来 10 年</option>
-          </select>
-          <span class="hint">途中算命认为出现新决策，会自动继续分叉推演</span>
-        </div>
-        <div class="av-actions">
-          <span class="hint" id="av-decision-note"></span>
-          <button class="btn primary" id="av-btn-read">① 算命看这个决策</button>
-        </div>
-        <div id="av-decision-result" class="hidden">
-          <div id="av-decision-reading"></div>
-          <div class="av-block-title">第二步 · 你来决定分身选哪条路</div>
-          <p class="av-guide">点一个选项，就是"让分身替你走这条路"。其余选项会作为对照支线，一起推演给你看。</p>
-          <div id="av-decision-options" class="av-opts"></div>
-          <div class="av-actions">
-            <span class="hint" id="av-choose-note">拿不定主意？也可以让分身按你的性格自己选</span>
-            <button class="btn" id="av-btn-auto">🤖 让分身自己选</button>
+  <main id="workspace" tabindex="-1">
+    <section id="av-screen-setup" class="screen active" aria-labelledby="setup-heading">
+      <div class="page-heading"><div><h1 id="setup-heading">先认识你，再成为你。</h1><p>让经历、性格和你在意的事，成为分身作出选择的依据。</p></div><span class="page-context" id="av-profile-status">尚未建立分身</span></div>
+      <div class="setup-layout">
+        <div class="workspace-panel setup-panel">
+          <ol class="av-mini-steps" aria-label="建立分身进度">
+            <li class="av-mini-step on" id="av-m1"><span class="step-index">1</span><span>基本资料</span></li>
+            <li class="av-mini-step" id="av-m2"><span class="step-index">2</span><span>性格快测</span></li>
+            <li class="av-mini-step" id="av-m3"><span class="step-index">3</span><span>生成分身</span></li>
+          </ol>
+          <div class="panel-heading"><h2 id="av-setup-title">让分身认识你</h2><p id="av-setup-description">填写出生信息，建立你的命理时间轴。</p></div>
+          <div id="av-wiz-1">
+            <form id="av-profile-form">
+              <div class="form-section-title"><h3>出生信息</h3><span>出生日期为必填项</span></div>
+              <div class="form-grid">
+                <div class="field"><label for="av-w-date">出生日期 <span class="required">*</span></label><input type="date" id="av-w-date" required></div>
+                <div class="field"><div class="field-label-row"><label for="av-w-time">出生时刻</label><label class="av-check" for="av-w-tu"><input type="checkbox" id="av-w-tu">时辰未知</label></div><input type="time" id="av-w-time"></div>
+                <div class="field"><label for="av-w-gender">性别</label><select id="av-w-gender"><option value="male">男</option><option value="female">女</option></select></div>
+                <div class="field"><label for="av-w-place">出生地</label><select id="av-w-place"><option value="">暂不提供</option></select></div>
+              </div>
+              <details class="optional-profile"><summary>补充个人资料 <span>选填，让推演更贴近现实</span></summary>
+                <div class="form-grid">
+                  <div class="field"><label for="av-w-name">姓名</label><input type="text" id="av-w-name" autocomplete="name" placeholder="你的称呼"></div>
+                  <div class="field"><label for="av-w-edu">最高学历</label><select id="av-w-edu"><option value="">暂不提供</option><option value="a">高中及以下</option><option value="b">大专</option><option value="c">本科</option><option value="d">硕士及以上</option></select></div>
+                  <div class="field"><label for="av-w-job">职业</label><input type="text" id="av-w-job" autocomplete="organization-title" placeholder="例如，软件工程师"></div>
+                  <div class="field"><label for="av-w-city">常居城市</label><input type="text" id="av-w-city" autocomplete="address-level2" placeholder="例如，杭州"></div>
+                  <div class="field field-full"><label for="av-w-fam">家庭状态</label><select id="av-w-fam"><option value="">暂不提供</option><option value="a">单身无对象</option><option value="b">恋爱中</option><option value="c">已婚未育</option><option value="d">已婚有孩</option><option value="e">其他</option></select></div>
+                </div>
+              </details>
+              <div class="av-actions form-footer"><span class="hint" id="av-wiz1-note" role="status">资料会保存在你的账号中。</span><button class="btn primary" id="av-wiz1-next" type="submit">保存并继续<svg class="icon"><use href="#icon-arrow"/></svg></button></div>
+            </form>
+          </div>
+          <div id="av-wiz-2" class="hidden">
+            <p class="av-guide">凭第一反应选择。没有标准答案，你的选择会帮助分身理解你。</p>
+            <div id="av-quick-box"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div>
+            <div class="av-actions form-footer"><span class="hint" id="av-wiz2-note" role="status"></span><div class="button-group"><button class="btn ghost" id="av-wiz2-skip">暂时跳过</button><button class="btn primary" id="av-wiz2-next">继续</button></div></div>
+          </div>
+          <div id="av-wiz-3" class="hidden">
+            <p class="av-guide" id="av-generation-guide">整合你的历史卦例、选择方式与出生盘，生成第一版分身。</p>
+            <div class="av-actions"><span class="hint" id="av-wiz3-note" role="status"></span><button class="btn primary" id="av-wiz3-go">生成我的分身</button></div>
+            <div id="av-profile-card"></div>
+            <div id="av-wiz-ready" class="av-actions form-footer hidden"><div class="button-group"><button class="av-link" id="av-wiz-edit">编辑资料</button><button class="av-link" id="av-wiz-deep">一致性校准</button><button class="av-link" id="av-wiz-verify">和分身聊聊</button></div><button class="btn primary" id="av-wiz-todecide">开始决策推演<svg class="icon"><use href="#icon-arrow"/></svg></button></div>
           </div>
         </div>
+        <aside class="setup-aside" aria-label="分身组成">
+          <div class="identity-preview"><h2>每一层，都更像你。</h2><p>你的分身会结合五层画像，理解你如何判断、如何取舍。</p><ol class="identity-layers"><li><strong>事实</strong><span>经历与现实处境</span></li><li><strong>人格</strong><span>性格与风险偏好</span></li><li><strong>价值</strong><span>真正看重的事</span></li><li><strong>风格</strong><span>表达与决策习惯</span></li><li><strong>命理</strong><span>生辰与命理时间轴</span></li></ol></div>
+          <p class="aside-note">分身会随着访谈和校准更新。你可以查看画像，也可以随时纠正它。</p>
+        </aside>
       </div>
+    </section>
 
-      <div class="av-start-row">
-        <button class="btn primary big hidden" id="av-btn-run">▶ 开始全景推演</button>
-      </div>
-    </div>
-
-    <div id="av-progress-card" class="card hidden">
-      <h2>📡 会诊直播</h2>
-      <p class="av-guide">分身正在逐年排盘、请各派宗师会诊。这里会实时显示它算到哪一步——
-        <b>你可以离开这个页面，回来自动接上进度。</b></p>
-      <div id="av-run-events" class="mini-feed"></div>
-    </div>
-  </section>
-
-  <!-- 三　人生轨迹 -->
-  <section id="av-screen-journey" class="screen">
-    <div class="av-hero av-hero-sm">
-      <h2>这就是你选的那条路，以及你没选的那几条。</h2>
-      <p>金色实线是分身替你走的主线；虚线是"如果当时选了另一个"的对照支线。
-        点开每个节点，能看到当时的盘面、各派的分歧，以及分身为什么这么选。</p>
-    </div>
-    <div class="card">
-      <h2>人生轨迹</h2>
-      <div id="av-journey-timeline"><div class="hint">还没有推演记录，先去「关键决策算命」跑一场。</div></div>
-      <div class="av-actions"><span></span><button class="av-link" id="av-journey-again">← 重新推演</button></div>
-    </div>
-  </section>
-
-  <!-- 验证分身 -->
-  <section id="av-screen-verify" class="screen">
-    <div class="av-hero av-hero-sm">
-      <h2>它到底像不像你？试过才知道。</h2>
-      <p>问它一个你正在纠结的问题，看它的反应；或者做一轮校准，用 6 道情境题量化它和你的相似度。
-        不像的地方，随时纠正它。</p>
-    </div>
-    <div class="card">
-      <h2>验证你的分身</h2>
-      <div class="av-subtabs">
-        <button class="av-subtab active" data-sub="chat">💬 聊两句</button>
-        <button class="av-subtab" data-sub="calib">🎯 一致性校准</button>
-      </div>
-      <div id="av-sub-chat">
-        <div id="av-chat-feed" class="mini-feed"></div>
-        <div class="chat-input-row">
-          <input id="av-chat-input" placeholder="问分身一个两难问题，看TA怎么选…">
-          <button class="btn primary" id="av-chat-send">发送</button>
+    <section id="av-screen-decide" class="screen" aria-labelledby="decide-heading">
+      <div class="page-heading"><div><h1 id="decide-heading">先看吉凶，再走一程。</h1><p>先算眼前选择的吉凶，选定道路后，让分身替你走过 3–5 年。</p></div><button class="btn secondary compact" data-av="journey">查看分身经历<svg class="icon"><use href="#icon-arrow"/></svg></button></div>
+      <div class="decision-layout">
+        <div class="decision-workspace">
+          <div class="workspace-panel decision-panel">
+            <div class="av-mode-row" role="group" aria-label="推演模式"><button class="av-mode active" data-mode="trajectory" aria-pressed="true"><svg class="icon"><use href="#icon-branch"/></svg><span><b>选择算命</b><small>看吉凶，选路，再看发展</small></span></button><button class="av-mode" data-mode="panorama" aria-pressed="false"><svg class="icon"><use href="#icon-path"/></svg><span><b>全景人生</b><small>从现在出发，探索未来 18 年</small></span></button></div>
+            <div class="decision-body"><p class="av-guide" id="av-mode-desc"></p>
+              <div id="av-profile-required" class="inline-notice hidden"><p>先建立你的分身，推演才能结合你的生辰与选择方式。</p><button class="av-link" data-av="setup">建立我的分身</button></div>
+              <div id="av-traj-block">
+                <label class="decision-label" for="av-decision-text">你正在面对什么选择？</label>
+                <textarea id="av-decision-text" rows="5" maxlength="5000" placeholder="写下选择，以及你在意的条件。&#10;例如，公司邀请我外派深圳两年。我担心和家人分开，但也想争取更好的发展。"></textarea>
+                <div class="decision-examples"><span>可以从这里开始</span><button data-example="要不要接受公司外派深圳两年的机会？">工作变动</button><button data-example="要不要辞职，开始自己筹备已久的创业项目？">创业选择</button><button data-example="要不要和现在的伴侣结婚？">亲密关系</button></div>
+                <div class="av-actions"><span class="hint" id="av-decision-note" role="status">写清楚你在考虑的几条路，先看各自吉凶。</span><button class="btn primary" id="av-btn-read"><span id="av-read-label">先算一卦，看看吉凶</span><svg class="icon"><use href="#icon-arrow"/></svg></button></div>
+                <div id="av-decision-result" class="hidden"><h2 class="av-block-title">各条道路的吉凶</h2><p class="av-guide">看过每条路的机会与代价，再选一条让分身去走。</p><div id="av-decision-options" class="av-opts" role="group" aria-label="选择分身要走的道路"></div><div id="av-decision-reading"></div><div class="decision-settings"><div class="field"><label for="av-decision-horizon">让分身走多久？</label><select id="av-decision-horizon"><option value="3" selected>3 年</option><option value="4">4 年</option><option value="5">5 年</option></select></div><p>分身会按你的性格逐年行动，<br>记录经历与事业、财务、关系的变化。</p></div><div class="av-actions"><span class="hint" id="av-choose-note" role="status">请选择一条道路。</span><button class="btn primary" id="av-btn-auto" disabled>让分身沿这条路走 3 年</button></div></div>
+              </div>
+              <div class="av-start-row"><button class="btn primary hidden" id="av-btn-run">开始全景推演<svg class="icon"><use href="#icon-arrow"/></svg></button></div>
+              <p id="av-operation-status" class="operation-status hidden" role="status" aria-live="polite"></p>
+              <p id="av-busy-elapsed" class="hint hidden" aria-live="off"></p>
+            </div>
+          </div>
+          <div id="av-progress-card" class="workspace-panel progress-panel hidden"><div class="panel-heading"><h2 id="av-progress-title">推演正在进行</h2><p>进度会自动保存，返回页面后可继续查看。</p></div><div id="av-run-events" class="mini-feed" role="log" aria-live="polite"></div></div>
         </div>
-        <div class="av-actions"><span class="hint">觉得不像你？直接告诉它哪里不对</span>
-          <button class="av-link" id="av-btn-notlike">✋ 分身不像我</button></div>
-        <div id="av-correction-box" class="hidden"></div>
+        <aside class="decision-aside"><svg class="astral-dial" viewBox="0 0 240 240" aria-hidden="true"><use href="#astral-dial"/></svg><h2>这一次，由你选路。</h2><p>把选择交给分身去经历，<br>看看几年后可能发展成什么样。</p><ol class="path-process"><li><span class="process-node">1</span><div><strong>先算命</strong><p>看每条路的吉凶、机会与风险</p></div></li><li><span class="process-node">2</span><div><strong>你选一条路</strong><p>选定道路，再确定走 3、4 或 5 年</p></div></li><li><span class="process-node">3</span><div><strong>分身替你走</strong><p>按你的性格行动，逐年查看发展</p></div></li></ol><button class="aside-action" data-av="verify">了解我的分身<svg class="icon"><use href="#icon-arrow"/></svg></button></aside>
       </div>
-      <div id="av-sub-calib" class="hidden">
-        <p class="av-guide">用同样的情境题分别问你和分身，再看它能不能复现你过去的关键选择——
-          <b>这就是一致性分数。</b></p>
-        <div class="av-actions"><span></span><button class="btn primary" id="av-btn-calstart">开始校准</button></div>
-        <div id="av-cal-box"></div>
-        <div id="av-cal-report"></div>
+    </section>
+
+    <section id="av-screen-journey" class="screen" aria-labelledby="journey-heading">
+      <div class="page-heading"><div><h1 id="journey-heading">选择之后，生活怎样展开。</h1><p>沿你选定的道路，查看分身每年的行动、经历与发展。</p></div><button class="btn primary compact" id="av-journey-again">新的决策<svg class="icon"><use href="#icon-arrow"/></svg></button></div>
+      <div class="workspace-panel journey-panel"><div class="journey-toolbar"><h2>人生轨迹</h2><div class="journey-legend"><span><i class="legend-main"></i>所选主线</span><span><i class="legend-side"></i>对照支线</span></div></div><div id="av-journey-timeline"><div class="empty-state"><span class="empty-symbol"><svg class="icon"><use href="#icon-path"/></svg></span><h3>你的第一条路径，尚待探索。</h3><p>从一个真实的选择开始，分身会将可能的未来展开在这里。</p><button class="btn primary" data-av="decide">发起决策推演</button></div></div></div>
+    </section>
+
+    <section id="av-screen-verify" class="screen" aria-labelledby="verify-heading">
+      <div class="page-heading"><div><h1 id="verify-heading">它懂你多少，聊聊就知道。</h1><p>用对话和情境校准，让分身更接近真实的你。</p></div></div>
+      <div class="workspace-panel verify-panel"><div class="av-subtabs" role="tablist" aria-label="验证方式"><button class="av-subtab active" id="av-tab-chat" role="tab" aria-selected="true" aria-controls="av-sub-chat" data-sub="chat">和分身对话</button><button class="av-subtab" id="av-tab-calib" role="tab" aria-selected="false" aria-controls="av-sub-calib" data-sub="calib">一致性校准</button></div>
+        <div id="av-sub-chat" role="tabpanel" aria-labelledby="av-tab-chat"><div id="av-chat-feed" class="chat-feed" role="log" aria-label="分身对话"></div><form id="av-chat-form" class="chat-input-row"><label class="sr-only" for="av-chat-input">发给分身的消息</label><input id="av-chat-input" placeholder="如果是你，会怎么选？" autocomplete="off" required><button class="btn primary" id="av-chat-send" type="submit">发送</button></form><div class="av-actions"><span class="hint" id="av-chat-note" role="status">向它提出一个两难问题，看看它如何权衡。</span><button class="av-link" id="av-btn-notlike">纠正分身的理解</button></div><div id="av-correction-box" class="hidden"></div></div>
+        <div id="av-sub-calib" role="tabpanel" aria-labelledby="av-tab-calib" class="hidden"><div class="calibration-intro"><h2>它会和你作出同样的选择吗？</h2><p>回答 6 道情境题，再结合历史选择进行回测，查看分身与你的一致性。</p><p id="av-cal-readiness" class="hint"></p><div class="button-group"><button class="btn primary" id="av-btn-calstart">开始一致性校准</button><button class="av-link hidden" id="av-cal-complete">继续完善画像</button></div></div><div id="av-cal-box"></div><div id="av-cal-report" aria-live="polite"></div></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 历史 -->
-  <section id="av-screen-history" class="screen">
-    <div class="av-hero av-hero-sm">
-      <h2>每一次推演，都留了档。</h2>
-      <p>回来随时能翻看当时的分叉与选择——也可以对比几次推演之间，你的处境和判断变了多少。</p>
-    </div>
-    <div class="card">
-      <h2>历史推演</h2>
-      <div id="av-history-list"></div>
-    </div>
-  </section>
-</main>
-
-<div id="auth-overlay" class="overlay auth-overlay hidden">
-  <div class="ritual-box auth-box">
-    <h3 id="auth-title">🔐 登录玄学议会</h3>
-    <p class="hint" id="auth-sub">账号用于隔离你的档案、卦例与赛博分身数据</p>
-    <div class="row auth-tabs">
-      <button class="btn primary" id="auth-tab-login">登录</button>
-      <button class="btn" id="auth-tab-register">注册</button>
-    </div>
-    <div class="row"><label>用户名</label><input type="text" id="auth-username" autocomplete="username" placeholder="2~32 个字符"></div>
-    <div class="row"><label>密码</label><input type="password" id="auth-password" autocomplete="current-password" placeholder="至少 6 位"></div>
-    <div class="row actions"><span class="hint" id="auth-note"></span>
-      <button class="btn primary" id="auth-submit">登录</button></div>
-  </div>
+    <section id="av-screen-history" class="screen" aria-labelledby="history-heading"><div class="page-heading"><div><h1 id="history-heading">每一次选择，都有迹可循。</h1><p>重访之前的推演，看看当时的处境与判断。</p></div><button class="btn secondary compact" id="av-history-refresh">刷新记录</button></div><div class="workspace-panel history-panel"><div class="history-heading"><h2>推演记录</h2><span id="av-history-count" class="hint"></span></div><div id="av-history-list" aria-live="polite"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div></section>
+  </main>
+  <footer>传统文化研究与娱乐用途。推演结论不构成现实决策依据。</footer>
 </div>
 
-<footer>赛博分身 · 传统文化研究与娱乐用途 · 推演结论不构成现实决策依据</footer>
-<script src="auth.js?v=7"></script>
-<script src="avatar.js?v=7"></script>
+<script src="auth.js?v=10"></script>
+<script src="avatar.js?v=15"></script>
 </body>
 </html>

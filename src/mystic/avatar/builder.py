@@ -63,18 +63,15 @@ async def run_seed(profile: AvatarProfile, user_id: str = "local") -> dict:
             draft = await llm.json(_SEED_SYSTEM,
                                    "用户存量数据：\n" + json.dumps(material, ensure_ascii=False),
                                    SeedDraft)
-        except Exception:
-            draft = SeedDraft()
+        except Exception as error:
+            raise RuntimeError("AI 画像生成暂时不可用，请稍后重试。") from error
 
     updates: list[dict] = []
-    if draft.education:
-        updates.append({"path": "facts.education", "op": "set", "value": draft.education})
-    if draft.occupation:
-        updates.append({"path": "facts.occupation", "op": "set", "value": draft.occupation})
-    if draft.family:
-        updates.append({"path": "facts.family", "op": "set", "value": draft.family})
-    if draft.city:
-        updates.append({"path": "facts.city", "op": "set", "value": draft.city})
+    # 已填写的事实优先，存量推断只补充缺失信息。
+    for field in ("education", "occupation", "family", "city"):
+        value = getattr(draft, field)
+        if value and not getattr(profile.facts, field).value:
+            updates.append({"path": f"facts.{field}", "op": "set", "value": value})
     if draft.style_summary:
         updates.append({"path": "style.summary", "op": "set", "value": draft.style_summary})
     if draft.goals_guess:

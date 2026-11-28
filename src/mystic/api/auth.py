@@ -61,6 +61,29 @@ async def register(body: Credentials, response: Response):
     return {"user": user}
 
 
+@router.post("/local")
+async def local_session(request: Request, response: Response):
+    """打开本地工作区，自动恢复档案与 HTTP/WebSocket 使用的会话。"""
+    loopback = {"127.0.0.1", "::1"}
+    origin = request.headers.get("origin")
+    if (
+        request.client is None
+        or request.client.host not in loopback
+        or request.url.hostname not in loopback | {"localhost"}
+        or any(header in request.headers for header in ("forwarded", "x-forwarded-for", "x-forwarded-host"))
+        or (origin is not None and origin != str(request.base_url).rstrip("/"))
+    ):
+        raise HTTPException(403, "请在本机浏览器打开本地工作区")
+    token = _token_from(request)
+    user = memory_store.get_user_by_token(token) if token else None
+    if user:
+        return {"user": user}
+    user = memory_store.get_local_user()
+    token = memory_store.create_auth_session(user["user_id"], days=SESSION_DAYS)
+    _set_cookie(response, token)
+    return {"user": user}
+
+
 @router.post("/login")
 async def login(body: Credentials, response: Response):
     user = memory_store.verify_user(body.username, body.password)

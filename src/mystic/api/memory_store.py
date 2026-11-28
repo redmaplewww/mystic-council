@@ -340,6 +340,29 @@ def get_user(user_id: str) -> dict | None:
     return dict(row) if row else None
 
 
+def get_local_user() -> dict:
+    """本机工作区沿用最早的账号，首次使用时建立本地档案。"""
+    with _conn() as c:
+        row = c.execute(
+            "SELECT user_id,username,created_at,last_login FROM users "
+            "ORDER BY created_at, rowid LIMIT 1"
+        ).fetchone()
+    if row:
+        return dict(row)
+    try:
+        return create_user("本地档案", _secrets.token_urlsafe(32))
+    except (ValueError, sqlite3.IntegrityError):
+        # 两个浏览器同时首次打开时，复用已经建立的档案。
+        with _conn() as c:
+            row = c.execute(
+                "SELECT user_id,username,created_at,last_login FROM users "
+                "ORDER BY created_at, rowid LIMIT 1"
+            ).fetchone()
+        if row:
+            return dict(row)
+        raise
+
+
 def verify_user(username: str, password: str) -> dict | None:
     with _conn() as c:
         row = c.execute("SELECT * FROM users WHERE username=?", (username.strip(),)).fetchone()

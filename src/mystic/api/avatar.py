@@ -56,7 +56,8 @@ def _get_run(profile_id: str, run_id: str) -> dict | None:
 
 def _profile_response(profile: AvatarProfile, extra: dict | None = None) -> dict:
     out = {"profile": summarize(profile), "interview": interview.interview_progress(profile),
-           "events_recent": 0}
+           "events_recent": 0,
+           "ready": bool(profile.facts.birth.get("date") and profile.mystic.generated_at)}
     if extra:
         out.update(extra)
     return out
@@ -71,7 +72,10 @@ async def get_profile(user: dict = Depends(current_user)):
 async def seed_profile(user: dict = Depends(current_user)):
     """存量挖掘：从生辰档案/历史卦例/对话样本提炼画像初稿。"""
     profile = _load(user["user_id"])
-    result = await builder.run_seed(profile, user["user_id"])
+    try:
+        result = await builder.run_seed(profile, user["user_id"])
+    except Exception as error:
+        raise HTTPException(502, "AI 画像生成暂时不可用，请稍后重试。") from error
     _save(profile, user["user_id"])
     _ev(user["user_id"], "seed", result)
     return _profile_response(profile, extra={"seed": result})
@@ -97,6 +101,7 @@ class AnswerBody(BaseModel):
     tag: Optional[str] = None
     age: Optional[int] = None
     flush: bool = False
+    replace_existing: bool = False
 
 
 @router.get("/interview/next")
@@ -112,7 +117,8 @@ async def interview_answer(body: AnswerBody, user: dict = Depends(current_user))
     profile = _load(user["user_id"])
     try:
         result = interview.apply_answer(profile, body.question_id, body.option_id,
-                                        body.text, body.tag, body.age)
+                                        body.text, body.tag, body.age,
+                                        replace_existing=body.replace_existing)
     except (KeyError, ValueError) as e:
         raise HTTPException(400, str(e))
     if result.pop("flush_suggested", False):
@@ -157,7 +163,7 @@ class CalibAnswerBody(BaseModel):
 async def calibrate_start(body: CalibStartBody, user: dict = Depends(current_user)):
     profile = _load(user["user_id"])
     if len(profile.answered) < 8:
-        raise HTTPException(400, "画像样本不足：请先完成至少快速档（10题）访谈再校准")
+        raise HTTPException(400, "画像样本不足，请先完成至少 8 道画像问题，再进行校准。")
     qs = [bank.calibration_view(q) for q in calibrate.pick_calibration_set(profile, body.n)]
     _save_calib_session(user["user_id"], {"set": [q["id"] for q in qs], "results": []})
     return {"questions": qs, "progress": {"done": 0, "total": len(qs)}}
@@ -494,12 +500,13 @@ async def apply_patch(body: PatchBody, user: dict = Depends(current_user)):
 
 class DecisionReadBody(BaseModel):
     decision: str
-    horizon_years: int = Field(default=6, ge=3, le=10)
+    horizon_years: int = Field(default=3, ge=3, le=10)
 
 
 class DecisionChooseBody(BaseModel):
     run_id: str
     option_id: Optional[str] = None      # None = 让分身自己选
+    horizon_years: Optional[int] = Field(default=None, ge=3, le=5)
 
 
 @router.post("/decision/read")
@@ -544,10 +551,16 @@ async def decision_choose(body: DecisionChooseBody, tasks: BackgroundTasks, user
     opts = (doc.get("root") or {}).get("options") or []
     if body.option_id and body.option_id not in {o["id"] for o in opts}:
         raise HTTPException(400, "非法选项")
+    if doc.get("simulation_mode") == "selected_path" and not body.option_id:
+        raise HTTPException(400, "请先选定一条道路，再让分身开始生活")
+    if body.horizon_years is not None:
+        doc["horizon_years"] = body.horizon_years
+    direction = {**run["direction"], "horizon_years": doc.get("horizon_years", 3)}
     memory_store.save_avatar_run(
-        body.run_id, run["direction"], "pending", timeline=doc,
+        body.run_id, direction, "pending", timeline=doc,
         progress={"events": [], "nodes_done": 0,
-                  "total": max(1, doc.get("horizon_years", 6) // 2 + 1), "phase": "queued"},
+                  "total": (doc.get("horizon_years", 3) if doc.get("simulation_mode") == "selected_path"
+                            else max(1, doc.get("horizon_years", 6) // 2 + 1)), "phase": "queued"},
         profile_id=user["user_id"])
     tasks.add_task(decision_tree.expand_tree, body.run_id, _load(user["user_id"]), doc,
                    body.option_id, {"horizon_years": doc.get("horizon_years", 6)})

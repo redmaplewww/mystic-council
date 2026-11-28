@@ -65,12 +65,13 @@ def interview_progress(profile: AvatarProfile) -> dict:
 def apply_answer(profile: AvatarProfile, question_id: str,
                  option_id: Optional[str] = None, text: str = "",
                  tag: Optional[str] = None, age: Optional[int] = None,
-                 flush_texts: bool = False) -> dict:
+                 flush_texts: bool = False, replace_existing: bool = False) -> dict:
     """应用一道题的答案（确定性路径）。返回 {applied, queued_extract, note}。"""
     q = bank.get_question(question_id)
     if not q:
         raise KeyError(f"未知题目: {question_id}")
-    if question_id in profile.answered and q["kind"] != "short_text":
+    can_replace = replace_existing and q["domain"] == "facts"
+    if question_id in profile.answered and q["kind"] != "short_text" and not can_replace:
         raise ValueError(f"该题已作答: {question_id}")
 
     source = f"interview:{question_id}"

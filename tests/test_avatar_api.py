@@ -128,3 +128,88 @@ def test_avatar_validation_errors(client):
     assert r.status_code == 400
     r = client.get("/api/avatar/trajectory/not-exist")
     assert r.status_code == 404
+
+
+def test_basic_facts_can_be_edited_without_reapplying_personality(client):
+    response = client.post("/api/avatar/interview/answer", json={
+        "question_id": "t1_edu", "option_id": "d", "replace_existing": True,
+    })
+    assert response.status_code == 200
+    assert response.json()["profile"]["facts"]["education"] == "硕士及以上"
+    response = client.post("/api/avatar/interview/answer", json={
+        "question_id": "t1_open", "option_id": "a", "replace_existing": True,
+    })
+    assert response.status_code == 400
+
+
+def test_ai_seed_failure_is_reported_and_preserves_profile(client, monkeypatch):
+    from mystic.avatar import builder
+
+    class UnavailableModel:
+        fake = False
+
+        async def json(self, *args):
+            raise ConnectionError("provider unavailable")
+
+    monkeypatch.setattr(builder, "MysticLLM", UnavailableModel)
+    before = client.get("/api/avatar/profile").json()["profile"]
+    response = client.post("/api/avatar/profile/seed")
+    assert response.status_code == 502
+    assert "AI" in response.json()["detail"]
+    assert client.get("/api/avatar/profile").json()["profile"] == before
+
+
+@pytest.mark.asyncio
+async def test_ai_seed_preserves_confirmed_facts_and_fills_missing(monkeypatch):
+    from mystic.avatar import builder
+    from mystic.avatar.profile import AvatarProfile, apply_updates
+
+    class InferredModel:
+        fake = False
+
+        async def json(self, *args):
+            return builder.SeedDraft(education="本科", occupation="设计师", family="单身", city="北京")
+
+    monkeypatch.setattr(builder, "MysticLLM", InferredModel)
+    monkeypatch.setattr(builder, "_collect_material", lambda user_id: {
+        "profile": {}, "questions": [], "chat_samples": [],
+    })
+    profile = AvatarProfile()
+    apply_updates(profile, [
+        {"path": "facts.education", "value": "硕士及以上"},
+        {"path": "facts.occupation", "value": "软件工程师"},
+        {"path": "facts.city", "value": "杭州"},
+    ], "interview:t1")
+    before = profile.facts.model_dump()
+
+    await builder.run_seed(profile)
+
+    for field in ("education", "occupation", "city"):
+        assert getattr(profile.facts, field).model_dump() == before[field]
+    assert profile.facts.family.value == "单身"
+
+
+def test_decision_requires_user_choice_then_runs_selected_duration(client):
+    response = client.post("/api/avatar/decision/read", json={"decision": "接受外派还是留在杭州？"})
+    assert response.status_code == 200, response.text
+    data = response.json()
+    run_id = data["run_id"]
+    assert data["doc"]["horizon_years"] == 3
+    assert data["doc"]["root"]["children"] == []
+    before = client.get(f"/api/avatar/trajectory/{run_id}").json()
+    assert before["status"] == "awaiting_choice"
+    assert client.post("/api/avatar/decision/choose", json={"run_id": run_id}).status_code == 400
+    assert client.post("/api/avatar/decision/choose", json={
+        "run_id": run_id, "option_id": "b", "horizon_years": 6,
+    }).status_code == 422
+    response = client.post("/api/avatar/decision/choose", json={
+        "run_id": run_id, "option_id": "b", "horizon_years": 5,
+    })
+    assert response.status_code == 200, response.text
+    run = client.get(f"/api/avatar/trajectory/{run_id}").json()
+    assert run["status"] == "done"
+    assert run["direction"]["horizon_years"] == run["timeline"]["horizon_years"] == 5
+    assert run["timeline"]["chosen_option_id"] == "b"
+    assert client.post("/api/avatar/decision/choose", json={
+        "run_id": run_id, "option_id": "b",
+    }).status_code == 409

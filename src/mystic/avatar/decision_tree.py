@@ -1,11 +1,10 @@
-"""决策树推演：用户提出真实决策 → 先算命 → 指定分身的选择 → 推演 3~10 年影响。
+"""先算各条道路的吉凶，再沿本人选定的道路逐年推演。
 
 与"轨迹推演"（时间轴关键节点）不同，决策树以**用户当下的具体决策**为根：
 1. 读决策：多流派会诊给出该决策的吉凶/条件/分歧，并生成 2~3 个具体选项；
 2. 用户指定分身选择某个选项（或让分身自己选）；
-3. 沿所选路径每 2 年推演一步：未来时刻排盘 + 会诊；若会诊认为该阶段出现"新决策"，
-   则生成新选项并分叉（分身沿所选支线继续，其余选项各推演一步作为对照支线）；
-4. 输出树状结构：每个分叉点都能看到不同选择各自的结局，便于对照。
+3. 新会话沿所选路径逐年记录分身的行动、经历及生活状态，前一年的结果进入下一年；
+4. 既有分支会话继续使用原来的树状推演结构。
 """
 
 from __future__ import annotations
@@ -41,6 +40,10 @@ class DecisionOption(BaseModel):
     id: str
     label: str
     description: str = ""
+    grade: str = ""
+    fortune: str = ""
+    opportunity: str = ""
+    risk: str = ""
 
 
 class _OptionsOut(BaseModel):
@@ -54,6 +57,17 @@ class _StepOut(BaseModel):
     new_decision: bool = Field(default=False, description="该阶段是否出现需要做的新决策")
     new_decision_title: str = ""
     options: list[DecisionOption] = Field(default_factory=list)
+
+
+class _YearOut(BaseModel):
+    title: str = Field(description="本年发展的标题，20字以内")
+    action: str = Field(description="以分身第一人称描述这一年实际采取的行动及画像依据")
+    event_summary: str = Field(description="这一年行动带来的经历与结果，100至180字，承接过去的状态")
+    career: str = Field(description="年底事业或学业的发展状态")
+    finances: str = Field(description="年底收入、支出与经济压力的变化，不编造精确金额")
+    relationships: str = Field(description="年底家庭、伴侣或人际关系的变化")
+    wellbeing: str = Field(description="年底身心状态及生活节奏")
+    next_focus: str = Field(description="下一年准备如何继续，最后一年写这条路的最终处境")
 
 
 class TreeNode(BaseModel):
@@ -72,6 +86,8 @@ class TreeNode(BaseModel):
     chosen_option_id: str = ""
     choice_reason: str = ""
     school_ids: list[str] = Field(default_factory=list)
+    reading_summary: str = ""
+    development: dict[str, str] = Field(default_factory=dict)
     children: list["TreeNode"] = Field(default_factory=list)
 
 
@@ -79,6 +95,7 @@ class DecisionTreeDoc(BaseModel):
     kind: Literal["decision_tree"] = "decision_tree"
     decision: str
     horizon_years: int = 6
+    simulation_mode: Literal["branching", "selected_path"] = "branching"
     created_at: str = ""
     root: Optional[TreeNode] = None
 
@@ -105,29 +122,24 @@ def _age(profile: AvatarProfile, year: int) -> int:
 async def _gen_options(llm: MysticLLM, decision: str, summary: str, dissent: str) -> list[DecisionOption]:
     """由会诊结论生成 2~3 个具体可执行的选项。"""
     if llm.fake:
-        return [DecisionOption(id="a", label="推进（接受这个机会）", description="按原计划推进"),
-                DecisionOption(id="b", label="暂缓（维持现状）", description="先不动，观察条件"),
-                DecisionOption(id="c", label="折中方案", description="部分推进、保留退路")]
-    from pydantic import BaseModel as _BM
-
-    class _Out(_BM):
-        options: list[DecisionOption] = []
-
-    try:
-        out = await llm.json(
-            "你是决策顾问。基于这个决策的命理会诊结论，给出 2~3 个具体、互斥、可执行的选项。"
-            "每个选项 label 不超过 18 字，description 一句话说明该选项的做法。",
-            f"决策：{decision}\n会诊结论：{summary}\n分歧：{dissent}", _Out)
-        opts = [o for o in out.options if o.label][:3]
-        if len(opts) >= 2:
-            for i, o in enumerate(opts):
-                o.id = chr(97 + i)
-            return opts
-    except Exception:
-        pass
-    return [DecisionOption(id="a", label="推进（接受）", description="按该选项推进"),
-            DecisionOption(id="b", label="暂缓（维持现状）", description="暂不改变现状"),
-            DecisionOption(id="c", label="折中方案", description="折中处理、保留退路")]
+        return [DecisionOption(id="a", label="接受这个机会", description="进入新的环境发展",
+                               grade="小吉", fortune="（离线模拟）主动争取有发展空间。",
+                               opportunity="获得新的历练", risk="适应期与家庭陪伴的压力"),
+                DecisionOption(id="b", label="留在当前道路", description="继续经营当前工作与生活",
+                               grade="平", fortune="（离线模拟）稳步经营，变化较小。",
+                               opportunity="维持生活稳定", risk="可能错过新的成长机会")]
+    out = await llm.json(
+        "你是命理决策分析师。先忠实识别用户面对的2至3条真实、互斥的道路，再根据会诊分析每条路的吉凶。"
+        "用户已有明确选项时保留其原意。问要不要接受机会时应涵盖接受与拒绝，不能把所有选项都写成不同时间接受。"
+        "label不超过18字，description说明这条道路的实际行动。grade填写吉凶等级，fortune用两句话说明判断和条件，"
+        "opportunity写主要收益，risk写主要代价或风险。判断引用会诊依据，资料不足时明确写待确认。",
+        f"用户的决策：{decision}\n会诊结论：{summary}\n分歧：{dissent}", _OptionsOut)
+    opts = [o for o in out.options if o.label and o.grade and o.fortune][:3]
+    if len(opts) < 2:
+        raise ValueError("各条道路的吉凶分析不完整，请重新算命")
+    for i, option in enumerate(opts):
+        option.id = chr(97 + i)
+    return opts
 
 
 async def read_decision(profile: AvatarProfile, decision: str, horizon_years: int,
@@ -148,7 +160,9 @@ async def read_decision(profile: AvatarProfile, decision: str, horizon_years: in
                 llm, sid, inp, decision, qtype, moment, f"dt-{uuid.uuid4().hex[:6]}-{sid}"))
         except (EngineError, Exception):
             continue
-    cons = await _consensus(llm, decision, readings) if readings else _sanitize_facets(_Consensus())
+    if not readings:
+        raise RuntimeError("本次未获得命理解读，请稍后重新算命")
+    cons = await _consensus(llm, decision, readings)
     options = await _gen_options(llm, decision, cons.summary, cons.dissent)
     root = TreeNode(
         node_id="root", year=_now_year(), age=_age(profile, _now_year()), depth=0,
@@ -157,6 +171,7 @@ async def read_decision(profile: AvatarProfile, decision: str, horizon_years: in
         facets=[fv.model_dump() for fv in cons.facet_verdicts],
         options=options, school_ids=[r["school_id"] for r in readings])
     doc = DecisionTreeDoc(decision=decision, horizon_years=horizon_years,
+                          simulation_mode="selected_path",
                           created_at=datetime.now().isoformat(timespec="seconds"), root=root)
     return {"doc": doc.model_dump(), "readings": readings}
 
@@ -228,9 +243,11 @@ async def expand_tree(run_id: str, profile: AvatarProfile, doc: dict,
                        name=profile.facts.name)
     horizon = int(doc.get("horizon_years") or 6)
     root = TreeNode.model_validate(doc["root"])
+    selected_path = doc.get("simulation_mode") == "selected_path"
 
     try:
-        progress("read", "决策会诊完成，开始推演…", 0, horizon // 2 + 1)
+        progress("read", "算命完成，分身开始沿所选道路生活…", 0,
+                 horizon if selected_path else horizon // 2 + 1)
         # 选择根选项
         opts = root.options
         if chosen_id is None:  # 分身自己选
@@ -246,21 +263,27 @@ async def expand_tree(run_id: str, profile: AvatarProfile, doc: dict,
         root.chosen_option_id = chosen.id
         if not root.choice_reason:
             root.choice_reason = f"本人指定选择：{chosen.label}"
+        if selected_path:
+            root.children = []
+            doc["chosen_option_id"] = chosen.id
+            doc["chosen_label"] = chosen.label
+            doc["root"] = root.model_dump()
 
-        # 主时间线：每 2 年一步
-        years = list(range(_now_year() + 2, _now_year() + horizon + 1, 2))
+        # 新会话逐年走完所选道路，既有历史会话继续使用原有分支结构。
+        interval = 1 if selected_path else 2
+        years = list(range(root.year + interval, root.year + horizon + 1, interval))
         if not years:
             years = [_now_year() + max(2, horizon)]
         node = root
-        carry = {"已选择": chosen.label}
-        total_steps = len(years) + len(opts) - 1
+        carry = {"已选择": chosen.label, "行动": chosen.description, "年度经历": []}
+        total_steps = len(years) if selected_path else len(years) + len(opts) - 1
         done = 0
         for idx, year in enumerate(years):
             progress("nodes", f"{year} 年推演中…", done, total_steps)
             question = (f"沿着「{chosen.label}」这条路走到 {year} 年，"
-                        f"会有什么影响与新的岔路？（原决策：{doc['decision']}）")
+                        f"这一年会有什么发展与需要应对的事情？（原决策：{doc['decision']}）")
             readings = []
-            for sid in pick_schools(qtype, inp, 2):
+            for sid in pick_schools(qtype, inp, 1 if selected_path else 2):
                 try:
                     readings.append(await _read_one_school(
                         llm, sid, inp, question, qtype, _future_moment(year),
@@ -268,6 +291,43 @@ async def expand_tree(run_id: str, profile: AvatarProfile, doc: dict,
                 except (EngineError, Exception):
                     continue
             cons = await _consensus(llm, question, readings) if readings else _sanitize_facets(_Consensus())
+            if selected_path:
+                if not readings:
+                    raise RuntimeError(f"{year} 年命理解读失败，请重试推演")
+                if llm.fake:
+                    annual = _YearOut(
+                        title=f"第 {idx + 1} 年：继续经营所选道路",
+                        action=f"（离线模拟）我沿着「{chosen.label}」推进，结合家庭与工作情况调整节奏。",
+                        event_summary=f"（离线模拟）承接前 {idx} 年的经历，这一年逐步适应变化，并承担选择带来的责任。",
+                        career="积累经验，承担新的任务", finances="投入与回报仍需平衡",
+                        relationships="主动安排与家人相处的时间", wellbeing="调整工作与休息的节奏",
+                        next_focus="继续经营已选道路，评估新的机会与代价")
+                else:
+                    annual = await llm.json(
+                        agent.system_prompt("decide") +
+                        "\n【沿所选道路生活一年】本人已决定起点道路，你必须落实这个初始选择。"
+                        "接下来的具体行动由你依据本人的人格、价值观、现实处境和此前经历自行决定。"
+                        "只写当前这一年，逐年承接已有结果。可以遭遇阻碍、调整做法、承担损失，不能每年重新回到起点。"
+                        "命理是情境素材，输出要呈现具体行动与生活发展。使用假设性叙事，不虚构已知事实或精确收入。"
+                        "action用第一人称，event_summary说明行动如何造成这一年的变化。",
+                        f"起点决策：{doc['decision']}\n起点年份：{root.year}；共走{horizon}年，当前第{idx + 1}年：{year}\n"
+                        f"所选道路与历年状态：{json.dumps(carry, ensure_ascii=False)}\n"
+                        f"本年命理解读：{cons.grade}；{cons.summary}\n分歧：{cons.dissent}", _YearOut)
+                development = annual.model_dump(exclude={"title", "event_summary"})
+                node_child = TreeNode(
+                    node_id=f"{run_id}-y{idx + 1}", year=year, age=_age(profile, year),
+                    depth=idx + 1, kind="step", title=annual.title, question=question,
+                    grade=cons.grade, summary=annual.event_summary, development=development,
+                    reading_summary=cons.summary,
+                    dissent=cons.dissent, facets=[fv.model_dump() for fv in cons.facet_verdicts],
+                    school_ids=[r["school_id"] for r in readings])
+                node.children.append(node_child)
+                node = node_child
+                carry["年度经历"].append({"year": year, "events": annual.event_summary, **development})
+                done += 1
+                doc["root"] = root.model_dump()
+                progress("nodes", f"第 {idx + 1} 年（{year}）已完成：{annual.title}", done, total_steps)
+                continue
             # 是否出现新决策
             step = _StepOut(event_summary=cons.summary)
             if not llm.fake:
@@ -322,7 +382,7 @@ async def expand_tree(run_id: str, profile: AvatarProfile, doc: dict,
                 node = node_child
 
         # 根节点对照支线：其他选项各推一步
-        for alt in opts:
+        for alt in ([] if selected_path else opts):
             if alt.id == chosen.id:
                 continue
             root.children.append(await _side_node(
@@ -366,7 +426,12 @@ def _tree_markdown(doc: dict) -> str:
         mark = "✅" if n.chosen_option_id and n.kind != "side" else "↳"
         lines.append(f"{pad}- {mark} {n.year}年（{n.age}岁）【{n.grade}】{n.title}")
         if n.summary:
-            lines.append(f"{pad}  {n.summary[:160]}")
+            lines.append(f"{pad}  {n.summary}")
+        for field, label in (("action", "分身的行动"), ("career", "事业与学业"),
+                             ("finances", "财务"), ("relationships", "关系"),
+                             ("wellbeing", "身心"), ("next_focus", "接下来的打算")):
+            if n.development.get(field):
+                lines.append(f"{pad}  {label}：{n.development[field]}")
         for o in n.options:
             star = " ← 分身选择" if o.id == n.chosen_option_id else ""
             lines.append(f"{pad}  · 选项：{o.label}{star}")
