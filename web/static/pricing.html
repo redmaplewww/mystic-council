@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c1519">
+<title>定价与充值 · Mystic Council</title>
+<link rel="stylesheet" href="/style.css?v=9">
+<style>
+  .billing-main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
+  .billing-hero { text-align: center; margin: 28px 0 30px; }
+  .billing-hero h1 { font-size: clamp(1.7rem, 3.2vw, 2.6rem); color: var(--gold, #d4b77b); margin-bottom: 10px; }
+  .billing-hero p { color: var(--muted, #9fb0b5); max-width: 720px; margin: 0 auto; line-height: 1.8; }
+  .no-sub-banner { display: inline-block; margin-top: 16px; padding: 9px 18px; border: 1px solid var(--gold, #d4b77b);
+    border-radius: 999px; color: var(--gold, #d4b77b); font-size: .92rem; letter-spacing: .04em; }
+  .pack-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin: 26px 0 34px; }
+  .pack-card { position: relative; background: rgba(19, 31, 35, .92); border: 1px solid rgba(212, 183, 123, .28);
+    border-radius: 16px; padding: 26px 22px; display: flex; flex-direction: column; gap: 10px; }
+  .pack-card.popular { border-color: var(--gold, #d4b77b); box-shadow: 0 0 0 1px rgba(212, 183, 123, .35), 0 18px 40px rgba(0,0,0,.35); }
+  .pack-badge { position: absolute; top: -12px; right: 18px; background: var(--gold, #d4b77b); color: #101a1d;
+    font-size: .76rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; }
+  .pack-card h3 { color: #ede6d6; font-size: 1.22rem; margin: 0; }
+  .pack-price { font-size: 2.2rem; color: var(--gold, #d4b77b); font-weight: 700; }
+  .pack-credits { color: #cfe3d7; font-size: 1rem; }
+  .pack-desc { color: var(--muted, #9fb0b5); font-size: .92rem; line-height: 1.65; min-height: 3em; }
+  .pack-card .btn { margin-top: auto; }
+  .billing-panel { background: rgba(19, 31, 35, .88); border: 1px solid rgba(212, 183, 123, .18);
+    border-radius: 16px; padding: 22px 24px; margin-bottom: 22px; }
+  .billing-panel h2 { color: #ede6d6; font-size: 1.15rem; margin: 0 0 14px; }
+  .provider-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 4px 0 18px; }
+  .provider-row label { color: #cfe3d7; font-size: .92rem; }
+  .provider-row select { background: #0f1a1e; color: #ede6d6; border: 1px solid rgba(212, 183, 123, .4);
+    border-radius: 10px; padding: 9px 12px; }
+  .billing-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  .billing-table th, .billing-table td { padding: 9px 10px; text-align: left; border-bottom: 1px solid rgba(212,183,123,.12); }
+  .billing-table th { color: var(--gold, #d4b77b); font-weight: 600; }
+  .billing-table td { color: #dce9e4; }
+  .billing-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .delta-plus { color: #9ad6a8; }
+  .delta-minus { color: #e0a08e; }
+  .wallet-balance { display: flex; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+  .wallet-balance strong { color: var(--gold, #d4b77b); font-size: 2rem; }
+  .wallet-balance span { color: var(--muted, #9fb0b5); }
+  .empty-note { color: var(--muted, #9fb0b5); font-size: .92rem; padding: 8px 0; }
+  .mock-confirm { display: none; margin-top: 14px; padding: 14px 16px; border: 1px dashed var(--gold, #d4b77b);
+    border-radius: 12px; color: #ede6d6; }
+  .mock-confirm.on { display: block; }
+  .billing-footnote { color: var(--muted, #9fb0b5); font-size: .84rem; line-height: 1.8; margin-top: 26px; }
+  .billing-footnote a { color: var(--gold, #d4b77b); }
+</style>
+</head>
+<body>
+<div id="stars"></div>
+
+<header class="site-header">
+  <a class="site-brand" href="/" aria-label="Mystic Council">
+    <span class="brand-mark">☯</span>
+    <span class="brand-text"><strong data-i18n="nav.brand">玄学议会</strong><small data-i18n="nav.brand_sub">古今中外二十四门派</small></span>
+  </a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/app/council" data-i18n="nav.council">问事开议</a>
+    <a href="/app/twin" data-i18n="nav.twin">赛博分身</a>
+    <a href="/app/oracles" data-i18n="nav.oracles">宗师私聊</a>
+    <a href="/pricing" data-i18n="nav.pricing">定价</a>
+    <a href="/" data-i18n="nav.home">返回首页</a>
+    <span data-auth-slot class="auth-slot"></span>
+    <button class="lang-toggle" type="button" data-lang-toggle>EN / 中文</button>
+  </nav>
+</header>
+
+<main class="billing-main">
+  <section class="billing-hero">
+    <h1 data-i18n="pricing.title">一次性点数包，按需付费</h1>
+    <p data-i18n="pricing.sub">Credits 只在真正开启议会或推演时消耗。没有订阅、没有自动续费、没有隐藏扣款。</p>
+    <div class="no-sub-banner">No Hidden Subscriptions · <span data-i18n="pricing.no_sub">无隐藏自动续费</span></div>
+  </section>
+
+  <section class="pack-grid" id="pack-grid" aria-live="polite">
+    <article class="pack-card">
+      <h3>Starter</h3>
+      <div class="pack-price">$9.99</div>
+      <div class="pack-credits">100 Credits</div>
+      <p class="pack-desc" data-i18n="landing.plan_starter_desc">三席极速试评，适合第一次提问。</p>
+      <button class="btn" type="button" data-pack="starter" data-i18n="pricing.buy">购买点数包</button>
+    </article>
+    <article class="pack-card popular">
+      <span class="pack-badge" data-i18n="pricing.popular">最受欢迎</span>
+      <h3>Oracle</h3>
+      <div class="pack-price">$19.99</div>
+      <div class="pack-credits">260 Credits</div>
+      <p class="pack-desc" data-i18n="landing.plan_oracle_desc">六席精华议会，含完整辩论与综述。</p>
+      <button class="btn primary" type="button" data-pack="oracle" data-i18n="pricing.buy">购买点数包</button>
+    </article>
+    <article class="pack-card">
+      <h3>Blueprint</h3>
+      <div class="pack-price">$39.99</div>
+      <div class="pack-credits">600 Credits</div>
+      <p class="pack-desc" data-i18n="landing.plan_blueprint_desc">全量门派 + 五年星轨深度推演。</p>
+      <button class="btn" type="button" data-pack="blueprint" data-i18n="pricing.buy">购买点数包</button>
+    </article>
+  </section>
+
+  <section class="billing-panel">
+    <h2 data-i18n="pricing.checkout_title">选择支付方式</h2>
+    <div class="provider-row">
+      <label for="provider-select" data-i18n="pricing.provider">支付通道</label>
+      <select id="provider-select">
+        <option value="stripe">Stripe</option>
+        <option value="creem">Creem</option>
+        <option value="mock" data-mock-option class="hidden">Mock（测试）</option>
+      </select>
+      <span class="hint" data-i18n="pricing.provider_note">Stripe / Creem 为一次性 Checkout；Mock 仅本地测试可见。</span>
+    </div>
+    <div class="mock-confirm" id="mock-confirm">
+      <p data-i18n="pricing.mock_note">Mock 测试订单待确认：点击下方按钮模拟支付成功（与 Webhook 共用同一幂等入账逻辑）。</p>
+      <button class="btn primary" type="button" id="mock-complete" data-i18n="pricing.mock_confirm">确认模拟支付</button>
+    </div>
+    <p class="hint" id="checkout-status" role="status"></p>
+  </section>
+
+  <section class="billing-panel">
+    <h2 data-i18n="pricing.actions_title">动作 Credits 价目表</h2>
+    <table class="billing-table">
+      <thead>
+        <tr><th data-i18n="pricing.action">动作</th><th class="num" data-i18n="pricing.cost">Credits</th></tr>
+      </thead>
+      <tbody id="actions-body">
+        <tr><td colspan="2" class="empty-note" data-i18n="common.loading">加载中…</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="billing-panel" id="wallet-panel">
+    <h2 data-i18n="pricing.wallet_title">我的钱包</h2>
+    <div id="wallet-body">
+      <p class="empty-note" data-i18n="pricing.login_hint">登录后可查看余额、流水与订单。点击右上角「登录」使用邮箱验证码。</p>
+    </div>
+  </section>
+
+  <p class="billing-footnote">
+    <span data-i18n="landing.footer_disclaimer">本产品用于传统文化研究与自我探索，所有结论不构成医疗、法律或投资建议。</span>
+    · <a href="/legal/terms" data-i18n="legal.terms">服务条款</a>
+    · <a href="/legal/privacy" data-i18n="legal.privacy">隐私政策</a>
+    · <a href="/legal/refund" data-i18n="legal.refund">退款政策</a>
+  </p>
+</main>
+
+<footer class="site-footer">
+  <p data-i18n="landing.footer_disclaimer">本产品用于传统文化研究与自我探索，所有结论不构成医疗、法律或投资建议。</p>
+  <p class="footer-brand" data-i18n="landing.footer_note">玄墨古金 · 观星问命</p>
+</footer>
+
+<script src="/i18n.js"></script>
+<script src="/auth.js?v=11"></script>
+<script>
+(function () {
+  "use strict";
+  var catalog = null;
+  var mockOrderId = new URLSearchParams(window.location.search).get("mock_order") || "";
+  var locale = function () { return window.MysticI18n ? MysticI18n.locale : "zh"; };
+  var t = function (key, fallback) { return window.MysticI18n ? MysticI18n.t(key, fallback || key) : (fallback || key); };
+  var money = function (cents) { return "$" + (cents / 100).toFixed(2); };
+  var esc = function (value) {
+    return String(value == null ? "" : value).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  };
+
+  function isEn() { return locale() === "en"; }
+
+  function status(message, isError) {
+    var el = document.getElementById("checkout-status");
+    if (!el) return;
+    el.textContent = message || "";
+    el.style.color = isError ? "#e0a08e" : "#9ad6a8";
+  }
+
+  async function loadCatalog() {
+    try {
+      var response = await fetch("/api/billing/catalog");
+      catalog = await response.json();
+    } catch (err) { return; }
+    var mockOption = document.querySelector("[data-mock-option]");
+    if (mockOption) mockOption.classList.toggle("hidden", !catalog.mock_enabled);
+    var body = document.getElementById("actions-body");
+    if (body) {
+      body.innerHTML = (catalog.actions || []).map(function (action) {
+        var name = isEn() ? action.name_en : action.name_zh;
+        return "<tr><td>" + esc(name) + "</td><td class=\"num\">" + esc(action.credits) + "</td></tr>";
+      }).join("");
+    }
+  }
+
+  async function loadWallet() {
+    var body = document.getElementById("wallet-body");
+    if (!body) return;
+    if (!window.MysticAuth || !MysticAuth.isLoggedIn()) {
+      body.innerHTML = '<p class="empty-note">' + esc(t("pricing.login_hint", "登录后可查看余额、流水与订单。")) + "</p>";
+      return;
+    }
+    var response = await fetch("/api/billing/wallet");
+    if (!response.ok) return;
+    var data = await response.json();
+    var ledger = (data.recent_ledger || []).map(function (row) {
+      var sign = row.delta >= 0 ? "+" : "";
+      var cls = row.delta >= 0 ? "delta-plus" : "delta-minus";
+      return "<tr><td>" + esc(row.action) + "</td><td>" + esc(row.note || "") +
+        "</td><td class=\"num " + cls + "\">" + sign + esc(row.delta) +
+        "</td><td class=\"num\">" + esc(row.balance_after) + "</td><td>" + esc(row.created_at) + "</td></tr>";
+    }).join("");
+    var orders = (data.recent_orders || []).map(function (row) {
+      return "<tr><td>" + esc(row.order_id) + "</td><td>" + esc(row.pack_id) +
+        "</td><td>" + esc(row.provider) + "</td><td class=\"num\">" + esc(row.credits) +
+        "</td><td>" + esc(row.status) + "</td><td>" + esc(row.created_at) + "</td></tr>";
+    }).join("");
+    body.innerHTML =
+      '<div class="wallet-balance"><strong>' + esc(data.balance) + "</strong><span>" +
+      esc(t("auth.credits_unit", "Credits")) + "</span></div>" +
+      "<h3>" + esc(t("pricing.ledger_title", "近期流水")) + "</h3>" +
+      (ledger ? '<table class="billing-table"><thead><tr><th>' + esc(t("pricing.action", "动作")) +
+        "</th><th>" + esc(t("pricing.note", "说明")) + "</th><th class=\"num\">Δ</th><th class=\"num\">" +
+        esc(t("pricing.balance", "余额")) + "</th><th>" + esc(t("pricing.time", "时间")) +
+        "</th></tr></thead><tbody>" + ledger + "</tbody></table>"
+        : '<p class="empty-note">' + esc(t("pricing.empty_ledger", "暂无流水，先开启一场议会吧。")) + "</p>") +
+      "<h3>" + esc(t("pricing.orders_title", "近期订单")) + "</h3>" +
+      (orders ? '<table class="billing-table"><thead><tr><th>Order</th><th>Pack</th><th>Provider</th>' +
+        '<th class="num">Credits</th><th>Status</th><th>' + esc(t("pricing.time", "时间")) +
+        "</th></tr></thead><tbody>" + orders + "</tbody></table>"
+        : '<p class="empty-note">' + esc(t("pricing.empty_orders", "暂无订单。")) + "</p>");
+  }
+
+  async function buy(packId) {
+    if (!window.MysticAuth || !MysticAuth.isLoggedIn()) {
+      MysticAuth.open();
+      return;
+    }
+    var select = document.getElementById("provider-select");
+    var provider = select ? select.value : "stripe";
+    status(t("pricing.creating", "正在创建支付会话…"));
+    var response = await fetch("/api/billing/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pack_id: packId, provider: provider }),
+    });
+    var data = await response.json().catch(function () { return {}; });
+    if (!response.ok) { status(data.detail || t("pricing.checkout_failed", "下单失败，请稍后重试。"), true); return; }
+    if (data.mock) {
+      window.location.href = data.checkout_url;
+      return;
+    }
+    if (data.checkout_url) window.location.href = data.checkout_url;
+  }
+
+  async function completeMock() {
+    if (!mockOrderId) return;
+    if (!window.MysticAuth || !MysticAuth.isLoggedIn()) { MysticAuth.open(); return; }
+    var response = await fetch("/api/billing/mock/complete/" + encodeURIComponent(mockOrderId), { method: "POST" });
+    var data = await response.json().catch(function () { return {}; });
+    if (!response.ok) { status(data.detail || t("pricing.mock_failed", "模拟支付失败。"), true); return; }
+    status(t("pricing.mock_paid", "模拟支付成功，Credits 已到账。"));
+    document.getElementById("mock-confirm").classList.remove("on");
+    mockOrderId = "";
+    if (window.history && window.history.replaceState) window.history.replaceState({}, "", "/pricing");
+    if (window.MysticAuth) MysticAuth.refresh();
+    loadWallet();
+  }
+
+  function bind() {
+    document.querySelectorAll("[data-pack]").forEach(function (button) {
+      button.onclick = function () { buy(button.getAttribute("data-pack")); };
+    });
+    var mockButton = document.getElementById("mock-complete");
+    if (mockButton) mockButton.onclick = completeMock;
+    if (mockOrderId) {
+      var box = document.getElementById("mock-confirm");
+      if (box) box.classList.add("on");
+      status(t("pricing.mock_pending", "Mock 测试订单待确认。"));
+    }
+    document.addEventListener("mystic:authchange", loadWallet);
+    document.addEventListener("mystic:langchange", function () {
+      loadCatalog();
+      loadWallet();
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    bind();
+    loadCatalog();
+    loadWallet();
+  });
+})();
+</script>
+</body>
+</html>

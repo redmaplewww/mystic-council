@@ -8,8 +8,10 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import random
 import typing
+from contextvars import ContextVar
 from typing import AsyncIterator, Type
 
 from pydantic import BaseModel
@@ -17,6 +19,46 @@ from pydantic import BaseModel
 from .config import get_settings
 
 _SEMAPHORE: asyncio.Semaphore | None = None
+
+# M2：单任务 LLM 调用熔断（默认 180 次），防止单次请求失控烧钱
+_TASK_CALLS: ContextVar[int] = ContextVar("mystic_llm_task_calls", default=0)
+DEFAULT_MAX_CALLS_PER_TASK = 180
+
+
+class CostLimitExceededError(RuntimeError):
+    """单任务 LLM 调用次数超限（成本熔断）。"""
+
+    def __init__(self, limit: int, used: int):
+        self.limit = limit
+        self.used = used
+        super().__init__(f"单任务 LLM 调用次数超限：已用 {used}，上限 {limit}")
+
+
+def _max_calls_per_task() -> int:
+    raw = os.getenv("MYSTIC_MAX_CALLS_PER_TASK", "").strip()
+    if raw:
+        try:
+            return max(0, int(raw))
+        except ValueError:
+            pass
+    return DEFAULT_MAX_CALLS_PER_TASK
+
+
+def _bump_task_calls() -> None:
+    """在每次真实/模拟调用前计数；超限立即抛错。"""
+    used = _TASK_CALLS.get()
+    limit = _max_calls_per_task()
+    if used + 1 > limit:
+        raise CostLimitExceededError(limit, used)
+    _TASK_CALLS.set(used + 1)
+
+
+def reset_task_calls() -> None:
+    _TASK_CALLS.set(0)
+
+
+def task_calls_used() -> int:
+    return _TASK_CALLS.get()
 
 # 应用层退避重试：中转/官方端点 5xx、超时、限流时比内建重试更有耐心
 _RETRY_BACKOFFS = (5, 15, 30, 60, 90)
@@ -105,6 +147,7 @@ class MysticLLM:
 
     # ---------- 普通文本 ----------
     async def text(self, system: str, user: str) -> str:
+        _bump_task_calls()
         if self.fake:
             return self._fake_text(self._augment(system), user)
         system = self._augment(system)
@@ -117,6 +160,7 @@ class MysticLLM:
 
     async def astream(self, system: str, user: str) -> AsyncIterator[str]:
         """流式文本（前端直播用；管线主路径走 json/text，此处不做退避重试）。"""
+        _bump_task_calls()
         if self.fake:
             for piece in _chunk_text(self._fake_text(self._augment(system), user)):
                 yield piece
@@ -133,6 +177,7 @@ class MysticLLM:
 
     # ---------- 结构化输出 ----------
     async def json(self, system: str, user: str, schema: Type[BaseModel]) -> BaseModel:
+        _bump_task_calls()
         if self.fake:
             return _fake_instance(schema, self._rng, english=_wants_english(self._augment(system)))
         system = self._augment(system)

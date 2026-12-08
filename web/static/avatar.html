@@ -48,6 +48,7 @@
     <a class="nav-btn" href="/app/council"><svg class="icon"><use href="#icon-stars"/></svg><span data-i18n="nav.council">问事开议</span></a>
     <a class="nav-btn" href="/app/oracles"><svg class="icon"><use href="#icon-chat"/></svg><span data-i18n="nav.oracles">宗师私聊</span></a>
     <a class="nav-btn" href="/app/vault"><svg class="icon"><use href="#icon-history"/></svg><span data-i18n="nav.vault">命书档案</span></a>
+    <a class="nav-btn" href="/pricing"><svg class="icon"><use href="#icon-stars"/></svg><span data-i18n="nav.pricing">定价与充值</span></a>
     <a class="nav-btn" href="/"><svg class="icon"><use href="#icon-back"/></svg><span data-i18n="nav.home">返回首页</span></a>
     <button class="nav-btn lang-toggle" type="button" data-lang-toggle>EN / 中文</button>
   </nav>
@@ -61,7 +62,7 @@
 <div class="app-shell">
   <header class="app-topbar">
     <div class="workspace-location"><button class="icon-button mobile-menu" id="menu-toggle" aria-label="打开导航" aria-expanded="false" aria-controls="app-sidebar"><svg class="icon"><use href="#icon-menu"/></svg></button><span>个人空间</span><span class="breadcrumb-separator">/</span><strong id="av-page-name">我的分身</strong></div>
-    <div class="topbar-account"><span id="mode-badge" class="badge hidden"></span><div id="user-bar" class="user-bar hidden"><span id="user-name"></span></div></div>
+    <div class="topbar-account"><span id="mode-badge" class="badge hidden"></span><div id="user-bar" class="user-bar"><span data-auth-slot class="auth-slot"></span></div></div>
   </header>
 
   <main id="workspace" tabindex="-1">
@@ -111,6 +112,7 @@
         <aside class="setup-aside" aria-label="分身组成">
           <div class="identity-preview"><h2>每一层，都更像你。</h2><p>你的分身会结合五层画像，理解你如何判断、如何取舍。</p><ol class="identity-layers"><li><strong>事实</strong><span>经历与现实处境</span></li><li><strong>人格</strong><span>性格与风险偏好</span></li><li><strong>价值</strong><span>真正看重的事</span></li><li><strong>风格</strong><span>表达与决策习惯</span></li><li><strong>命理</strong><span>生辰与命理时间轴</span></li></ol></div>
           <p class="aside-note">分身会随着访谈和校准更新。你可以查看画像，也可以随时纠正它。</p>
+          <p class="aside-note free-note" data-i18n="twin.free_notice">五层建档与历史校准：永久免费。只有展开决策树与全景推演才消耗 Credits。</p>
         </aside>
       </div>
     </section>
@@ -137,7 +139,13 @@
           </div>
           <div id="av-progress-card" class="workspace-panel progress-panel hidden"><div class="panel-heading"><h2 id="av-progress-title">推演正在进行</h2><p>进度会自动保存，返回页面后可继续查看。</p></div><div id="av-run-events" class="mini-feed" role="log" aria-live="polite"></div></div>
         </div>
-        <aside class="decision-aside"><svg class="astral-dial" viewBox="0 0 240 240" aria-hidden="true"><use href="#astral-dial"/></svg><h2>这一次，由你选路。</h2><p>把选择交给分身去经历，<br>看看几年后可能发展成什么样。</p><ol class="path-process"><li><span class="process-node">1</span><div><strong>先算命</strong><p>看每条路的吉凶、机会与风险</p></div></li><li><span class="process-node">2</span><div><strong>你选一条路</strong><p>选定道路，再确定走 3、4 或 5 年</p></div></li><li><span class="process-node">3</span><div><strong>分身替你走</strong><p>按你的性格行动，逐年查看发展</p></div></li></ol><button class="aside-action" data-av="verify">了解我的分身<svg class="icon"><use href="#icon-arrow"/></svg></button></aside>
+        <aside class="decision-aside"><svg class="astral-dial" viewBox="0 0 240 240" aria-hidden="true"><use href="#astral-dial"/></svg><h2>这一次，由你选路。</h2><p>把选择交给分身去经历，<br>看看几年后可能发展成什么样。</p><ol class="path-process"><li><span class="process-node">1</span><div><strong>先算命</strong><p>看每条路的吉凶、机会与风险</p></div></li><li><span class="process-node">2</span><div><strong>你选一条路</strong><p>选定道路，再确定走 3、4 或 5 年</p></div></li><li><span class="process-node">3</span><div><strong>分身替你走</strong><p>按你的性格行动，逐年查看发展</p></div></li></ol><button class="aside-action" data-av="verify">了解我的分身<svg class="icon"><use href="#icon-arrow"/></svg></button>
+          <div class="cross-link-card twin-upsell" id="twin-upsell-card">
+            <h3 data-i18n="twin.ab_title">平行人生 A/B 路线对比</h3>
+            <p data-i18n="twin.ab_body">同一时点、两条选择：让分身分别走完 A 线与 B 线，逐年对照事业、财务与关系，看看哪条路更接近你想要的人生。</p>
+            <a class="btn primary" href="/pricing" data-i18n="twin.ab_cta">解锁 A/B 路线对比</a>
+          </div>
+        </aside>
       </div>
     </section>
 
@@ -159,8 +167,8 @@
   <footer data-i18n="twin.footer">传统文化研究与娱乐用途。推演结论不构成现实决策依据。</footer>
 </div>
 
-<script src="/auth.js?v=10"></script>
 <script src="/i18n.js"></script>
-<script src="/avatar.js?v=16"></script>
+<script src="/auth.js?v=11"></script>
+<script src="/avatar.js?v=17"></script>
 </body>
 </html>

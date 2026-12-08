@@ -2,6 +2,9 @@
 
 与议会共用排盘引擎与门派人设；详卦 prompt 要求分节长文输出；
 追问对话历史存 memory.db，同一 session_id 内有上下文记忆。
+
+M2：`MYSTIC_BILLING_ENFORCED=true` 时 `/cast` 预占 10 Credits；
+余额不足返回 402；执行异常（排盘/LLM/熔断）自动全额回退。
 """
 
 from __future__ import annotations
@@ -15,6 +18,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from ..billing.credits import InsufficientCreditsError
 from ..engines import run_engine
 from ..llm import MysticLLM
 from ..models import CouncilInput, SchoolReading
@@ -23,6 +27,7 @@ from ..safety import blocked_payload, check_safety
 from ..schools.registry import SCHOOL_MAP, check_requirements
 from . import memory_store
 from .auth import current_user
+from .billing import payment_required_response, settle_reservation, try_reserve
 
 router = APIRouter(prefix="/api/solo", tags=["solo"])
 
@@ -74,6 +79,24 @@ async def solo_cast(req: SoloRequest, user: dict = Depends(current_user)):
     if missing:
         raise HTTPException(400, f"缺少必需输入：{missing}")
 
+    ref_id = f"solo:{uuid.uuid4().hex}"
+    try:
+        reserved = try_reserve(user["user_id"], "solo_cast", ref_id)
+    except InsufficientCreditsError as exc:
+        return payment_required_response(exc)
+
+    try:
+        result = await _solo_cast_impl(req, user, locale, inp)
+    except Exception:
+        settle_reservation(reserved, user["user_id"], ref_id, ok=False,
+                           reason="solo cast failed")
+        raise
+    settle_reservation(reserved, user["user_id"], ref_id, ok=True)
+    return result
+
+
+async def _solo_cast_impl(req: SoloRequest, user: dict, locale: str, inp: CouncilInput):
+    spec = SCHOOL_MAP[req.school_id]
     moment = datetime.now().astimezone()
     seed = uuid.uuid4().hex[:10]
 

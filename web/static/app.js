@@ -220,6 +220,14 @@ function openCouncil(input, onFinal) {
     if (msg.kind === "event") handleEvent(msg.data);
     else if (msg.kind === "ritual") handleRitual(msg.data);
     else if (msg.kind === "final") { lastFinal = msg; (onFinal || renderReportScreen)(msg); }
+    else if (msg.kind === "payment_required") {
+      if (window.MysticAuth) window.MysticAuth.showPaywall(msg);
+      if (wsMode === "live") {
+        $("live-phase").textContent = locale() === "en"
+          ? "Not enough Credits — top up to continue" : "Credits 不足，请先充值后重试";
+      }
+      try { ws.close(); } catch (e) { /* 已关闭 */ }
+    }
     else if (msg.kind === "error") feedEvent("⚠️ 异常", `<pre>${esc(JSON.stringify(msg, null, 1))}</pre>`, "sys");
   };
   ws.onopen = () => ws.send(JSON.stringify({ type: "start", input }));
@@ -836,6 +844,45 @@ async function loadMemoryView() {
   });
 }
 
+/* ═══════════ 每日一签 / Daily Oracle（免费，零 Credits） ═══════════ */
+let dailyOracleData = null;
+
+async function loadDailyOracle() {
+  const card = $("daily-oracle-card");
+  if (!card) return;
+  try {
+    const res = await fetch(`/api/daily-oracle?locale=${locale()}`);
+    if (!res.ok) { card.classList.add("hidden"); return; }
+    dailyOracleData = await res.json();
+    renderDailyOracle();
+    card.classList.remove("hidden");
+  } catch (e) {
+    card.classList.add("hidden");
+  }
+}
+
+function renderDailyOracle() {
+  if (!dailyOracleData) return;
+  const en = locale() === "en";
+  const sign = dailyOracleData.sign || {};
+  const dos = (en ? sign.do_en : sign.do_zh) || [];
+  const avoids = (en ? sign.avoid_en : sign.avoid_zh) || [];
+  const streakEl = $("daily-oracle-streak");
+  if (streakEl) {
+    streakEl.textContent = `${L("daily.streak", "连续打卡")} ${dailyOracleData.streak || 1}${en ? " day(s)" : " 天"}`;
+  }
+  const body = $("daily-oracle-body");
+  if (!body) return;
+  body.innerHTML =
+    `<h2>${esc(en ? sign.title_en : sign.title_zh)}</h2>
+     <p class="daily-oracle-insight">${esc(en ? sign.insight_en : sign.insight_zh)}</p>
+     <div class="daily-oracle-cols">
+       <div><h3>${esc(L("daily.do", "今日宜"))}</h3><ul>${dos.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+       <div><h3>${esc(L("daily.avoid", "今日忌"))}</h3><ul>${avoids.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+     </div>
+     <p class="hint">${esc(L("daily.note", "零 LLM 消耗 · 每天 0:00 更新 · 免费"))}</p>`;
+}
+
 /* ═══════════ URL 预填 / 预设 / 统一语义路由 ═══════════ */
 async function applyPreset(preset, question) {
   try {
@@ -887,6 +934,7 @@ async function applyRouteAndPrefill() {
 document.addEventListener("mystic:langchange", () => {
   initSolo();
   updateCount();
+  renderDailyOracle();
   if ($("view-solo").classList.contains("active")) {
     const grid = $("solo-grid");
     if (grid) grid.innerHTML = "";
@@ -902,6 +950,7 @@ document.addEventListener("mystic:langchange", () => {
   loadProfileForm();
   loadMemoryView();
   initSolo();
+  loadDailyOracle();
   applyRouteAndPrefill();
   fetch("/api/config").then(r => r.json()).then(c => {
     $("mode-badge").textContent = c.fake_llm

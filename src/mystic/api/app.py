@@ -19,6 +19,7 @@ from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.types import Command
 
 from ..config import get_settings
+from ..billing.credits import InsufficientCreditsError
 from ..graph.council import build_council_graph
 from ..models import QUESTION_TYPE_CN, QUESTION_TYPE_EN, CouncilInput
 from ..safety import blocked_payload, check_safety
@@ -33,6 +34,8 @@ from ..schools.registry import (
 from . import memory_store
 from .auth import COOKIE_NAME, current_user, router as auth_router
 from .avatar import router as avatar_router
+from .billing import (daily_router, payment_required_payload, router as billing_router,
+                      settle_reservation, try_reserve_council)
 from .solo import router as solo_router
 
 DB_PATH = Path("archives/sessions.db")
@@ -51,6 +54,8 @@ app = FastAPI(title="玄学议会 Mystic Council", lifespan=lifespan)
 app.include_router(solo_router)
 app.include_router(avatar_router)
 app.include_router(auth_router)
+app.include_router(billing_router)
+app.include_router(daily_router)
 
 
 @app.get("/")
@@ -63,6 +68,20 @@ async def landing():
 async def demo():
     """免登录交互成品演示馆（零后端 LLM 消耗）。"""
     return FileResponse(STATIC_DIR / "demo.html")
+
+
+@app.get("/pricing")
+async def pricing():
+    """套餐充值与钱包流水页（登录后展示余额/订单）。"""
+    return FileResponse(STATIC_DIR / "pricing.html")
+
+
+@app.get("/legal/{doc}")
+async def legal(doc: str):
+    """合规三件套：服务条款 / 隐私 / 退款政策（同一双语页面）。"""
+    if doc not in ("terms", "privacy", "refund"):
+        return JSONResponse({"error": "not found"}, status_code=404)
+    return FileResponse(STATIC_DIR / "legal.html")
 
 
 @app.get("/app")
@@ -280,6 +299,15 @@ async def council_ws(websocket: WebSocket, session_id: str):
                     "message": payload["message"], "error_code": payload["error_code"]})
         return
 
+    # M2：商业化强门禁（默认关闭，保证旧测试与本地体验）
+    school_ids = user_input.get("school_ids") or []
+    ref_id = f"council:{uuid4().hex}"
+    try:
+        reserved = try_reserve_council(user["user_id"], max(1, len(school_ids)), ref_id)
+    except InsufficientCreditsError as exc:
+        await send({"kind": "payment_required", **payment_required_payload(exc)})
+        return
+
     pending: dict | Command = {"session_id": sid, "user_input": user_input}
     await send({"kind": "session", "sid": sid})
     try:
@@ -302,6 +330,8 @@ async def council_ws(websocket: WebSocket, session_id: str):
             try:
                 reply = await websocket.receive_json()
             except WebSocketDisconnect:
+                settle_reservation(reserved, user["user_id"], ref_id, ok=False,
+                                   reason="council ritual disconnected")
                 return
             pending = Command(resume=reply.get("value"))
 
@@ -316,6 +346,7 @@ async def council_ws(websocket: WebSocket, session_id: str):
                 archive_path=v.get("archive_path") or "", user_id=user["user_id"])
         except Exception:
             pass
+        settle_reservation(reserved, user["user_id"], ref_id, ok=True)
         await send({
             "kind": "final",
             "sid": sid,
@@ -328,8 +359,12 @@ async def council_ws(websocket: WebSocket, session_id: str):
             "archive_path": v.get("archive_path"),
         })
     except WebSocketDisconnect:
+        settle_reservation(reserved, user["user_id"], ref_id, ok=False,
+                           reason="council websocket disconnected")
         return
     except Exception as e:
+        settle_reservation(reserved, user["user_id"], ref_id, ok=False,
+                           reason="council run failed")
         await send({"kind": "error", "msg": f"{type(e).__name__}: {e}"})
 
 

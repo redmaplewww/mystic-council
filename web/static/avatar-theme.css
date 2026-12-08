@@ -554,3 +554,50 @@ html[lang="en"] body, html[lang="en"] h1, html[lang="en"] h2, html[lang="en"] h3
   font-family: Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
 }
 @media (max-width: 720px) { .cross-link-card { flex-direction: column; align-items: flex-start; } }
+
+/* ═══════════ M2：账户 / Credits 徽章 / 402 付费墙 / 双卡片 ═══════════ */
+.auth-slot { display: inline-flex; align-items: center; gap: 8px; }
+.credits-badge { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px;
+  border: 1px solid #d4b77b66; color: #d4b77b; font-size: .82rem; text-decoration: none; white-space: nowrap; }
+.credits-badge:hover { border-color: #d4b77b; color: #e9cb92; }
+.account-btn { padding: 6px 14px; border-radius: 999px; border: 1px solid #d4b77b55; background: transparent;
+  color: #d4b77b; font-size: .82rem; cursor: pointer; white-space: nowrap; }
+.account-btn:hover { border-color: #d4b77b; color: #e9cb92; }
+.auth-overlay, .paywall-overlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center;
+  justify-content: center; padding: 20px; background: rgba(5, 10, 12, .74); backdrop-filter: blur(6px); }
+.auth-card, .paywall-card { position: relative; width: min(460px, 100%); max-height: 86vh; overflow-y: auto;
+  background: #131f23; border: 1px solid #d4b77b66; border-radius: 18px; padding: 28px 26px;
+  color: #ede6d6; box-shadow: 0 24px 70px rgba(0, 0, 0, .55); }
+.auth-card h3, .paywall-card h3 { color: #e9cb92; font-size: 1.22rem; margin: 0 0 10px; }
+.auth-close { position: absolute; top: 8px; right: 12px; background: none; border: none; color: #d4b77b;
+  font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.auth-form { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.auth-form label { color: #cfe3d7; font-size: .86rem; }
+.auth-form input { background: #0f1a1e; border: 1px solid #d4b77b55; border-radius: 10px; padding: 11px 12px;
+  color: #ede6d6; font-size: 1rem; outline: none; }
+.auth-form input:focus { border-color: #d4b77b; }
+.auth-card .btn { width: 100%; margin-top: 6px; }
+.auth-local { margin-top: 14px; }
+.auth-identity { color: #9fb0b5; font-size: .94rem; margin: 2px 0 14px; word-break: break-all; }
+.auth-balance { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 16px;
+  background: #0f1a1e; border-radius: 12px; margin-bottom: 16px; color: #9fb0b5; }
+.auth-balance strong { color: #d4b77b; font-size: 1.8rem; }
+.auth-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.auth-error { color: #e0a08e; font-size: .85rem; margin-top: 12px; }
+.auth-legal { margin-top: 16px; font-size: .78rem; line-height: 1.7; }
+.auth-legal a { color: #d4b77b; }
+.btn.danger { border-color: #a5564a66; color: #e0a08e; }
+.btn.danger:hover { border-color: #e0a08e; }
+.auth-card .hint { color: #9fb0b5; font-size: .85rem; line-height: 1.6; }
+.paywall-glyph { text-align: center; color: #d4b77b; font-size: 2rem; margin-bottom: 8px; }
+.paywall-figures { display: flex; gap: 12px; margin: 18px 0; }
+.paywall-figures > div { flex: 1; background: #0f1a1e; border: 1px solid #d4b77b22; border-radius: 12px;
+  padding: 12px 10px; text-align: center; display: flex; flex-direction: column; gap: 4px; }
+.paywall-figures span { color: #9fb0b5; font-size: .78rem; }
+.paywall-figures strong { color: #e9cb92; font-size: 1.5rem; }
+.paywall-recommend { color: #cfe3d7; font-size: .9rem; margin: 10px 0 18px; }
+.paywall-recommend b { color: #d4b77b; }
+.paywall-actions { display: flex; flex-direction: column; gap: 8px; }
+.twin-upsell { flex-direction: column; align-items: flex-start; }
+.twin-upsell .btn { margin-top: 6px; }
+.free-note { color: #d4b77bcc; border-top: 1px dashed #d4b77b33; padding-top: 12px; margin-top: 14px; }

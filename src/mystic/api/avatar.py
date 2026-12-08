@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 from typing import List, Optional
+from uuid import uuid4
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from fastapi.responses import JSONResponse
@@ -17,10 +18,12 @@ from ..avatar import bank, builder, calibrate, decision_tree, interview, mystic_
 from ..avatar.nodes import extract_skeleton
 from ..avatar.persona import DOMAIN_CN, PersonaAgent
 from ..avatar.profile import AvatarProfile, apply_updates, summarize
+from ..billing.credits import InsufficientCreditsError
 from ..llm import MysticLLM
 from ..safety import blocked_payload, check_safety
 from . import memory_store
 from .auth import current_user
+from .billing import payment_required_response, settle_reservation, try_reserve
 
 router = APIRouter(prefix="/api/avatar", tags=["avatar"])
 
@@ -383,28 +386,40 @@ async def panorama_start(body: PanoramaStartBody, tasks: BackgroundTasks, user: 
     if end_age <= start_age:
         raise HTTPException(400, "end_age 必须大于 start_age")
 
+    ref_id = f"avatar-panorama:{uuid4().hex}"
     try:
-        character = await panorama.build_character(profile, body.hint)
-    except Exception as e:
-        raise HTTPException(502, f"人物卡生成失败：{type(e).__name__}: {e}")
-    _ev(user["user_id"], "panorama_character",
-        {"run_kind": "panorama", "name": character["backbone"]["name"],
-         "bio_head": character["bio"][:150]})
+        reserved = try_reserve(user["user_id"], "avatar_panorama", ref_id)
+    except InsufficientCreditsError as exc:
+        return payment_required_response(exc)
 
-    config = panorama.PanoramaConfig(start_age=start_age, end_age=end_age,
-                                     node_budget=body.node_budget,
-                                     schools_per_node=body.schools_per_node, fork=body.fork)
-    run_id = panorama.new_panorama_id()
-    memory_store.save_avatar_run(run_id,
-                                 {"domains": ["general"],
-                                  "horizon_years": end_age - start_age,
-                                  "rationale": f"全景人生 {start_age}→{end_age} 岁（基于你的画像）",
-                                  "key_concerns": []},
-                                 "pending",
-                                 progress={"events": [], "nodes_done": 0,
-                                           "total": config.node_budget, "phase": "queued"},
-                                 profile_id=user["user_id"])
-    tasks.add_task(panorama.execute_panorama, run_id, profile, character, config)
+    try:
+        try:
+            character = await panorama.build_character(profile, body.hint)
+        except Exception as e:
+            raise HTTPException(502, f"人物卡生成失败：{type(e).__name__}: {e}")
+        _ev(user["user_id"], "panorama_character",
+            {"run_kind": "panorama", "name": character["backbone"]["name"],
+             "bio_head": character["bio"][:150]})
+
+        config = panorama.PanoramaConfig(start_age=start_age, end_age=end_age,
+                                         node_budget=body.node_budget,
+                                         schools_per_node=body.schools_per_node, fork=body.fork)
+        run_id = panorama.new_panorama_id()
+        memory_store.save_avatar_run(run_id,
+                                     {"domains": ["general"],
+                                      "horizon_years": end_age - start_age,
+                                      "rationale": f"全景人生 {start_age}→{end_age} 岁（基于你的画像）",
+                                      "key_concerns": []},
+                                     "pending",
+                                     progress={"events": [], "nodes_done": 0,
+                                               "total": config.node_budget, "phase": "queued"},
+                                     profile_id=user["user_id"])
+        tasks.add_task(panorama.execute_panorama, run_id, profile, character, config)
+    except Exception:
+        settle_reservation(reserved, user["user_id"], ref_id, ok=False,
+                           reason="avatar panorama failed")
+        raise
+    settle_reservation(reserved, user["user_id"], ref_id, ok=True)
     return {"run_id": run_id, "kind": "panorama",
             "character": {"name": character["backbone"]["name"],
                           "bio_head": character["bio"][:120]},
@@ -533,22 +548,35 @@ async def decision_read(body: DecisionReadBody, user: dict = Depends(current_use
     profile = _load(user["user_id"])
     if profile.version == 0 or not (profile.facts.birth or {}).get("date"):
         raise HTTPException(400, "请先完成赛博分身引导（生辰+画像）")
+
+    ref_id = f"avatar-read:{uuid4().hex}"
     try:
-        out = await decision_tree.read_decision(
-            profile, body.decision.strip(), body.horizon_years, locale=locale)
-    except ValueError as e:
-        raise HTTPException(400, str(e))
-    except Exception as e:
-        raise HTTPException(502, f"决策会诊失败：{type(e).__name__}: {e}")
-    run_id = decision_tree.new_tree_id()
-    memory_store.save_avatar_run(
-        run_id,
-        {"domains": ["general"], "horizon_years": body.horizon_years,
-         "rationale": body.decision[:80], "key_concerns": []},
-        "awaiting_choice", timeline=out["doc"], profile_id=user["user_id"])
-    _ev(user["user_id"], "decision", {
-        "run_id": run_id, "decision": body.decision,
-        "options": [o["label"] for o in out["doc"]["root"]["options"]]})
+        reserved = try_reserve(user["user_id"], "avatar_decision_read", ref_id)
+    except InsufficientCreditsError as exc:
+        return payment_required_response(exc)
+
+    try:
+        try:
+            out = await decision_tree.read_decision(
+                profile, body.decision.strip(), body.horizon_years, locale=locale)
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+        except Exception as e:
+            raise HTTPException(502, f"决策会诊失败：{type(e).__name__}: {e}")
+        run_id = decision_tree.new_tree_id()
+        memory_store.save_avatar_run(
+            run_id,
+            {"domains": ["general"], "horizon_years": body.horizon_years,
+             "rationale": body.decision[:80], "key_concerns": []},
+            "awaiting_choice", timeline=out["doc"], profile_id=user["user_id"])
+        _ev(user["user_id"], "decision", {
+            "run_id": run_id, "decision": body.decision,
+            "options": [o["label"] for o in out["doc"]["root"]["options"]]})
+    except Exception:
+        settle_reservation(reserved, user["user_id"], ref_id, ok=False,
+                           reason="avatar decision read failed")
+        raise
+    settle_reservation(reserved, user["user_id"], ref_id, ok=True)
     return {"run_id": run_id, "doc": out["doc"], "readings": out["readings"]}
 
 
@@ -573,12 +601,25 @@ async def decision_choose(body: DecisionChooseBody, tasks: BackgroundTasks, user
     if body.horizon_years is not None:
         doc["horizon_years"] = body.horizon_years
     direction = {**run["direction"], "horizon_years": doc.get("horizon_years", 3)}
-    memory_store.save_avatar_run(
-        body.run_id, direction, "pending", timeline=doc,
-        progress={"events": [], "nodes_done": 0,
-                  "total": (doc.get("horizon_years", 3) if doc.get("simulation_mode") == "selected_path"
-                            else max(1, doc.get("horizon_years", 6) // 2 + 1)), "phase": "queued"},
-        profile_id=user["user_id"])
-    tasks.add_task(decision_tree.expand_tree, body.run_id, _load(user["user_id"]), doc,
-                   body.option_id, {"horizon_years": doc.get("horizon_years", 6)})
+
+    ref_id = f"avatar-choose:{uuid4().hex}"
+    try:
+        reserved = try_reserve(user["user_id"], "avatar_decision_choose", ref_id)
+    except InsufficientCreditsError as exc:
+        return payment_required_response(exc)
+
+    try:
+        memory_store.save_avatar_run(
+            body.run_id, direction, "pending", timeline=doc,
+            progress={"events": [], "nodes_done": 0,
+                      "total": (doc.get("horizon_years", 3) if doc.get("simulation_mode") == "selected_path"
+                                else max(1, doc.get("horizon_years", 6) // 2 + 1)), "phase": "queued"},
+            profile_id=user["user_id"])
+        tasks.add_task(decision_tree.expand_tree, body.run_id, _load(user["user_id"]), doc,
+                       body.option_id, {"horizon_years": doc.get("horizon_years", 6)})
+    except Exception:
+        settle_reservation(reserved, user["user_id"], ref_id, ok=False,
+                           reason="avatar decision choose failed")
+        raise
+    settle_reservation(reserved, user["user_id"], ref_id, ok=True)
     return {"run_id": body.run_id, "status": "started", "option_id": body.option_id}
