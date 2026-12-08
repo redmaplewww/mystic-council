@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0c1519">
-<title>定价与充值 · Mystic Council</title>
+<title data-i18n="meta.title_pricing">定价与充值 · Mystic Council</title>
 <link rel="stylesheet" href="/style.css?v=9">
 <style>
   .billing-main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
@@ -107,7 +107,7 @@
       <select id="provider-select">
         <option value="stripe">Stripe</option>
         <option value="creem">Creem</option>
-        <option value="mock" data-mock-option class="hidden">Mock（测试）</option>
+        <option value="mock" data-mock-option class="hidden" data-i18n="pricing.mock_option">Mock（测试）</option>
       </select>
       <span class="hint" data-i18n="pricing.provider_note">Stripe / Creem 为一次性 Checkout；Mock 仅本地测试可见。</span>
     </div>
@@ -138,8 +138,7 @@
   </section>
 
   <p class="billing-footnote">
-    <span data-i18n="landing.footer_disclaimer">本产品用于传统文化研究与自我探索，所有结论不构成医疗、法律或投资建议。</span>
-    · <a href="/legal/terms" data-i18n="legal.terms">服务条款</a>
+    <a href="/legal/terms" data-i18n="legal.terms">服务条款</a>
     · <a href="/legal/privacy" data-i18n="legal.privacy">隐私政策</a>
     · <a href="/legal/refund" data-i18n="legal.refund">退款政策</a>
   </p>

@@ -48,6 +48,32 @@ let avPartialCount = 0;
 let avPartialData = [];
 let avPartialTotal = 0;
 let avCurrentJourney = null;
+let avProfileData = null;
+let avSetupStep = 1;
+let avModeConfig = null;
+
+const BIG5_KEYS = {
+  openness: "big5.openness", conscientiousness: "big5.conscientiousness",
+  extraversion: "big5.extraversion", agreeableness: "big5.agreeableness",
+  neuroticism: "big5.neuroticism",
+};
+
+function avBig5Label(key) {
+  return avT(BIG5_KEYS[key] || key, BIG5_CN[key] || key);
+}
+
+function avRenderModeBadge() {
+  if (!avModeConfig) return;
+  const fake = !!avModeConfig.fake_llm;
+  $("mode-badge").textContent = fake
+    ? avT("twin.mode_offline", "离线模拟")
+    : avT("twin.mode_ai", "AI 已启用");
+  $("mode-badge").classList.toggle("ai-enabled", !fake);
+  $("mode-badge").title = fake
+    ? avT("twin.mode_offline_title", "当前使用模拟回复")
+    : `${avT("twin.mode_ai_title_prefix", "当前模型")}：${avModeConfig.model}`;
+  $("mode-badge").classList.remove("hidden");
+}
 
 async function avApi(path, body) {
   const url = path.startsWith("/") ? path : "/" + path;
@@ -160,19 +186,29 @@ function avShow(name, updateHistory = true) {
 
 function avUpdateProfileStatus(profile) {
   avAnswered = profile?.answered || 0;
-  const name = profile?.facts?.name || currentUser?.username || "你的赛博分身";
+  const defaultName = avT("twin.sidebar_name_default", "你的赛博分身");
+  const name = profile?.facts?.name || currentUser?.username || defaultName;
   $("av-sidebar-name").textContent = name;
   $("av-sidebar-initial").textContent = name.slice(0, 1);
-  $("av-sidebar-state").textContent = avBuilt ? `画像 v${profile?.version || 1} · 可开始推演` : "从认识自己开始";
-  $("av-nav-setup-state").textContent = avBuilt ? "已建立" : "待建立";
-  $("av-profile-status").textContent = avBuilt ? `画像 v${profile?.version || 1}` : "尚未建立分身";
+  $("av-sidebar-state").textContent = avBuilt
+    ? `${avT("twin.sidebar_state_ready_prefix", "画像")} v${profile?.version || 1} · ${avT("twin.can_simulate", "可开始推演")}`
+    : avT("twin.sidebar_state_new", "从认识自己开始");
+  $("av-nav-setup-state").textContent = avBuilt
+    ? avT("twin.nav_state_ready", "已建立")
+    : avT("twin.nav_state_pending", "待建立");
+  $("av-profile-status").textContent = avBuilt
+    ? `${avT("twin.profile_status_ready_prefix", "画像")} v${profile?.version || 1}`
+    : avT("twin.profile_status_none", "尚未建立分身");
   $("av-profile-required").classList.toggle("hidden", avBuilt);
   const canCalibrate = avBuilt && avAnswered >= 8;
   $("av-btn-calstart").disabled = !canCalibrate;
   $("av-cal-complete").classList.toggle("hidden", canCalibrate);
+  const en = avLocale() === "en";
   $("av-cal-readiness").textContent = canCalibrate
-    ? `已有 ${avAnswered} 道画像回答，可以开始校准。`
-    : `已完成 ${avAnswered} 道画像问题，完成至少 8 道并生成分身后可校准。`;
+    ? (en ? `${avAnswered} profile answers are ready for calibration.`
+          : `已有 ${avAnswered} 道画像回答，可以开始校准。`)
+    : (en ? `${avAnswered} profile questions answered. Build the twin and answer at least 8 to calibrate.`
+          : `已完成 ${avAnswered} 道画像问题，完成至少 8 道并生成分身后可校准。`);
 }
 
 /* ───────── 画像卡 ───────── */
@@ -184,38 +220,42 @@ function avBar(label, v, max) {
 }
 
 function renderAvatarProfile(d) {
+  avProfileData = d;
   const p = d.profile || {};
   const f = p.facts || {}, per = p.personality || {}, val = p.values || {},
         st = p.style || {}, my = p.mystic || {}, cal = p.calibration || {};
-  const comp = { L0_none: "资料待完善", L1_quick: "快速档", L2_standard: "标准档", L3_deep: "深度档" }[p.completeness] || p.completeness;
+  const comp = avT("twin.comp_" + (p.completeness || "L0_none"), p.completeness || "L0_none");
   const weights = Object.entries(val.weights || {}).sort((a, b) => (b[1] || 0) - (a[1] || 0));
   avUpdateProfileStatus(p);
-  $("av-wiz3-go").textContent = avBuilt ? "更新分身画像" : "生成我的分身";
+  $("av-wiz3-go").textContent = avBuilt
+    ? avT("twin.update_profile", "更新分身画像")
+    : avT("twin.create_profile", "生成我的分身");
   $("av-generation-guide").textContent = avBuilt
-    ? "画像已保存。你可以开始推演，通过对话与校准持续完善它。"
-    : "整合你的历史卦例、选择方式与出生盘，生成第一版分身。";
+    ? avT("twin.generation_ready", "画像已保存。你可以开始推演，通过对话与校准持续完善它。")
+    : avT("twin.generation_new", "整合你的历史卦例、选择方式与出生盘，生成第一版分身。");
   $("av-profile-card").innerHTML = `
     <div class="av-profile">
       <div class="av-profile-head">
-        <b>你的分身画像</b>
-        <span class="hint">v${p.version}　${comp}　${p.answered} 题样本</span>
+        <b>${avT("twin.profile_title", "你的分身画像")}</b>
+        <span class="hint">v${p.version}　${comp}　${p.answered} ${avT("twin.profile_samples", "题样本")}</span>
       </div>
       <div class="av-layers">
-        <div class="av-layer"><h4>事实层</h4>
-          ${esc(f.name || "匿名")} ｜ ${esc(f.education || "学历?")} ｜ ${esc(f.occupation || "职业?")} ｜
-          ${esc(f.family || "家庭?")} ｜ ${esc(f.city || "城市?")}</div>
-        <div class="av-layer"><h4>人格层（大五）</h4>
-          ${Object.entries(per.big5 || {}).map(([k, v]) => avBar(BIG5_CN[k] || k, v, 5)).join("")}
-          <div class="hint">决策：${esc(per.decision_style || "?")} ｜ 风险：${esc(per.risk_appetite || "?")}</div></div>
-        <div class="av-layer"><h4>价值层（前四）</h4>
+        <div class="av-layer"><h4>${avT("twin.profile_facts_layer", "事实层")}</h4>
+          ${esc(f.name || avT("twin.profile_anon", "匿名"))} ｜ ${esc(f.education || avT("twin.profile_edu_unknown", "学历?"))} ｜
+          ${esc(f.occupation || avT("twin.profile_job_unknown", "职业?"))} ｜
+          ${esc(f.family || avT("twin.profile_family_unknown", "家庭?"))} ｜ ${esc(f.city || avT("twin.profile_city_unknown", "城市?"))}</div>
+        <div class="av-layer"><h4>${avT("twin.profile_personality_layer", "人格层（大五）")}</h4>
+          ${Object.entries(per.big5 || {}).map(([k, v]) => avBar(avBig5Label(k), v, 5)).join("")}
+          <div class="hint">${avT("twin.profile_decision", "决策")}：${esc(per.decision_style || "?")} ｜ ${avT("twin.profile_risk", "风险")}：${esc(per.risk_appetite || "?")}</div></div>
+        <div class="av-layer"><h4>${avT("twin.profile_values_layer", "价值层（前四）")}</h4>
           ${weights.slice(0, 4).map(([k, v]) => avBar(k, v, 5)).join("")}</div>
-        <div class="av-layer"><h4>命理层</h4>
-          ${(my.facets || []).length ? `<div class="hint">${esc(my.facets.join("、"))}</div>` : `<div class="hint">未生成</div>`}
+        <div class="av-layer"><h4>${avT("twin.profile_mystic_layer", "命理层")}</h4>
+          ${(my.facets || []).length ? `<div class="hint">${esc(my.facets.join("、"))}</div>` : `<div class="hint">${avT("twin.profile_no_mystic", "未生成")}</div>`}
           ${(my.tensions || []).map(t => `<div class="av-tension">${esc(t)}</div>`).join("")}</div>
-        <div class="av-layer"><h4>表达风格</h4><div>${esc(st.summary || "随着访谈与对话逐步完善")}</div></div>
+        <div class="av-layer"><h4>${avT("twin.profile_style_layer", "表达风格")}</h4><div>${esc(st.summary || avT("twin.profile_no_style", "随着访谈与对话逐步完善"))}</div></div>
       </div>
-      <div class="av-cal-summary">一致性：<b class="${(cal.score ?? 0) >= 75 ? "good" : (cal.score ?? 0) >= 50 ? "mid" : "low"}">${cal.score != null ? cal.score + " / 100" : "未校准"}</b>
-        ${cal.backtest_score != null ? `<span class="hint">（回测 ${cal.backtest_score}）</span>` : ""}</div>
+      <div class="av-cal-summary">${avT("twin.profile_consistency", "一致性")}：<b class="${(cal.score ?? 0) >= 75 ? "good" : (cal.score ?? 0) >= 50 ? "mid" : "low"}">${cal.score != null ? cal.score + " / 100" : avT("twin.profile_uncalibrated", "未校准")}</b>
+        ${cal.backtest_score != null ? `<span class="hint">（${avT("twin.profile_backtest", "回测")} ${cal.backtest_score}）</span>` : ""}</div>
     </div>`;
 }
 
@@ -225,8 +265,14 @@ const AV_SETUP_TITLES = {
   2: "你会怎样作出选择？",
   3: "生成你的赛博分身",
 };
+const AV_SETUP_TITLE_KEYS = {
+  1: "twin.setup_title_1",
+  2: "twin.setup_title_2",
+  3: "twin.setup_title_3",
+};
 
 function avMiniStep(n) {
+  avSetupStep = n;
   [1, 2, 3].forEach(i => {
     const el = $("av-m" + i);
     el.classList.toggle("on", i <= n);
@@ -234,12 +280,19 @@ function avMiniStep(n) {
     else el.removeAttribute("aria-current");
   });
   const t = $("av-setup-title");
-  if (t) t.textContent = AV_SETUP_TITLES[n] || AV_SETUP_TITLES[1];
-  $("av-setup-description").textContent = {
+  if (t) t.textContent = avT(AV_SETUP_TITLE_KEYS[n] || AV_SETUP_TITLE_KEYS[1],
+                            AV_SETUP_TITLES[n] || AV_SETUP_TITLES[1]);
+  const descKeys = {
+    1: "twin.setup_desc_1",
+    2: "twin.setup_desc_2",
+    3: avBuilt ? "twin.setup_desc_3_ready" : "twin.setup_desc_3_new",
+  };
+  const descFallback = {
     1: "填写出生信息，建立你的命理时间轴。",
     2: "通过真实的情境选择，理解你的性格与取舍。",
     3: avBuilt ? "你的画像已经就绪，可以继续探索或更新资料。" : "整合资料，建立第一版五层画像。",
-  }[n];
+  };
+  $("av-setup-description").textContent = avT(descKeys[n], descFallback[n]);
 }
 
 async function avWizardInit() {
@@ -1379,7 +1432,7 @@ function initAvatar() {
   }).catch(() => {});
   // 恢复本地档案后初始化。
   (async () => {
-    const ok = await checkAuth();
+    const ok = (window.MysticAuth && MysticAuth.checkAuth) ? await MysticAuth.checkAuth() : true;
     if (!ok) return;
     await avApi("api/schools?locale=" + avLocale()).then(schools => {
       avSchoolNames = Object.fromEntries(

@@ -16,6 +16,16 @@ let currentAct = 0;             // 三幕剧场当前幕：1 起盘 / 2 交锋 /
 let stanceBySchool = {};        // school -> yes|no|abstain（由立论与辩论立场聚合）
 const stanceTotals = { yes: 0, abstain: 0, no: 0 };
 let lastCouncilContext = null;  // 供裁决海报复用的终局上下文
+let appConfig = null;           // /api/config 结果（语言切换时重绘模式徽章）
+
+function renderModeBadge() {
+  if (!appConfig) return;
+  const en = locale() === "en";
+  $("mode-badge").textContent = appConfig.fake_llm
+    ? L("app.mode_offline", en ? "Offline simulation (no API key)" : "离线模拟模式（未配置 API Key）")
+    : (en ? `Reasoning: ${appConfig.model} · rounds: ${appConfig.max_rounds}`
+          : `推理引擎：${appConfig.model} · 辩论轮数：${appConfig.max_rounds}`);
+}
 
 const CITIES = ["北京","上海","广州","深圳","杭州","成都","重庆","武汉","西安","南京","天津","苏州",
   "长沙","郑州","沈阳","哈尔滨","长春","石家庄","太原","济南","合肥","福州","厦门","南昌","南宁",
@@ -1123,6 +1133,7 @@ document.addEventListener("mystic:langchange", () => {
   initSolo();
   updateCount();
   renderDailyOracle();
+  renderModeBadge();
   if (lastCouncilContext) {
     renderDissentScroll(lastCouncilContext.tally || []);
     const pdfBtn = $("btn-printable");
@@ -1148,8 +1159,7 @@ document.addEventListener("mystic:langchange", () => {
   loadDailyOracle();
   applyRouteAndPrefill();
   fetch("/api/config").then(r => r.json()).then(c => {
-    $("mode-badge").textContent = c.fake_llm
-      ? (en ? "Offline simulation (no API key)" : "离线模拟模式（未配置 API Key）")
-      : (en ? `Reasoning: ${c.model} · rounds: ${c.max_rounds}` : `推理引擎：${c.model} · 辩论轮数：${c.max_rounds}`);
+    appConfig = c;
+    renderModeBadge();
   });
 })();

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0c1519">
-  <title>赛博分身 · 玄学议会</title>
+  <title data-i18n="meta.title_avatar">赛博分身 · 玄学议会</title>
   <link rel="stylesheet" href="/avatar-theme.css?v=10">
 </head>
 <body class="av-page">
@@ -38,7 +38,7 @@
     <span><strong data-i18n="twin.title">赛博分身</strong><span class="brand-sub" data-i18n="twin.sub">选择的另一种可能</span></span>
   </a>
   <nav id="main-nav" aria-label="Digital Twin navigation">
-    <button class="nav-btn active" data-av="setup" aria-current="page"><svg class="icon"><use href="#icon-user"/></svg><span data-i18n="twin.setup">我的分身</span><span class="nav-state" id="av-nav-setup-state">待建立</span></button>
+    <button class="nav-btn active" data-av="setup" aria-current="page"><svg class="icon"><use href="#icon-user"/></svg><span data-i18n="twin.setup">我的分身</span><span class="nav-state" id="av-nav-setup-state" data-i18n="twin.nav_state_pending">待建立</span></button>
     <button class="nav-btn" data-av="decide"><svg class="icon"><use href="#icon-branch"/></svg><span data-i18n="twin.decide">决策推演</span></button>
     <button class="nav-btn" data-av="journey"><svg class="icon"><use href="#icon-path"/></svg><span data-i18n="twin.journey">人生轨迹</span></button>
     <div class="nav-divider"></div>
@@ -53,7 +53,7 @@
     <button class="nav-btn lang-toggle" type="button" data-lang-toggle>EN / 中文</button>
   </nav>
   <div class="sidebar-bottom">
-    <div class="sidebar-profile"><span class="profile-monogram" id="av-sidebar-initial">你</span><div><strong id="av-sidebar-name">你的赛博分身</strong><span id="av-sidebar-state">从认识自己开始</span></div></div>
+    <div class="sidebar-profile"><span class="profile-monogram" id="av-sidebar-initial">你</span><div><strong id="av-sidebar-name" data-i18n="twin.sidebar_name_default">你的赛博分身</strong><span id="av-sidebar-state" data-i18n="twin.sidebar_state_new">从认识自己开始</span></div></div>
     <a class="back-to-council" href="/app/council"><svg class="icon"><use href="#icon-back"/></svg><span data-i18n="twin.back_council">返回玄学议会</span></a>
   </div>
 </aside>
@@ -61,7 +61,7 @@
 
 <div class="app-shell">
   <header class="app-topbar">
-    <div class="workspace-location"><button class="icon-button mobile-menu" id="menu-toggle" aria-label="打开导航" aria-expanded="false" aria-controls="app-sidebar"><svg class="icon"><use href="#icon-menu"/></svg></button><span>个人空间</span><span class="breadcrumb-separator">/</span><strong id="av-page-name">我的分身</strong></div>
+    <div class="workspace-location"><button class="icon-button mobile-menu" id="menu-toggle" aria-label="打开导航" aria-expanded="false" aria-controls="app-sidebar"><svg class="icon"><use href="#icon-menu"/></svg></button><span data-i18n="twin.breadcrumb_workspace">个人空间</span><span class="breadcrumb-separator">/</span><strong id="av-page-name" data-i18n="twin.setup">我的分身</strong></div>
     <div class="topbar-account"><span id="mode-badge" class="badge hidden"></span><div id="user-bar" class="user-bar"><span data-auth-slot class="auth-slot"></span></div></div>
   </header>
 
@@ -72,13 +72,13 @@
       <p class="print-meta" id="print-meta">选择的另一种可能 · 逐年推演记录</p>
     </div>
     <section id="av-screen-setup" class="screen active" aria-labelledby="setup-heading">
-      <div class="page-heading"><div><h1 id="setup-heading">先认识你，再成为你。</h1><p>让经历、性格和你在意的事，成为分身作出选择的依据。</p></div><span class="page-context" id="av-profile-status">尚未建立分身</span></div>
+      <div class="page-heading"><div><h1 id="setup-heading">先认识你，再成为你。</h1><p>让经历、性格和你在意的事，成为分身作出选择的依据。</p></div><span class="page-context" id="av-profile-status" data-i18n="twin.profile_status_none">尚未建立分身</span></div>
       <div class="setup-layout">
         <div class="workspace-panel setup-panel">
           <ol class="av-mini-steps" aria-label="建立分身进度">
-            <li class="av-mini-step on" id="av-m1"><span class="step-index">1</span><span>基本资料</span></li>
-            <li class="av-mini-step" id="av-m2"><span class="step-index">2</span><span>性格快测</span></li>
-            <li class="av-mini-step" id="av-m3"><span class="step-index">3</span><span>生成分身</span></li>
+            <li class="av-mini-step on" id="av-m1"><span class="step-index">1</span><span data-i18n="twin.step1">基本资料</span></li>
+            <li class="av-mini-step" id="av-m2"><span class="step-index">2</span><span data-i18n="twin.step2">性格快测</span></li>
+            <li class="av-mini-step" id="av-m3"><span class="step-index">3</span><span data-i18n="twin.step3">生成分身</span></li>
           </ol>
           <div class="panel-heading"><h2 id="av-setup-title">让分身认识你</h2><p id="av-setup-description">填写出生信息，建立你的命理时间轴。</p></div>
           <div id="av-wiz-1">
@@ -115,7 +115,7 @@
           </div>
         </div>
         <aside class="setup-aside" aria-label="分身组成">
-          <div class="identity-preview"><h2>每一层，都更像你。</h2><p>你的分身会结合五层画像，理解你如何判断、如何取舍。</p><ol class="identity-layers"><li><strong>事实</strong><span>经历与现实处境</span></li><li><strong>人格</strong><span>性格与风险偏好</span></li><li><strong>价值</strong><span>真正看重的事</span></li><li><strong>风格</strong><span>表达与决策习惯</span></li><li><strong>命理</strong><span>生辰与命理时间轴</span></li></ol></div>
+          <div class="identity-preview"><h2 data-i18n="twin.layers_title">每一层，都更像你。</h2><p data-i18n="twin.layers_sub">你的分身会结合五层画像，理解你如何判断、如何取舍。</p><ol class="identity-layers"><li><strong data-i18n="twin.layer_facts">事实</strong><span data-i18n="twin.layer_facts_desc">经历与现实处境</span></li><li><strong data-i18n="twin.layer_personality">人格</strong><span data-i18n="twin.layer_personality_desc">性格与风险偏好</span></li><li><strong data-i18n="twin.layer_values">价值</strong><span data-i18n="twin.layer_values_desc">真正看重的事</span></li><li><strong data-i18n="twin.layer_style">风格</strong><span data-i18n="twin.layer_style_desc">表达与决策习惯</span></li><li><strong data-i18n="twin.layer_mystic">命理</strong><span data-i18n="twin.layer_mystic_desc">生辰与命理时间轴</span></li></ol></div>
           <p class="aside-note">分身会随着访谈和校准更新。你可以查看画像，也可以随时纠正它。</p>
           <p class="aside-note free-note" data-i18n="twin.free_notice">五层建档与历史校准：永久免费。只有展开决策树与全景推演才消耗 Credits。</p>
         </aside>

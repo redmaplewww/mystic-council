@@ -143,6 +143,8 @@
 
   function bindToggles() {
     document.querySelectorAll("[data-lang-toggle]").forEach(function (el) {
+      if (el.dataset.i18nToggleBound) return;
+      el.dataset.i18nToggleBound = "1";
       el.addEventListener("click", function (ev) {
         ev.preventDefault();
         toggle();
@@ -169,9 +171,26 @@
   };
   window.__mysticLocale = function () { return state.lang; };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
+  // 先同步确定语言：页面脚本在 DOMContentLoaded 之前调用 locale() 也能拿到正确值，
+  // 避免 ?lang=en / localStorage=en 时动态内容先按中文渲染。
+  state.lang = detect();
+  setDocumentLang();
+
+  function boot() {
     init();
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () {
+        bindToggles();
+        apply();
+        syncToggles();
+      });
+    }
   }
+
+  boot();
+
+  // bfcache 返回（浏览器直接恢复旧 DOM）时重新应用当前语言。
+  window.addEventListener("pageshow", function (event) {
+    if (event.persisted) init();
+  });
 })();

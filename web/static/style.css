@@ -912,3 +912,23 @@ html[lang="en"] h1 { letter-spacing: .5px; }
 /* M3：演示馆海报试玩 */
 .demo-poster-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 18px; }
 .demo-poster-row .hint { font-size: .8rem; }
+
+/* M3 hotfix：1280px 下工作台 5 个 tab 必须紧凑单行，不换行 */
+#main-nav {
+  max-width: 100%;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#main-nav::-webkit-scrollbar { display: none; }
+#main-nav .nav-btn {
+  flex: none;
+  white-space: nowrap;
+  padding: 7px 12px;
+  font-size: .84rem;
+}
+@media (max-width: 720px) {
+  #main-nav { justify-content: flex-start; }
+}

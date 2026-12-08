@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>玄学议会 · Mystic Council</title>
+<title data-i18n="meta.title_index">玄学议会 · Mystic Council</title>
 <link rel="stylesheet" href="/style.css?v=8">
 </head>
 <body>
@@ -58,39 +58,39 @@
       <h2 data-i18n="app.ask_title">一、所问何事</h2>
       <textarea id="q-text" data-i18n-placeholder="app.ask_placeholder" placeholder="例如：今年换工作是否可行？这段感情能否修成正果？"></textarea>
       <div class="row">
-        <label>问题类型</label>
+        <label data-i18n="app.qtype_label">问题类型</label>
         <select id="q-type">
-          <option value="career">事业</option><option value="wealth">财运</option>
-          <option value="marriage">姻缘感情</option><option value="health">健康</option>
-          <option value="education">学业考运</option><option value="event">具体事件成败</option>
-          <option value="timing">时机应期</option><option value="general" selected>综合运势</option>
+          <option value="career" data-i18n="qtype.career">事业</option><option value="wealth" data-i18n="qtype.wealth">财运</option>
+          <option value="marriage" data-i18n="qtype.marriage">姻缘感情</option><option value="health" data-i18n="qtype.health">健康</option>
+          <option value="education" data-i18n="qtype.education">学业考运</option><option value="event" data-i18n="qtype.event">具体事件成败</option>
+          <option value="timing" data-i18n="qtype.timing">时机应期</option><option value="general" selected data-i18n="qtype.general">综合运势</option>
         </select>
       </div>
     </div>
     <div class="card">
       <h2><span data-i18n="app.birth_title">二、生辰档案</span> <small data-i18n="app.birth_note">（提供越完整，可参战的门派越多）</small></h2>
       <div class="grid3">
-        <div class="row"><label>历法</label>
-          <select id="b-cal"><option value="solar">公历</option><option value="lunar">农历</option></select></div>
-        <div class="row"><label>出生日期</label><input type="date" id="b-date"></div>
-        <div class="row"><label>出生时刻</label><input type="time" id="b-time"></div>
-        <div class="row"><label>性别</label>
-          <select id="b-gender"><option value="">不提供</option><option value="male">男</option><option value="female">女</option></select></div>
-        <div class="row"><label>出生地</label>
-          <select id="b-place"><option value="">不提供</option></select></div>
-        <div class="row"><label>姓名</label><input type="text" id="b-name" placeholder="姓名学需要"></div>
+        <div class="row"><label data-i18n="app.calendar">历法</label>
+          <select id="b-cal"><option value="solar" data-i18n="app.solar">公历</option><option value="lunar" data-i18n="app.lunar">农历</option></select></div>
+        <div class="row"><label data-i18n="app.date">出生日期</label><input type="date" id="b-date"></div>
+        <div class="row"><label data-i18n="app.time">出生时刻</label><input type="time" id="b-time"></div>
+        <div class="row"><label data-i18n="app.gender">性别</label>
+          <select id="b-gender"><option value="" data-i18n="app.not_provided">不提供</option><option value="male" data-i18n="app.male">男</option><option value="female" data-i18n="app.female">女</option></select></div>
+        <div class="row"><label data-i18n="app.place">出生地</label>
+          <select id="b-place"><option value="" data-i18n="app.not_provided">不提供</option></select></div>
+        <div class="row"><label data-i18n="app.name">姓名</label><input type="text" id="b-name" data-i18n-placeholder="app.name_placeholder" placeholder="姓名学需要"></div>
       </div>
-      <div class="row check"><input type="checkbox" id="b-time-unknown"><label for="b-time-unknown">时辰未知（按午时近似推演）</label></div>
+      <div class="row check"><input type="checkbox" id="b-time-unknown"><label for="b-time-unknown" data-i18n="app.time_unknown">时辰未知（按午时近似推演）</label></div>
     </div>
     <div class="card">
       <h2><span data-i18n="app.extras_title">三、专项输入</span> <small data-i18n="app.extras_note">（选填，解锁对应门派）</small></h2>
       <div class="grid3">
-        <div class="row"><label>测字·一字</label><input type="text" id="x-char" maxlength="2" placeholder="如：成"></div>
-        <div class="row"><label>住宅坐向</label>
-          <select id="x-sitting"><option value="">不提供</option>
+        <div class="row"><label data-i18n="app.char">测字·一字</label><input type="text" id="x-char" maxlength="2" data-i18n-placeholder="app.char_placeholder" placeholder="如：成"></div>
+        <div class="row"><label data-i18n="app.sitting">住宅坐向</label>
+          <select id="x-sitting"><option value="" data-i18n="app.not_provided">不提供</option>
             <option>子山午向</option><option>午山子向</option><option>卯山酉向</option><option>酉山卯向</option>
             <option>乾山巽向</option><option>巽山乾向</option><option>艮山坤向</option><option>坤山艮向</option></select></div>
-        <div class="row"><label>宅建造年份</label><input type="number" id="x-build-year" placeholder="如 2015"></div>
+        <div class="row"><label data-i18n="app.build_year">宅建造年份</label><input type="number" id="x-build-year" data-i18n-placeholder="app.build_year_placeholder" placeholder="如 2015"></div>
       </div>
     </div>
     <button class="btn primary big" id="btn-next" data-i18n="app.pick_btn">点将出征 →</button>
@@ -98,8 +98,8 @@
 
   <div id="screen-pick" class="screen">
     <div class="card">
-      <h2>门派点将台</h2>
-      <p class="hint">绿色为输入就绪且擅长此题的门派（默认全选）；灰色为缺少必需输入，不会出场。</p>
+      <h2 data-i18n="app.pick_title">门派点将台</h2>
+      <p class="hint" data-i18n="app.pick_hint">绿色为输入就绪且擅长此题的门派（默认全选）；灰色为缺少必需输入，不会出场。</p>
       <div id="school-grid"></div>
       <div class="row actions">
         <button class="btn" id="btn-back" data-i18n="app.back">← 返回修改</button>
@@ -146,7 +146,7 @@
       </div>
     </div>
     <div class="live-layout">
-      <aside id="stance-board"><h3>立场榜</h3><div id="stance-list"></div></aside>
+      <aside id="stance-board"><h3 data-i18n="app.stance_board">立场榜</h3><div id="stance-list"></div></aside>
       <div id="feed"></div>
     </div>
   </div>

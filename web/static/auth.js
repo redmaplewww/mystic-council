@@ -375,6 +375,9 @@
     close: closeModal,
     showPaywall: showPaywall,
     refresh: refreshWallet,
+    ensureSession: ensureSession,
+    // 兼容旧页面调用名（avatar.js 曾使用全局 checkAuth）
+    checkAuth: ensureSession,
     isLoggedIn: function () { return !!state.user; },
     logout: async function () { await apiJson("/api/auth/logout", { method: "POST" }); clearSession(); },
   };
