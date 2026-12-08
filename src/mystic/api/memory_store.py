@@ -406,6 +406,28 @@ def get_user(user_id: str) -> dict | None:
     return dict(row) if row else None
 
 
+def get_user_email(user_id: str) -> str | None:
+    """返回用户绑定邮箱（无邮箱/账号不存在返回 None）。"""
+    with _conn() as c:
+        row = c.execute("SELECT email FROM users WHERE user_id=?", (user_id,)).fetchone()
+    return (row["email"] or None) if row else None
+
+
+# ---------------- 推演完成通知偏好（M3） ----------------
+
+def get_notify_preference(profile_id: str = "local") -> bool:
+    """完成后邮件通知开关；默认关闭（用户显式开启才发送）。"""
+    events = list_avatar_events(kind="notify_pref", limit=1, profile_id=profile_id)
+    if not events:
+        return False
+    return bool((events[-1].get("payload") or {}).get("enabled"))
+
+
+def set_notify_preference(profile_id: str, enabled: bool) -> bool:
+    append_avatar_event("notify_pref", {"enabled": bool(enabled)}, profile_id=profile_id)
+    return bool(enabled)
+
+
 def get_local_user() -> dict:
     """本机工作区沿用最早的账号，首次使用时建立本地档案。"""
     with _conn() as c:

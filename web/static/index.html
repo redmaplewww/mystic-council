@@ -114,6 +114,37 @@
       <div id="live-phase">议会进行中…</div>
       <div id="live-round"></div>
     </div>
+    <div class="act-indicator" id="act-indicator" aria-label="议会三幕阶段">
+      <div class="act-step" data-act="1">
+        <span class="act-num">Ⅰ</span>
+        <span class="act-label"><span data-i18n="theater.act1">一 · 诸派落座起盘</span><small data-i18n="theater.act1_sub">起盘落座 · 立论亮徽</small></span>
+      </div>
+      <span class="act-link" aria-hidden="true"></span>
+      <div class="act-step" data-act="2">
+        <span class="act-num">Ⅱ</span>
+        <span class="act-label"><span data-i18n="theater.act2">二 · 当庭对抗交锋</span><small data-i18n="theater.act2_sub">驳斥 · 附议 · 坚持</small></span>
+      </div>
+      <span class="act-link" aria-hidden="true"></span>
+      <div class="act-step" data-act="3">
+        <span class="act-num">Ⅲ</span>
+        <span class="act-label"><span data-i18n="theater.act3">三 · 议长落槌定音</span><small data-i18n="theater.act3_sub">票仓落定 · 封蜡异见</small></span>
+      </div>
+    </div>
+    <div class="vote-tally-wrap" aria-live="polite">
+      <div class="vote-tally-head">
+        <span class="vote-tally-title" data-i18n="theater.vote_title">动态立场票仓</span>
+        <div class="vote-tally-legend">
+          <span class="yes"><i></i><span data-i18n="theater.vote_yes">赞成</span> <b id="vt-yes">0</b></span>
+          <span class="abstain"><i></i><span data-i18n="theater.vote_abstain">观望</span> <b id="vt-abstain">0</b></span>
+          <span class="no"><i></i><span data-i18n="theater.vote_no">反对</span> <b id="vt-no">0</b></span>
+        </div>
+      </div>
+      <div class="vote-tally-bar" id="vote-tally-bar" role="img" aria-label="stance tally">
+        <span class="seg yes" id="vt-bar-yes" style="width:0%"></span>
+        <span class="seg abstain" id="vt-bar-abstain" style="width:0%"></span>
+        <span class="seg no" id="vt-bar-no" style="width:0%"></span>
+      </div>
+    </div>
     <div class="live-layout">
       <aside id="stance-board"><h3>立场榜</h3><div id="stance-list"></div></aside>
       <div id="feed"></div>
@@ -124,9 +155,14 @@
     <div class="card">
       <h2 id="report-headline"></h2>
       <div id="report-body"></div>
-      <div class="row actions">
+      <div id="report-dissent" class="dissent-scroll hidden" aria-live="polite"></div>
+      <div class="row actions report-actions">
         <button class="btn" id="btn-again" data-i18n="app.report_again">再问一题</button>
         <a class="btn" id="btn-md" download data-i18n="app.download_md">下载完整存档 (Markdown)</a>
+      </div>
+      <div class="row actions report-export-actions">
+        <button class="btn poster-btn" id="btn-poster" data-i18n="theater.poster_btn" disabled>生成 3:4 裁决海报</button>
+        <a class="btn print-btn" id="btn-printable" target="_blank" rel="noopener" data-i18n="theater.pdf_btn">导出精装 PDF 命书</a>
       </div>
       <div class="cross-link-card" id="twin-cross-card">
         <div>
@@ -235,6 +271,7 @@
 <footer data-i18n="landing.footer_disclaimer">玄学议会 · 传统文化研究与娱乐用途 · 结论不构成现实决策依据</footer>
 <script src="/i18n.js"></script>
 <script src="/auth.js?v=11"></script>
-<script src="/app.js?v=9"></script>
+<script src="/poster.js?v=1"></script>
+<script src="/app.js?v=10"></script>
 </body>
 </html>

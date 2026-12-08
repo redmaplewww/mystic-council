@@ -359,6 +359,36 @@ async def trajectory_get(run_id: str, user: dict = Depends(current_user)):
     return run
 
 
+# ---------------- 推演完成通知偏好（M3） ----------------
+
+class NotifyPrefBody(BaseModel):
+    enabled: bool = False
+
+
+def _mask_email(email: str) -> str:
+    local, _, domain = (email or "").partition("@")
+    masked = local[:1] + "*" if len(local) <= 2 else local[:2] + "***"
+    return f"{masked}@{domain}" if domain else masked
+
+
+@router.get("/notify")
+async def get_notify(user: dict = Depends(current_user)):
+    """完成通知偏好：是否开启 + 是否已绑定邮箱（邮箱脱敏返回）。"""
+    email = memory_store.get_user_email(user["user_id"])
+    return {
+        "enabled": memory_store.get_notify_preference(user["user_id"]),
+        "email_bound": bool(email),
+        "email_masked": _mask_email(email) if email else "",
+    }
+
+
+@router.post("/notify")
+async def set_notify(body: NotifyPrefBody, user: dict = Depends(current_user)):
+    enabled = memory_store.set_notify_preference(user["user_id"], body.enabled)
+    return {"enabled": enabled,
+            "email_bound": bool(memory_store.get_user_email(user["user_id"]))}
+
+
 class PanoramaStartBody(BaseModel):
     hint: str = ""                      # 附加要求（如"语气更克制一点"）
     start_age: Optional[int] = Field(default=None, ge=18, le=70)

@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import uuid
 from datetime import datetime
@@ -177,7 +178,9 @@ async def read_decision(profile: AvatarProfile, decision: str, horizon_years: in
     doc = DecisionTreeDoc(decision=decision, horizon_years=horizon_years,
                           simulation_mode="selected_path",
                           created_at=datetime.now().isoformat(timespec="seconds"), root=root)
-    return {"doc": doc.model_dump(), "readings": readings}
+    payload = doc.model_dump()
+    payload["locale"] = locale  # 推演完成通知等旁路能力需要语言上下文
+    return {"doc": payload, "readings": readings}
 
 
 async def _side_node(llm: MysticLLM, agent: PersonaAgent, inp: CouncilInput,
@@ -232,12 +235,20 @@ async def expand_tree(run_id: str, profile: AvatarProfile, doc: dict,
             status, timeline=doc, progress=progress)
 
     def progress(phase: str, event: str, done: int = 0, total: int = 1,
-                 status: str = "running") -> None:
+                 status: str = "running",
+                 partial_years: Optional[list[dict]] = None) -> None:
         p = memory_store.get_avatar_run(run_id)
         d = (p.get("progress") or {}) if p else {}
         evs = d.get("events", [])
         evs.append({"ts": datetime.now().isoformat(timespec="seconds"), "phase": phase, "event": event})
-        save(status, {"events": evs[-80:], "nodes_done": done, "total": total, "phase": phase})
+        payload = {"events": evs[-80:], "nodes_done": done, "total": total, "phase": phase}
+        years = partial_years if partial_years is not None else partial_years_cache
+        if years:
+            # 逐年增量记录：前端轮询到新增年份即可点亮渲染，不必等全部年份跑完。
+            payload["partial_years"] = [dict(y) for y in years]
+        save(status, payload)
+
+    partial_years_cache: list[dict] = []
 
     llm = MysticLLM()
     agent = PersonaAgent(profile)
@@ -330,7 +341,10 @@ async def expand_tree(run_id: str, profile: AvatarProfile, doc: dict,
                 carry["年度经历"].append({"year": year, "events": annual.event_summary, **development})
                 done += 1
                 doc["root"] = root.model_dump()
-                progress("nodes", f"第 {idx + 1} 年（{year}）已完成：{annual.title}", done, total_steps)
+                # 每完成 1 年即把该年结构化数据追加进 progress.partial_years 并落库。
+                partial_years_cache.append(node_child.model_dump(exclude={"children"}))
+                progress("nodes", f"第 {idx + 1} 年（{year}）已完成：{annual.title}", done, total_steps,
+                         partial_years=partial_years_cache)
                 continue
             # 是否出现新决策
             step = _StepOut(event_summary=cons.summary)
@@ -412,6 +426,20 @@ async def expand_tree(run_id: str, profile: AvatarProfile, doc: dict,
         progress("done", "决策树推演完成", done, total_steps, status="done")
         memory_store.append_avatar_event("run", {"run_id": run_id, "kind": "decision_tree",
                                                  "status": "done", "chosen": chosen.label})
+        # 完成通知：未绑定邮箱/未开启通知/未配置 Resend 时安全跳过，绝不阻塞主流程。
+        try:
+            from ..api import notify
+
+            completed = memory_store.get_avatar_run(run_id) or {}
+            await asyncio.to_thread(
+                notify.notify_run_complete,
+                completed.get("profile_id") or "local",
+                run_id,
+                str(doc.get("decision", ""))[:80],
+                doc.get("locale", "zh"),
+            )
+        except Exception:
+            pass
     except Exception as e:
         save("failed")
         memory_store.append_avatar_event("run", {"run_id": run_id, "kind": "decision_tree",

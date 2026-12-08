@@ -73,6 +73,10 @@
         <h3 data-i18n="demo.minority_title">少数派警示录</h3>
         <p data-i18n="demo.minority_body">3 席反对：外派收益被高估，家庭成本被低估；若回任条款模糊，宁可留守。此异见被完整保留，不因多数票而删除。</p>
       </div>
+      <div class="demo-poster-row">
+        <button class="btn primary" id="demo-council-poster" type="button" data-i18n="demo.poster_council_btn">试玩：生成 3:4 议会裁决海报</button>
+        <span class="hint" data-i18n="demo.poster_hint">纯前端 Canvas 出图，1080×1440，可下载 PNG</span>
+      </div>
     </div>
   </section>
 
@@ -128,6 +132,10 @@
           <div><dt data-i18n="demo.relationship">关系</dt><dd id="track-relationship"></dd></div>
         </dl>
       </div>
+      <div class="demo-poster-row">
+        <button class="btn primary" id="demo-track-poster" type="button" data-i18n="demo.poster_track_btn">试玩：生成 3:4 五年星轨海报</button>
+        <span class="hint" data-i18n="demo.poster_hint">纯前端 Canvas 出图，1080×1440，可下载 PNG</span>
+      </div>
     </div>
   </section>
 
@@ -143,6 +151,7 @@
 </footer>
 
 <script src="/i18n.js"></script>
+<script src="/poster.js?v=1"></script>
 <script>
 (function () {
   var TRACK = {
@@ -240,6 +249,54 @@
     var url = new URL(cta.href, window.location.origin);
     url.searchParams.set("lang", locale());
     cta.href = url.toString();
+  });
+
+  // ── M3：3:4 海报试玩（纯前端 Canvas，零后端消耗）──
+  function posterReady() {
+    return !!(window.MysticPoster && window.MysticPoster.renderCouncilPoster);
+  }
+
+  document.getElementById("demo-council-poster").addEventListener("click", function () {
+    if (!posterReady()) return;
+    var en = locale() === "en";
+    var canvas = window.MysticPoster.renderCouncilPoster({
+      question: en ? "Should I accept the overseas assignment this year?"
+                   : "今年该不该接受外派机会？",
+      verdict: en ? "Accept conditionally: lock the return path and family arrangements first."
+                  : "有条件接受：先锁定回任路径与家庭安排，再签外派协议。",
+      summary: en ? "The majority sees a real window, but only with a written return path."
+                  : "多数派认为窗口真实存在，但必须把回任条款写进协议。",
+      votes: { yes: 17, abstain: 4, no: 3 },
+      dissents: [{
+        claim: en ? "The upside is overstated and the family cost understated; if the return clause stays vague, staying is wiser."
+                  : "外派收益被高估、家庭成本被低估；若回任条款模糊，宁可留守深耕。",
+        count: 3
+      }],
+      schools: en ? ["Bazi", "Astrology", "Tarot", "Liu Yao", "Zi Wei", "Vedic"]
+                  : ["八字", "占星", "塔罗", "六爻", "紫微", "吠陀"],
+      date: new Date().toISOString().slice(0, 10),
+      domain: "mystic-council.app"
+    }, locale());
+    window.MysticPoster.openPosterPreview(canvas, "mystic-council-demo-verdict.png");
+  });
+
+  document.getElementById("demo-track-poster").addEventListener("click", function () {
+    if (!posterReady() || !window.MysticPoster.renderStarPathPoster) return;
+    var en = locale() === "en";
+    var years = [2027, 2028, 2029, 2030, 2031].map(function (year) {
+      var pack = TRACK[year][locale()] || TRACK[year].zh;
+      return { year: year, title: pack.event.split(en ? "." : "。")[0], keyword: pack.career.split(en ? "." : "。")[0] };
+    });
+    var canvas = window.MysticPoster.renderStarPathPoster({
+      title: en ? "2027–2031 · Your Twin's Five-Year Track" : "2027–2031 · 分身五年行运",
+      subtitle: en ? "A choice carried forward year by year." : "一个选择，被逐年走成一条路。",
+      years: years,
+      summary: en ? "Steady ascent with two decision windows: negotiate before you move, and restructure before you scale."
+                  : "整体稳中有升，两个决策窗口：先谈后动，先整后扩。",
+      date: new Date().toISOString().slice(0, 10),
+      domain: "mystic-council.app"
+    }, locale());
+    window.MysticPoster.openPosterPreview(canvas, "mystic-council-demo-star-path.png");
   });
 
   render(2027);

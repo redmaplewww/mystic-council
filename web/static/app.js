@@ -12,6 +12,10 @@ let lastFinal = null;
 let soloRitualData = null;      // 详卦仪式收集结果
 let soloCurrent = null;         // 当前详卦门派
 let soloSessionId = null;
+let currentAct = 0;             // 三幕剧场当前幕：1 起盘 / 2 交锋 / 3 定音
+let stanceBySchool = {};        // school -> yes|no|abstain（由立论与辩论立场聚合）
+const stanceTotals = { yes: 0, abstain: 0, no: 0 };
+let lastCouncilContext = null;  // 供裁决海报复用的终局上下文
 
 const CITIES = ["北京","上海","广州","深圳","杭州","成都","重庆","武汉","西安","南京","天津","苏州",
   "长沙","郑州","沈阳","哈尔滨","长春","石家庄","太原","济南","合肥","福州","厦门","南昌","南宁",
@@ -205,9 +209,86 @@ function feedEvent(tag, html, cls = "") {
   }
 }
 
+/* ───────── 三幕直播剧场：阶段指示器 + 动态票仓条 ───────── */
+function setAct(act) {
+  if (!act || act < currentAct) return;
+  currentAct = act;
+  document.querySelectorAll("#act-indicator .act-step").forEach(step => {
+    const n = Number(step.dataset.act);
+    step.classList.toggle("active", n === act);
+    step.classList.toggle("done", n < act);
+  });
+}
+
+function resetTheater() {
+  currentAct = 0;
+  stanceBySchool = {};
+  stanceTotals.yes = stanceTotals.abstain = stanceTotals.no = 0;
+  document.querySelectorAll("#act-indicator .act-step").forEach(step => {
+    step.classList.remove("active", "done");
+  });
+  updateVoteTally();
+}
+
+function stanceFromPositions(positions) {
+  let score = 0, seen = 0;
+  (positions || []).forEach(pos => {
+    const direction = pos && pos.direction;
+    if (!direction) return;
+    seen += 1;
+    if (direction === "positive") score += 1;
+    else if (direction === "negative") score -= 1;
+  });
+  if (!seen) return "abstain";
+  if (score > 0) return "yes";
+  if (score < 0) return "no";
+  return "abstain";
+}
+
+function updateVoteTally() {
+  const totals = { yes: 0, abstain: 0, no: 0 };
+  Object.values(stanceBySchool).forEach(stance => {
+    totals[stance] = (totals[stance] || 0) + 1;
+  });
+  stanceTotals.yes = totals.yes;
+  stanceTotals.abstain = totals.abstain;
+  stanceTotals.no = totals.no;
+  const sum = totals.yes + totals.abstain + totals.no || 1;
+  const pct = value => `${Math.round((value / sum) * 1000) / 10}%`;
+  const yesEl = $("vt-yes"), abstainEl = $("vt-abstain"), noEl = $("vt-no");
+  if (yesEl) yesEl.textContent = totals.yes;
+  if (abstainEl) abstainEl.textContent = totals.abstain;
+  if (noEl) noEl.textContent = totals.no;
+  const barYes = $("vt-bar-yes"), barAbstain = $("vt-bar-abstain"), barNo = $("vt-bar-no");
+  if (barYes) barYes.style.width = pct(totals.yes);
+  if (barAbstain) barAbstain.style.width = pct(totals.abstain);
+  if (barNo) barNo.style.width = pct(totals.no);
+  const bar = $("vote-tally-bar");
+  if (bar) {
+    bar.setAttribute("aria-label", locale() === "en"
+      ? `${totals.yes} in favor, ${totals.abstain} abstain, ${totals.no} against`
+      : `赞成 ${totals.yes}，观望 ${totals.abstain}，反对 ${totals.no}`);
+  }
+}
+
+function debateActionLabel(action) {
+  const en = locale() === "en";
+  const labels = {
+    attack: en ? "⚔️ Rebut" : "⚔️ 驳斥",
+    concede: en ? "🤝 Second" : "🤝 附议",
+    hold: en ? "⚖️ Hold" : "⚖️ 坚持",
+  };
+  return labels[action] || action;
+}
+
 function openCouncil(input, onFinal) {
   sessionId = "c" + Date.now().toString(36);
   window.__lastQuestion = input.question || "";
+  resetTheater();
+  lastCouncilContext = null;
+  $("btn-poster").disabled = true;
+  $("btn-printable").removeAttribute("href");
+  $("report-dissent").classList.add("hidden");
   if (wsMode === "live") {
     show("screen-live");
     $("feed").innerHTML = ""; $("stance-list").innerHTML = "";
@@ -241,34 +322,42 @@ function handleEvent(d) {
   const name = d.name || SCHOOLS[d.school]?.name || d.school || "";
   switch (d.type) {
     case "council_open":
-      feedEvent("开局", `参战门派：${(d.names || []).join("、")}`, "sys");
+      setAct(1);
+      feedEvent("🐎 第一幕 · 起盘落座", `参战门派：${(d.names || []).join("、")}`, "sys");
       break;
     case "school_dropped":
       feedEvent("⚠️ 退场", `<b>${esc(d.name)}</b> 未能出席：${esc(d.reason)}`, "sys");
       break;
     case "reading_done":
+      setAct(1);
       feedEvent(`${d.name} · 立论`,
         `<span class="grade">${d.grade}</span><b>${esc(d.name)}</b>（置信 ${(d.confidence ?? 0).toFixed(2)}）：${esc(d.stance)}`,
         "reading");
       updateStance(d.school, d.name, null);
+      if (d.school && !stanceBySchool[d.school]) stanceBySchool[d.school] = "abstain";
+      updateVoteTally();
       break;
     case "agenda_done":
+      setAct(2);
       feedEvent("议长 · 议程", (d.agenda || []).map(t => `「${esc(t.title)}」`).join("　"), "sys");
       break;
     case "round_start":
+      setAct(2);
       if (wsMode === "live") { $("live-round").textContent = `第 ${d.round} / ${d.max_rounds} 轮`; }
-      feedEvent(`第 ${d.round} 轮`, "—— 辩论开始 ——", "sys");
+      feedEvent(`第 ${d.round} 轮`, "—— 当庭交锋 ——", "sys");
       break;
     case "debate_failed":
       feedEvent("⚠️ 发言失败", `<b>${esc(d.name)}</b> 第${d.round}轮发言生成失败（跳过）`, "sys");
       break;
     case "debate_done": {
-      const act = { attack: "⚔️ 驳斥", hold: "🛡️ 坚持", concede: "🏳️ 让步" }[d.action] || d.action;
+      const act = debateActionLabel(d.action);
       const target = d.target ? ` → ${esc(SCHOOLS[d.target]?.name || d.target)}` : "";
       feedEvent(`第${d.round}轮 · ${d.name}`,
-        `<span class="act-${d.action}">${act}${target}</span><br><b>${esc(d.name)}：</b>${esc(d.speech)}`,
+        `<span class="act-${d.action} badge-act">${act}</span>${target}<br><b>${esc(d.name)}：</b>${esc(d.speech)}`,
         "debate");
       (d.positions || []).forEach(p => updateStance(d.school, d.name, p));
+      if (d.school) stanceBySchool[d.school] = stanceFromPositions(d.positions);
+      updateVoteTally();
       break;
     }
     case "convergence":
@@ -276,15 +365,20 @@ function handleEvent(d) {
       break;
     case "vote_failed":
       feedEvent("⚠️ 弃权", `<b>${esc(d.name)}</b> 投票失败，明示弃权`, "sys");
+      if (d.school) stanceBySchool[d.school] = "abstain";
+      updateVoteTally();
       break;
     case "vote_done":
       feedEvent("表决", `<b>${esc(d.name)}</b> 投出 ${(d.votes || []).length} 票`, "vote");
+      updateVoteTally();
       break;
     case "tally_done":
+      setAct(3);
       feedEvent("计票", (d.tally || []).map(t => `「${esc(t.topic_title)}」${t.majority_count}/${t.total_votes} 票通过`).join("<br>"), "vote");
       break;
     case "synthesis_start":
-      feedEvent("议长", "撰写综述…", "sys");
+      setAct(3);
+      feedEvent("议长", "落槌定音，撰写综述…", "sys");
       break;
   }
 }
@@ -456,6 +550,19 @@ function renderReportScreen(msg) {
   });
   html += `<p class="hint">${esc(r.disclaimer || "")}</p>`;
   $("report-body").innerHTML = html;
+  lastCouncilContext = {
+    sid: msg.sid,
+    question: msg.question || window.__lastQuestion || "",
+    report: r, tally: msg.tally || [], readings: msg.readings || [],
+  };
+  renderDissentScroll(msg.tally || []);
+  const posterBtn = $("btn-poster");
+  if (posterBtn) posterBtn.disabled = false;
+  const pdfBtn = $("btn-printable");
+  if (pdfBtn && msg.sid) {
+    pdfBtn.href = `/api/report/${encodeURIComponent(msg.sid)}/printable?locale=${locale()}`;
+  }
+  setAct(3);
   const twinLink = $("btn-to-twin");
   if (twinLink) {
     const url = new URL("/app/twin", window.location.origin);
@@ -467,6 +574,87 @@ function renderReportScreen(msg) {
   show("screen-report");
   document.dispatchEvent(new CustomEvent("mystic:report"));
 }
+function plainText(md) {
+  return String(md || "")
+    .replace(/^#{1,6}\s*/gm, "")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/^[-·]\s*/gm, "")
+    .replace(/\n{2,}/g, "\n")
+    .trim();
+}
+
+function renderDissentScroll(tally) {
+  const box = $("report-dissent");
+  if (!box) return;
+  const items = [];
+  (tally || []).forEach(topic => {
+    (topic.dissent || []).forEach(item => items.push({
+      topic: topic.topic_title || "", claim: item.claim || "", count: item.count || 0,
+    }));
+  });
+  if (!items.length) {
+    box.classList.add("hidden");
+    box.innerHTML = "";
+    return;
+  }
+  const en = locale() === "en";
+  box.innerHTML = `
+    <div class="dissent-scroll-head">
+      <span class="wax-seal" aria-hidden="true">封</span>
+      <div>
+        <h3>${en ? "Dissenting Opinion" : "少数派警示录"}<small>${en ? " · minority record, sealed and preserved" : " · 封蜡存档 · 不因多数票而删除"}</small></h3>
+        <p>${en ? "The minority is preserved verbatim below, so you can weigh what the majority chose to discount." : "以下异见原文保留。多数派的结论不是唯一真相，请一并权衡。"}</p>
+      </div>
+    </div>
+    <ol class="dissent-scroll-list">${items.map(item => `
+      <li><span class="dissent-topic">${esc(item.topic || "")}</span>
+        <p>${esc(item.claim || "")}</p>
+        <span class="dissent-count">${item.count} ${en ? "votes" : "票"}</span></li>`).join("")}</ol>`;
+  box.classList.remove("hidden");
+}
+
+function buildCouncilPosterData() {
+  const context = lastCouncilContext || {};
+  const report = context.report || {};
+  const tally = context.tally || [];
+  let yes = 0, abstain = 0, no = 0;
+  const dissents = [];
+  tally.forEach(topic => {
+    const total = Number(topic.total_votes) || 0;
+    const majority = Number(topic.majority_count) || 0;
+    const against = (topic.dissent || []).reduce((sum, item) => sum + (Number(item.count) || 0), 0);
+    yes += majority;
+    no += against;
+    abstain += Math.max(0, total - majority - against);
+    (topic.dissent || []).forEach(item => dissents.push({
+      claim: item.claim || "", count: item.count || 0, topic: topic.topic_title || "",
+    }));
+  });
+  if (!tally.length) {
+    yes = stanceTotals.yes; abstain = stanceTotals.abstain; no = stanceTotals.no;
+  }
+  return {
+    question: context.question || window.__lastQuestion || "",
+    verdict: report.headline || "",
+    summary: plainText(report.overall_advice || ""),
+    votes: { yes, abstain, no },
+    dissents,
+    schools: (context.readings || []).map(item => item.school_name).filter(Boolean).slice(0, 10),
+    date: new Date().toISOString().slice(0, 10),
+    domain: "mystic-council.app",
+  };
+}
+
+function onPosterClick() {
+  if (!window.MysticPoster) {
+    toast(locale() === "en" ? "Poster module is still loading — try again." : "海报模块加载中，请稍后再试", true);
+    return;
+  }
+  const canvas = window.MysticPoster.renderCouncilPoster(buildCouncilPosterData(), locale());
+  window.MysticPoster.openPosterPreview(canvas, `mystic-council-verdict-${Date.now()}.png`);
+}
+
+$("btn-poster").onclick = onPosterClick;
 $("btn-again").onclick = () => { show("screen-ask"); $("q-text").value = ""; };
 
 /* ═══════════ 仪式组件（议会 WS + 详卦共用） ═══════════ */
@@ -935,6 +1123,13 @@ document.addEventListener("mystic:langchange", () => {
   initSolo();
   updateCount();
   renderDailyOracle();
+  if (lastCouncilContext) {
+    renderDissentScroll(lastCouncilContext.tally || []);
+    const pdfBtn = $("btn-printable");
+    if (pdfBtn && lastCouncilContext.sid) {
+      pdfBtn.href = `/api/report/${encodeURIComponent(lastCouncilContext.sid)}/printable?locale=${locale()}`;
+    }
+  }
   if ($("view-solo").classList.contains("active")) {
     const grid = $("solo-grid");
     if (grid) grid.innerHTML = "";

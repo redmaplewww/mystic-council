@@ -1,0 +1,31 @@
+# ===== 玄学议会 Mystic Council · 生产编排 =====
+# 使用：cp .env.example .env && 填入真实密钥 && docker compose up -d --build
+# 默认即公网安全配置：禁用本机免登、开启 Credits 强门禁、关闭 Mock 支付。
+services:
+  mystic-council:
+    build: .
+    image: mystic-council:latest
+    container_name: mystic-council
+    restart: unless-stopped
+    ports:
+      - "8420:8420"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # —— 公网安全默认值（可被 .env 显式覆盖，但不建议关闭）——
+      MYSTIC_LOCAL_MODE: "false"
+      MYSTIC_BILLING_ENFORCED: "true"
+      MYSTIC_PAYMENT_MOCK: "0"
+      MYSTIC_EPHEMERIS_DIR: "/app/ephemeris"
+    volumes:
+      # SQLite / 会话 / 命书归档持久化
+      - ./archives:/app/archives
+      # JPL de421.bsp 星历缓存持久化（避免每次重建镜像都重新下载）
+      - ./ephemeris-cache:/app/ephemeris
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request; data=json.load(urllib.request.urlopen('http://127.0.0.1:8420/healthz', timeout=4)); raise SystemExit(0 if data.get('status') == 'ok' else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s

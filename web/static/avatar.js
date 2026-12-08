@@ -44,6 +44,10 @@ let avQuickDone = 0;
 let avAnswered = 0;
 let avBusyTimer = null;
 let avLifePlayback = null;
+let avPartialCount = 0;
+let avPartialData = [];
+let avPartialTotal = 0;
+let avCurrentJourney = null;
 
 async function avApi(path, body) {
   const url = path.startsWith("/") ? path : "/" + path;
@@ -420,6 +424,8 @@ function avResetDecision() {
 function avNewDecision() {
   avShow("decide");
   if (avBusy) return;
+  avCurrentJourney = null;
+  avSetJourneyReady(false);
   avSetMode("trajectory");
   avResetDecision();
   $("av-decision-text").value = "";
@@ -538,6 +544,12 @@ function avPollRun(runId) {
   avSetBusy(true, "推演进行中…（可离开页面，回来后自动接回进度）");
   $("av-progress-card").classList.remove("hidden");
   $("av-progress-title").textContent = "推演正在进行";
+  avPartialCount = 0;
+  avPartialData = [];
+  avPartialTotal = 0;
+  const partialBox = $("av-partial-timeline");
+  if (partialBox) { partialBox.innerHTML = ""; partialBox.classList.add("hidden"); }
+  avLoadNotifyPref();
   let pollPending = false;
   avRunTimer = setInterval(async () => {
     if (pollPending) return;
@@ -547,9 +559,17 @@ function avPollRun(runId) {
       const prog = run.progress || {};
       $("av-run-events").innerHTML = (prog.events || []).slice(-8).map(e =>
         `<div class="evt sys"><div class="tag">${esc(AV_PHASE_CN[e.phase] || e.phase)} ${esc((e.ts || "").slice(11, 19))}</div>${esc(e.event)}</div>`).join("");
+      const partial = prog.partial_years || [];
+      if (run.status === "running" && partial.length) {
+        avRenderPartialYears(partial, run);
+        $("av-progress-title").textContent = avLocale() === "en"
+          ? `Simulating · ${partial.length}${prog.total ? " / " + prog.total : ""} years lit`
+          : `推演进行中 · 已点亮 ${partial.length}${prog.total ? " / " + prog.total : ""} 年`;
+      }
       if (run.status === "done" || run.status === "failed") {
         clearInterval(avRunTimer); avRunTimer = null;
         avSetBusy(false);
+        if (partialBox) partialBox.classList.add("hidden");
         $("av-progress-title").textContent = run.status === "done" ? "本次推演已完成" : "推演未完成";
         $("av-decision-result").classList.add("hidden");
         avDecisionRunId = null;
@@ -574,6 +594,165 @@ function avPollRun(runId) {
       avSetBusy(true, "暂时无法获取进度，正在自动重连。后台推演会继续运行。");
     } finally { pollPending = false; }
   }, 2000);
+}
+
+/* ───────── 逐年流式点亮：progress.partial_years 增量渲染 ───────── */
+function avPartialYearCard(year, index) {
+  const en = avLocale() === "en";
+  const dev = year.development || {};
+  return `<article class="partial-year">
+    <div class="partial-year-head"><span>${en ? "Year " : "第 "}${index + 1}${en ? "" : " 年"} · ${esc(String(year.year || ""))}</span>${avGradeChip(year.grade)}</div>
+    <h4>${esc(year.title || "")}</h4>
+    <p>${esc(year.summary || "")}</p>
+    <dl class="partial-state">
+      <div><dt>${en ? "Action" : "分身怎么做"}</dt><dd>${esc((dev.action || "").slice(0, 140) || "—")}</dd></div>
+      <div><dt>${en ? "Career" : "事业"}</dt><dd>${esc(dev.career || "—")}</dd></div>
+      <div><dt>${en ? "Finances" : "财务"}</dt><dd>${esc(dev.finances || "—")}</dd></div>
+      <div><dt>${en ? "Relationships" : "关系"}</dt><dd>${esc(dev.relationships || "—")}</dd></div>
+    </dl></article>`;
+}
+
+function avPartialOrbit(years) {
+  const width = 640, height = 132, left = 40, right = width - 40;
+  const count = Math.max(1, years.length);
+  const points = years.map((year, index) => {
+    const x = count === 1 ? width / 2 : left + ((right - left) * index) / (count - 1);
+    const y = [92, 66, 80, 52, 86][index % 5];
+    return { x: x, y: y, label: year.year || "" };
+  });
+  const path = points.map((point, index) => `${index ? "L" : "M"} ${point.x} ${point.y}`).join(" ");
+  return `<svg class="partial-orbit-svg" viewBox="0 0 ${width} ${height}" aria-hidden="true">
+    <path class="partial-orbit-guide" d="M ${left} 116 H ${right}"/>
+    <path class="partial-orbit-track" d="${path}"/>
+    ${points.map(point => `<circle class="partial-orbit-star" cx="${point.x}" cy="${point.y}" r="6"/>`).join("")}
+    ${points.map(point => `<text x="${point.x}" y="${height - 8}" text-anchor="middle">${esc(String(point.label))}</text>`).join("")}
+  </svg>`;
+}
+
+function avRenderPartialYears(years, run, force) {
+  const box = $("av-partial-timeline");
+  if (!box) return;
+  avPartialData = years;
+  avPartialTotal = (run && run.progress && run.progress.total) || avPartialTotal;
+  if (!force && years.length === avPartialCount && box.classList.contains("partial-ready")) return;
+  const en = avLocale() === "en";
+  box.classList.remove("hidden");
+  box.innerHTML = `<div class="partial-head">
+      <b>${en ? "Lit so far" : "已点亮"} ${years.length}${avPartialTotal ? " / " + avPartialTotal : ""} ${en ? "years" : " 年"}</b>
+      <span class="hint">${en ? "Each finished year lights up instantly. You may leave — enable the completion email to receive the final record."
+                             : "每完成一年即时点亮，不必等全部年份跑完；可离场，开启完成邮件通知后接收最终记录。"}</span>
+    </div>
+    <div class="partial-orbit">${avPartialOrbit(years)}</div>
+    <div class="partial-years">${years.map((year, index) => avPartialYearCard(year, index)).join("")}</div>`;
+  box.classList.add("partial-ready");
+  const newest = box.querySelector(".partial-years .partial-year:last-child");
+  if (newest) newest.classList.add("just-lit");
+  avPartialCount = years.length;
+}
+
+/* ───────── 完成通知开关 ───────── */
+async function avLoadNotifyPref() {
+  const toggle = $("av-notify-toggle");
+  if (!toggle) return;
+  try {
+    const data = await avApi("api/avatar/notify");
+    const en = avLocale() === "en";
+    toggle.checked = !!data.enabled;
+    toggle.disabled = !data.email_bound;
+    const hint = $("av-notify-hint");
+    if (!hint) return;
+    if (!data.email_bound) {
+      hint.textContent = en
+        ? "No email bound. Sign in with an email verification code to enable completion notices."
+        : "当前账号未绑定邮箱：用邮箱验证码登录后可开启完成通知。";
+    } else if (data.enabled) {
+      hint.textContent = en
+        ? `Completion email will be sent to ${data.email_masked}.`
+        : `推演完成后将发送到 ${data.email_masked}。`;
+    } else {
+      hint.textContent = en
+        ? "Enable to receive one email when the run finishes — safe to leave this page."
+        : "开启后推演完成会发送一封通知邮件，可安心离场。";
+    }
+  } catch (e) { /* 通知是旁路能力：失败不影响推演 */ }
+}
+
+function avBindNotify() {
+  const toggle = $("av-notify-toggle");
+  if (!toggle) return;
+  toggle.onchange = async () => {
+    const want = toggle.checked;
+    toggle.disabled = true;
+    try {
+      await avApi("api/avatar/notify", { enabled: want });
+    } catch (e) {
+      toggle.checked = !want;
+    }
+    await avLoadNotifyPref();
+  };
+}
+
+/* ───────── 5 年星轨海报与精装 PDF ───────── */
+function avSetJourneyReady(ready) {
+  ["av-btn-poster", "av-journey-print"].forEach(id => {
+    const button = $(id);
+    if (button) button.disabled = !ready;
+  });
+}
+
+function avUpdatePrintMeta(doc) {
+  const meta = $("print-meta");
+  if (!meta) return;
+  const title = (doc && (doc.chosen_label || doc.decision)) ||
+    (avCurrentJourney && avCurrentJourney.timeline && avCurrentJourney.timeline.character &&
+      avCurrentJourney.timeline.character.name) || "赛博分身推演";
+  meta.textContent = `${title} · ${new Date().toLocaleDateString("en-CA")} · 玄学议会 Mystic Council`;
+}
+
+function avBuildStarPosterData() {
+  const en = avLocale() === "en";
+  if (!avCurrentJourney) {
+    return { title: en ? "Life Track" : "人生轨迹", subtitle: "", years: [], summary: "", domain: "mystic-council.app" };
+  }
+  if (avCurrentJourney.kind === "timeline") {
+    const tl = avCurrentJourney.timeline || {};
+    const nodes = (tl.nodes || []).slice(0, 5);
+    return {
+      title: tl.character?.name
+        ? `${tl.character.name} · ${en ? "Panorama" : "全景人生"}`
+        : (en ? "Panorama Life Track" : "全景人生推演"),
+      subtitle: String(tl.direction?.rationale || tl.character?.bio || "").slice(0, 140),
+      years: nodes.map(node => ({
+        year: node.year, title: node.label || node.question || "",
+        keyword: (node.consensus && node.consensus.grade) || "",
+      })),
+      summary: String(nodes[0]?.consensus?.summary || tl.character?.bio || "").slice(0, 220),
+      domain: "mystic-council.app",
+    };
+  }
+  const doc = avCurrentJourney.doc || {};
+  const years = avMainLifeNodes(doc.root || {});
+  return {
+    title: doc.chosen_label || doc.decision || (en ? "The Path You Chose" : "你所选择的道路"),
+    subtitle: String(doc.decision || "").slice(0, 140),
+    years: years.slice(0, 5).map(year => ({
+      year: year.year, title: year.title || "",
+      keyword: String((year.development && year.development.career) || year.grade || "").slice(0, 18),
+    })),
+    summary: String((doc.root && doc.root.summary) || "").slice(0, 220),
+    domain: "mystic-council.app",
+  };
+}
+
+function avPosterClick() {
+  if (!window.MysticPoster) {
+    $("av-operation-status").textContent = avLocale() === "en"
+      ? "Poster module is still loading — try again." : "海报模块加载中，请稍后再试。";
+    $("av-operation-status").classList.remove("hidden");
+    return;
+  }
+  const canvas = window.MysticPoster.renderStarPathPoster(avBuildStarPosterData(), avLocale());
+  window.MysticPoster.openPosterPreview(canvas, `mystic-council-star-path-${Date.now()}.png`);
 }
 
 /* ───────── ③ 人生轨迹 ───────── */
@@ -769,6 +948,9 @@ function avInitLifePlayback(years, startYear) {
 function renderSelectedLife(doc) {
   avLifePlayback?.stop();
   avLifePlayback = null;
+  avCurrentJourney = { kind: "decision", doc };
+  avSetJourneyReady(true);
+  avUpdatePrintMeta(doc);
   const years = avMainLifeNodes(doc.root);
   const labels = { career: "事业与学业", finances: "财务", relationships: "家庭与关系", wellbeing: "身心与生活" };
   $("av-journey-timeline").innerHTML = `<div class="life-route-head">
@@ -803,6 +985,9 @@ function renderDecisionTree(doc) {
   }
   avLifePlayback?.stop();
   avLifePlayback = null;
+  avCurrentJourney = { kind: "decision", doc };
+  avSetJourneyReady(true);
+  avUpdatePrintMeta(doc);
   const years = avMainLifeNodes(root);
   const yearPositions = new Map(years.map((year, index) => [year.node_id, index]));
   const chip = (g) => {
@@ -848,6 +1033,9 @@ function renderDecisionTree(doc) {
 function renderTimeline(tl) {
   avLifePlayback?.stop();
   avLifePlayback = null;
+  avCurrentJourney = { kind: "timeline", timeline: tl };
+  avSetJourneyReady(true);
+  avUpdatePrintMeta({ decision: (tl.character && tl.character.name) || "" });
   document.querySelector(".journey-legend").classList.remove("hidden");
   const nodes = tl.nodes || [];
   if (!nodes.length) return;
@@ -1126,6 +1314,9 @@ function initAvatar() {
   $("av-btn-auto").onclick = () => avChooseDecision(avSelectedOptionId);
   $("av-btn-run").onclick = avStartPanoramaOnly;
   $("av-journey-again").onclick = avNewDecision;
+  $("av-btn-poster").onclick = avPosterClick;
+  $("av-journey-print").onclick = () => window.print();
+  avBindNotify();
   $("av-decision-text").addEventListener("input", avResetDecision);
   $("av-decision-horizon").addEventListener("change", avUpdateWalkButton);
   document.querySelectorAll("[data-example]").forEach(button => button.onclick = () => {
@@ -1198,6 +1389,7 @@ function initAvatar() {
     avShow(location.hash.slice(1) || (avBuilt ? "decide" : "setup"), false);
     avPrefillFromUrl();
     avUpdateCouncilLink();
+    avLoadNotifyPref();
     loadAvatarHistory(); avRestoreLatest(); avLoadChatHistory();
   })();
 }
@@ -1209,6 +1401,11 @@ document.addEventListener("mystic:langchange", () => {
   avShow(name, false);
   avUpdateCouncilLink();
   avRefreshSchoolNames();
+  avLoadNotifyPref();
+  const partialBox = $("av-partial-timeline");
+  if (avPartialData.length && partialBox && !partialBox.classList.contains("hidden")) {
+    avRenderPartialYears(avPartialData, { progress: { total: avPartialTotal } }, true);
+  }
 });
 
 document.addEventListener("input", event => {

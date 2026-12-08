@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import html as html_lib
 import json
 import re
 from contextlib import asynccontextmanager
@@ -13,7 +14,7 @@ from uuid import uuid4
 
 from fastapi import Depends, FastAPI, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 from langgraph.types import Command
@@ -32,14 +33,15 @@ from ..schools.registry import (
     select_preset,
 )
 from . import memory_store
-from .auth import COOKIE_NAME, current_user, router as auth_router
+from .auth import COOKIE_NAME, current_user, local_mode_enabled, router as auth_router
 from .avatar import router as avatar_router
-from .billing import (daily_router, payment_required_payload, router as billing_router,
-                      settle_reservation, try_reserve_council)
+from .billing import (billing_enforced, daily_router, payment_required_payload,
+                      router as billing_router, settle_reservation, try_reserve_council)
 from .solo import router as solo_router
 
 DB_PATH = Path("archives/sessions.db")
 STATIC_DIR = Path(__file__).parent.parent.parent.parent / "web" / "static"
+APP_VERSION = "0.1.0"
 
 
 @asynccontextmanager
@@ -263,6 +265,51 @@ async def config_info():
             "max_rounds": s.max_rounds}
 
 
+# ---------------- 健康检查（M3，免登录公开端点） ----------------
+
+def _db_wal_enabled() -> bool:
+    """任一业务 SQLite 使用 WAL 即视为开启（缺失数据库时返回 False）。"""
+    import sqlite3
+
+    for path in (DB_PATH, memory_store.DB_PATH):
+        try:
+            if not path.exists():
+                continue
+            conn = sqlite3.connect(str(path), timeout=2)
+            try:
+                mode = conn.execute("PRAGMA journal_mode").fetchone()[0]
+            finally:
+                conn.close()
+            if str(mode).lower() == "wal":
+                return True
+        except Exception:
+            continue
+    return False
+
+
+def _ephemeris_ready() -> bool:
+    """只检查本地 de421.bsp 是否已就绪，绝不触发网络下载。"""
+    try:
+        from ..engines.ephemeris import _ephemeris_dir
+
+        return (_ephemeris_dir() / "de421.bsp").exists()
+    except Exception:
+        return False
+
+
+@app.get("/healthz")
+async def healthz():
+    """生产健康检查：免登录，供 Docker HEALTHCHECK / 负载均衡探测。"""
+    return {
+        "status": "ok",
+        "version": APP_VERSION,
+        "db_wal": _db_wal_enabled(),
+        "local_mode": local_mode_enabled(),
+        "billing_enforced": billing_enforced(),
+        "ephemeris_ready": _ephemeris_ready(),
+    }
+
+
 @app.websocket("/ws/{session_id}")
 async def council_ws(websocket: WebSocket, session_id: str):
     """议会 WebSocket：start → 流式事件 → 仪式请求/回复 → 终局报告。"""
@@ -387,6 +434,250 @@ async def get_report(sid: str, user: dict = Depends(current_user)):
         "readings": v.get("readings"), "debate_log": v.get("debate_log"),
         "agenda": v.get("agenda"), "archive_path": v.get("archive_path"),
     }
+
+
+# ---------------- 精装 PDF 命书打印排版（M3） ----------------
+
+_PRINT_CSS = """
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: #e9e2d0; color: #2a2418;
+  font-family: "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif;
+  line-height: 1.85;
+}
+.toolbar {
+  position: sticky; top: 0; z-index: 10; display: flex; justify-content: space-between;
+  align-items: center; gap: 16px; padding: 12px 26px; background: #14100a; color: #e9cb92;
+  border-bottom: 2px solid #d4b77b;
+}
+.toolbar strong { letter-spacing: 3px; font-weight: 600; }
+.toolbar .actions { display: flex; gap: 10px; align-items: center; }
+.toolbar button, .toolbar a {
+  background: linear-gradient(135deg, #9a7b34, #d4b77b); color: #14100a; border: 0;
+  padding: 9px 20px; border-radius: 6px; font: inherit; font-weight: 700; cursor: pointer;
+  text-decoration: none;
+}
+.toolbar a.ghost { background: transparent; color: #d4b77b; border: 1px solid #d4b77b66; }
+.sheet {
+  width: min(210mm, 96vw); margin: 24px auto 48px; background: #fffaf0;
+  box-shadow: 0 18px 60px rgba(30, 22, 8, .22); padding: 18mm 16mm;
+  border: 1px solid #cbb98b;
+}
+.cover {
+  min-height: 246mm; display: flex; flex-direction: column; justify-content: center;
+  align-items: center; text-align: center; border: 3px double #a98b4a; padding: 20mm 14mm;
+  page-break-after: always;
+}
+.cover .seal {
+  width: 74px; height: 74px; border: 2px solid #8a2f28; color: #8a2f28; border-radius: 50%;
+  display: grid; place-items: center; font-size: 26px; letter-spacing: 0; margin-bottom: 22px;
+  transform: rotate(-6deg);
+}
+.cover .brand { color: #8a6d1f; letter-spacing: 6px; font-size: 14px; margin-bottom: 26px; }
+.cover h1 { font-size: 40px; letter-spacing: 12px; margin: 0 0 8px; font-weight: 600; }
+.cover .sub { color: #7a6a48; letter-spacing: 4px; font-size: 13px; margin-bottom: 40px; }
+.cover .question {
+  font-size: 19px; line-height: 2; max-width: 150mm; margin: 0 auto 40px;
+  border-top: 1px solid #cbb98b; border-bottom: 1px solid #cbb98b; padding: 22px 8px;
+}
+.cover .meta { color: #7a6a48; font-size: 12px; letter-spacing: 1px; }
+h2.section {
+  font-size: 18px; letter-spacing: 3px; color: #5c4715; margin: 34px 0 14px;
+  padding-bottom: 7px; border-bottom: 1px solid #cbb98b;
+}
+h3.topic { font-size: 15px; color: #3d3218; margin: 22px 0 8px; }
+p { margin: 8px 0; font-size: 13.5px; text-align: justify; }
+ul { margin: 6px 0 6px 22px; padding: 0; font-size: 13px; }
+li { margin: 4px 0; }
+.major {
+  background: #f4eeda; border-left: 4px solid #8a6d1f; border-radius: 4px;
+  padding: 12px 16px; margin: 12px 0;
+}
+.major .label { color: #7a5b12; font-weight: 700; letter-spacing: 1px; }
+.dissent {
+  background: #f7ece6; border: 1px solid #c9a45b; border-left: 6px solid #8a2f28;
+  border-radius: 4px; padding: 14px 18px; margin: 12px 0;
+}
+.dissent .label { color: #8a2f28; font-weight: 700; letter-spacing: 1px; }
+.dissent .count { color: #8a2f28; font-size: 12px; }
+.school-card {
+  border: 1px solid #ded2b1; border-radius: 4px; padding: 12px 16px; margin: 10px 0;
+  page-break-inside: avoid;
+}
+.school-card b { color: #5c4715; }
+.school-card .grade { color: #8a2f28; font-size: 12px; margin-left: 8px; }
+.school-card .conf { color: #7a6a48; font-size: 11px; margin-left: 6px; }
+.facets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.facet { border: 1px solid #c9a45b; color: #6b5416; border-radius: 999px; padding: 1px 10px; font-size: 11px; }
+.disclaimer {
+  margin-top: 42px; padding-top: 16px; border-top: 1px solid #cbb98b;
+  color: #7a6a48; font-size: 11.5px; line-height: 1.8;
+}
+.empty { color: #7a6a48; font-size: 12.5px; }
+@media print {
+  @page { size: A4; margin: 14mm 12mm; }
+  body { background: #fff; }
+  .no-print, .toolbar { display: none !important; }
+  .sheet { width: auto; margin: 0; padding: 0; border: 0; box-shadow: none; background: #fff; }
+  .cover { min-height: auto; page-break-after: always; }
+  h2.section { page-break-after: avoid; }
+  .dissent, .school-card, .major { page-break-inside: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+"""
+
+
+def _printable_report_html(sid: str, session: dict, state: dict, locale: str) -> str:
+    """生成自包含的精装命书打印页（玄墨/典雅纸质双模式，浏览器另存 PDF）。"""
+    en = locale == "en"
+    esc = html_lib.escape
+    report = state.get("final_report") or {}
+    tally = state.get("tally") or []
+    readings = state.get("readings") or []
+    question = session.get("question") or ""
+    created = (session.get("created_at") or "").replace("T", " ")
+    qtype = session.get("question_type") or "general"
+    qtype_label = (QUESTION_TYPE_EN.get(qtype) if en else QUESTION_TYPE_CN.get(qtype)) or qtype
+    moment = state.get("moment") or ""
+    seed = state.get("seed") or ""
+    school_names = [r.get("school_name") or r.get("school_id") or "" for r in readings]
+    headline = report.get("headline") or session.get("headline") or ("No verdict" if en else "（无综述）")
+    advice = str(report.get("overall_advice") or "")
+
+    labels = {
+        "title": "Deluxe Blueprint" if en else "精装命书",
+        "title_sub": "A Printing Edition of the Mystic Council" if en
+        else "玄学议会 · 典藏打印版",
+        "brand": "MYSTIC COUNCIL · 观星问命" if en else "玄学议会 · 观星问命",
+        "question": "The Question" if en else "所问何事",
+        "overview": "Chart Overview" if en else "排盘总览",
+        "majority": "Majority Synthesis" if en else "议会多数派综述",
+        "topic_majority": "Majority Verdict" if en else "多数派结论",
+        "dissent": "Dissenting Opinion" if en else "少数派异见书",
+        "schools": "All Schools · Essential Readings" if en else "全部门派精华",
+        "disclaimer": "Disclaimer" if en else "合规免责声明",
+        "save": "Save as PDF" if en else "保存为 PDF / Save as PDF",
+        "back": "Back" if en else "返回档案",
+        "meta": "Session" if en else "卦例编号",
+    }
+
+    def _paras(text: str) -> str:
+        out = []
+        for raw in str(text or "").split("\n"):
+            line = raw.strip().lstrip("#").strip()
+            if not line:
+                continue
+            out.append(f"<p>{esc(line)}</p>")
+        return "".join(out) or f'<p class="empty">{"—"}</p>'
+
+    overview_rows = [
+        (("Question type" if en else "问题类型"), esc(str(qtype_label))),
+        (("Moment" if en else "占问时刻"), esc(str(moment) or "—")),
+        (("Seed" if en else "随机种子"), esc(str(seed) or "—")),
+        (("Schools" if en else "参战门派"), esc("、".join(school_names) if not en else ", ".join(school_names)) or "—"),
+        (("Topics" if en else "议题数"), str(len(tally))),
+    ]
+    overview_html = "".join(
+        f"<p><b>{label}：</b>{value}</p>" if not en else f"<p><b>{label}:</b> {value}</p>"
+        for label, value in overview_rows)
+
+    topics_html = ""
+    for item in tally:
+        title = esc(str(item.get("topic_title") or ""))
+        majority = esc(str(item.get("majority_claim") or ""))
+        reasons = "".join(f"<li>{esc(str(r))}</li>" for r in (item.get("majority_reasons") or [])[:6])
+        topics_html += f'<h3 class="topic">{title}</h3>'
+        topics_html += (f'<div class="major"><div class="label">{labels["topic_majority"]}'
+                        f'（{int(item.get("majority_count") or 0)}/{int(item.get("total_votes") or 0)}）</div>'
+                        f"<p>{majority or '—'}</p>"
+                        f"{'<ul>' + reasons + '</ul>' if reasons else ''}</div>")
+    if not topics_html:
+        topics_html = f'<p class="empty">{"No topic records." if en else "本次议会未留下议题记录。"}</p>'
+
+    dissent_html = ""
+    for item in tally:
+        for dissent in (item.get("dissent") or []):
+            dissent_html += (
+                f'<div class="dissent"><div class="label">{labels["dissent"]} · '
+                f'<span class="count">{int(dissent.get("count") or 0)} '
+                f'{"votes" if en else "票"}</span></div>'
+                f'<p><b>{esc(str(item.get("topic_title") or ""))}：</b>'
+                f'{esc(str(dissent.get("claim") or ""))}</p></div>')
+    if not dissent_html:
+        dissent_html = (f'<p class="empty">{"No dissenting opinion was recorded for this council." if en else "本次议会议题未形成少数派异见（或全部议题达成一致）。"}</p>')
+
+    schools_html = ""
+    for reading in readings:
+        name = esc(str(reading.get("school_name") or reading.get("school_id") or ""))
+        grade = esc(str(reading.get("verdict_grade") or ""))
+        confidence = reading.get("confidence")
+        conf_text = f"{float(confidence):.2f}" if isinstance(confidence, (int, float)) else "—"
+        stance = esc(str(reading.get("stance_summary") or ""))
+        findings = "".join(f"<li>{esc(str(k))}</li>" for k in (reading.get("key_findings") or [])[:6])
+        facets = "".join(
+            f'<span class="facet">{esc(str(fv.get("facet") or ""))} {esc(str(fv.get("grade") or ""))}</span>'
+            for fv in (reading.get("facet_verdicts") or []))
+        facets_html = f'<div class="facets">{facets}</div>' if facets else ""
+        schools_html += (
+            f'<div class="school-card"><b>{name}</b>'
+            f'<span class="grade">{grade}</span>'
+            f'<span class="conf">{"confidence" if en else "置信"} {conf_text}</span>'
+            f"<p>{stance or '—'}</p>"
+            f"{'<ul>' + findings + '</ul>' if findings else ''}"
+            f"{facets_html}</div>")
+    if not schools_html:
+        schools_html = f'<p class="empty">{"No school readings were recorded." if en else "本次议会未留下门派原始断语。"}</p>'
+
+    disclaimer = report.get("disclaimer") or (
+        "This document is for traditional-culture research, self-reflection and entertainment only. "
+        "It is not medical, legal, or investment advice, and must not be used as the sole basis for real-world decisions."
+        if en else
+        "本文档仅用于传统文化研究、自我探索与娱乐用途，不构成医疗、法律或投资建议，"
+        "不应作为现实决策的唯一依据。命理结论具有不确定性，请结合现实情况独立判断。")
+
+    return (
+        f'<!DOCTYPE html><html lang="{"en" if en else "zh-CN"}"><head><meta charset="UTF-8">'
+        f'<meta name="viewport" content="width=device-width, initial-scale=1.0">'
+        f'<title>{labels["title"]} · {esc(question[:40])}</title>'
+        f"<style>{_PRINT_CSS}</style></head><body>"
+        f'<div class="toolbar no-print"><strong>☯ {labels["brand"]}</strong>'
+        f'<div class="actions"><a class="ghost" href="/app/vault">{labels["back"]}</a>'
+        f'<button type="button" onclick="window.print()">🖨 {labels["save"]}</button></div></div>'
+        f'<div class="sheet"><section class="cover">'
+        f'<div class="seal">命</div>'
+        f'<div class="brand">{labels["brand"]}</div>'
+        f'<h1>{labels["title"]}</h1><div class="sub">{labels["title_sub"]}</div>'
+        f'<div class="question">{esc(question) or "—"}</div>'
+        f'<div class="meta">{labels["meta"]} {esc(sid)} · {esc(created)} · '
+        f'{len(readings)} {"schools" if en else "派参断"}</div></section>'
+        f'<h2 class="section">{labels["overview"]}</h2>{overview_html}'
+        f'<h2 class="section">{labels["majority"]}</h2>'
+        f'<div class="major"><div class="label">{esc(str(headline))}</div></div>'
+        f"{_paras(advice)}{topics_html}"
+        f'<h2 class="section">{labels["dissent"]}</h2>{dissent_html}'
+        f'<h2 class="section">{labels["schools"]}</h2>{schools_html}'
+        f'<div class="disclaimer"><b>{labels["disclaimer"]}：</b>{esc(str(disclaimer))}</div>'
+        f"</div></body></html>"
+    )
+
+
+@app.get("/api/report/{sid}/printable")
+async def report_printable(sid: str, locale: str = "zh",
+                           user: dict = Depends(current_user)):
+    """精装 PDF 命书打印排版页：需登录且校验归属，浏览器 window.print() 另存 PDF。"""
+    session = memory_store.get_session(sid, user_id=user["user_id"])
+    if not session:
+        return JSONResponse({"error": "not found"}, status_code=404)
+    graph = app.state.graph
+    config = {"configurable": {"thread_id": sid}}
+    try:
+        snap = await graph.aget_state(config)
+    except Exception:
+        return JSONResponse({"error": "session not found"}, status_code=404)
+    if not snap or not snap.values:
+        return JSONResponse({"error": "session not found"}, status_code=404)
+    return HTMLResponse(_printable_report_html(
+        sid, session, snap.values, "en" if locale == "en" else "zh"))
 
 
 # 静态资源挂载（必须在所有 API 路由之后注册，避免遮蔽）

@@ -66,6 +66,11 @@
   </header>
 
   <main id="workspace" tabindex="-1">
+    <div class="print-only print-doc-head">
+      <p class="print-brand">☯ 玄学议会 · Mystic Council</p>
+      <h1>精装命书 · 赛博分身推演</h1>
+      <p class="print-meta" id="print-meta">选择的另一种可能 · 逐年推演记录</p>
+    </div>
     <section id="av-screen-setup" class="screen active" aria-labelledby="setup-heading">
       <div class="page-heading"><div><h1 id="setup-heading">先认识你，再成为你。</h1><p>让经历、性格和你在意的事，成为分身作出选择的依据。</p></div><span class="page-context" id="av-profile-status">尚未建立分身</span></div>
       <div class="setup-layout">
@@ -137,7 +142,18 @@
               <p id="av-busy-elapsed" class="hint hidden" aria-live="off"></p>
             </div>
           </div>
-          <div id="av-progress-card" class="workspace-panel progress-panel hidden"><div class="panel-heading"><h2 id="av-progress-title">推演正在进行</h2><p>进度会自动保存，返回页面后可继续查看。</p></div><div id="av-run-events" class="mini-feed" role="log" aria-live="polite"></div></div>
+          <div id="av-progress-card" class="workspace-panel progress-panel hidden">
+            <div class="panel-heading"><h2 id="av-progress-title">推演正在进行</h2><p>进度会自动保存；每完成一年立即点亮，可离场稍后回来。</p></div>
+            <div class="av-notify-row">
+              <label class="av-check" for="av-notify-toggle">
+                <input type="checkbox" id="av-notify-toggle">
+                <span data-i18n="twin.notify_label">完成后邮件通知</span>
+              </label>
+              <span class="hint" id="av-notify-hint">绑定邮箱后可开启完成通知。</span>
+            </div>
+            <div id="av-partial-timeline" class="partial-timeline hidden" aria-live="polite"></div>
+            <div id="av-run-events" class="mini-feed" role="log" aria-live="polite"></div>
+          </div>
         </div>
         <aside class="decision-aside"><svg class="astral-dial" viewBox="0 0 240 240" aria-hidden="true"><use href="#astral-dial"/></svg><h2>这一次，由你选路。</h2><p>把选择交给分身去经历，<br>看看几年后可能发展成什么样。</p><ol class="path-process"><li><span class="process-node">1</span><div><strong>先算命</strong><p>看每条路的吉凶、机会与风险</p></div></li><li><span class="process-node">2</span><div><strong>你选一条路</strong><p>选定道路，再确定走 3、4 或 5 年</p></div></li><li><span class="process-node">3</span><div><strong>分身替你走</strong><p>按你的性格行动，逐年查看发展</p></div></li></ol><button class="aside-action" data-av="verify">了解我的分身<svg class="icon"><use href="#icon-arrow"/></svg></button>
           <div class="cross-link-card twin-upsell" id="twin-upsell-card">
@@ -150,7 +166,7 @@
     </section>
 
     <section id="av-screen-journey" class="screen" aria-labelledby="journey-heading">
-      <div class="page-heading"><div><h1 id="journey-heading">选择之后，生活怎样展开。</h1><p>沿你选定的道路，查看分身每年的行动、经历与发展。</p></div><button class="btn primary compact" id="av-journey-again">新的决策<svg class="icon"><use href="#icon-arrow"/></svg></button></div>
+      <div class="page-heading"><div><h1 id="journey-heading">选择之后，生活怎样展开。</h1><p>沿你选定的道路，查看分身每年的行动、经历与发展。</p></div><div class="button-group journey-actions"><button class="btn secondary compact" id="av-btn-poster" data-i18n="twin.poster_btn" disabled>生成 3:4 星轨海报</button><button class="btn secondary compact" id="av-journey-print" data-i18n="twin.print_btn" disabled>导出精装 PDF 命书</button><button class="btn primary compact" id="av-journey-again">新的决策<svg class="icon"><use href="#icon-arrow"/></svg></button></div></div>
       <div class="workspace-panel journey-panel"><div class="journey-toolbar"><h2>人生轨迹</h2><div class="journey-legend"><span><i class="legend-main"></i>所选主线</span><span><i class="legend-side"></i>对照支线</span></div></div><div id="av-journey-timeline"><div class="empty-state"><span class="empty-symbol"><svg class="icon"><use href="#icon-path"/></svg></span><h3>你的第一条路径，尚待探索。</h3><p>从一个真实的选择开始，分身会将可能的未来展开在这里。</p><button class="btn primary" data-av="decide">发起决策推演</button></div></div></div>
     </section>
 
@@ -163,12 +179,16 @@
     </section>
 
     <section id="av-screen-history" class="screen" aria-labelledby="history-heading"><div class="page-heading"><div><h1 id="history-heading">每一次选择，都有迹可循。</h1><p>重访之前的推演，看看当时的处境与判断。</p></div><button class="btn secondary compact" id="av-history-refresh">刷新记录</button></div><div class="workspace-panel history-panel"><div class="history-heading"><h2>推演记录</h2><span id="av-history-count" class="hint"></span></div><div id="av-history-list" aria-live="polite"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div></section>
+    <div class="print-only print-disclaimer">
+      本命书仅用于传统文化研究、自我探索与娱乐用途，不构成医疗、法律或投资建议。推演结论不构成现实决策依据。
+    </div>
   </main>
   <footer data-i18n="twin.footer">传统文化研究与娱乐用途。推演结论不构成现实决策依据。</footer>
 </div>
 
 <script src="/i18n.js"></script>
 <script src="/auth.js?v=11"></script>
-<script src="/avatar.js?v=17"></script>
+<script src="/poster.js?v=1"></script>
+<script src="/avatar.js?v=18"></script>
 </body>
 </html>

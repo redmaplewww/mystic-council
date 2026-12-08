@@ -601,3 +601,94 @@ html[lang="en"] body, html[lang="en"] h1, html[lang="en"] h2, html[lang="en"] h3
 .twin-upsell { flex-direction: column; align-items: flex-start; }
 .twin-upsell .btn { margin-top: 6px; }
 .free-note { color: #d4b77bcc; border-top: 1px dashed #d4b77b33; padding-top: 12px; margin-top: 14px; }
+
+/* ═════════ M3：逐年流式点亮 / 完成通知 / 精装 PDF 打印 ═════════ */
+.print-only { display: none; }
+.journey-actions { justify-content: flex-end; }
+.av-notify-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin: 0 0 16px; padding: 12px 16px; border: 1px dashed var(--line); border-radius: var(--radius-control);
+  background: #16201e;
+}
+.av-notify-row .av-check { font-size: 13px; color: var(--ink); }
+.av-notify-row .hint { font-size: 12px; line-height: 1.6; }
+
+.partial-timeline {
+  margin: 0 0 18px; padding: 18px; border: 1px solid #756a4a55; border-radius: var(--radius);
+  background: linear-gradient(160deg, #18231f, #131f23 70%);
+}
+.partial-timeline .partial-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.partial-timeline .partial-head b { color: var(--gold2); font-size: 14px; letter-spacing: 1px; }
+.partial-timeline .partial-head .hint { font-size: 12px; line-height: 1.65; max-width: 460px; }
+.partial-orbit-svg { width: 100%; height: auto; display: block; margin: 4px 0 8px; }
+.partial-orbit-guide { stroke: var(--line); stroke-width: 1; opacity: .6; }
+.partial-orbit-track { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px #d4b77b44); }
+.partial-orbit-star { fill: var(--bg); stroke: var(--gold2); stroke-width: 2.4; }
+.partial-orbit-svg text { fill: var(--dim); font-size: 13px; font-family: var(--font-ui); }
+.partial-years { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.partial-year {
+  border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: 10px;
+  background: #131f23; padding: 12px 14px; animation: partialLit .5s var(--ease);
+}
+.partial-year.just-lit { border-color: var(--gold); box-shadow: 0 0 22px #d4b77b33; }
+@keyframes partialLit {
+  from { opacity: 0; transform: translateY(10px) scale(.98); box-shadow: 0 0 0 #d4b77b00; }
+  to { opacity: 1; transform: none; }
+}
+.partial-year-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--dim); font-size: 12px; }
+.partial-year h4 { margin: 8px 0 6px; color: var(--gold2); font-size: 15px; line-height: 1.5; }
+.partial-year > p { color: var(--dim); font-size: 12.5px; line-height: 1.7; }
+.partial-state { margin: 10px 0 0; display: grid; gap: 6px; }
+.partial-state dt { color: var(--gold); font-size: 11px; letter-spacing: .5px; }
+.partial-state dd { margin: 2px 0 0; color: var(--ink); font-size: 12.5px; line-height: 1.65; }
+
+/* 精装命书：打印时隐藏操作层，只保留当前推演与纸面信息 */
+@media print {
+  @page { size: A4; margin: 16mm 13mm; }
+  html { background: #fff; }
+  body {
+    background: #fff !important; color: #1d1a14 !important;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .app-sidebar, .sidebar-scrim, .app-topbar, .journey-actions, .journey-toolbar,
+  .av-notify-row, .av-actions, .button-group, .av-link, button, .btn,
+  #main-nav, .back-to-council, .sidebar-bottom, .life-orbit .orbit-heading button,
+  .orbit-years, .orbit-current button, #av-progress-card, .skip-link { display: none !important; }
+  .app-shell { margin-left: 0 !important; }
+  main { display: block !important; padding: 0 !important; max-width: none !important; width: 100% !important; }
+  .screen { display: none !important; }
+  .screen.active { display: block !important; }
+  .print-only { display: block !important; }
+  .print-doc-head {
+    text-align: center; border-bottom: 3px double #8a6d1f; padding-bottom: 16px; margin-bottom: 22px;
+  }
+  .print-brand { color: #8a6d1f; letter-spacing: 4px; font-size: 12px; }
+  .print-doc-head h1 { color: #1d1a14; font-size: 26px; letter-spacing: 8px; margin: 10px 0 6px; }
+  .print-meta { color: #6b6355; font-size: 11px; letter-spacing: 1px; }
+  .print-disclaimer {
+    display: block !important; margin-top: 26px; padding-top: 12px; border-top: 1px solid #c9bd9d;
+    color: #6b6355; font-size: 10.5px; line-height: 1.8;
+  }
+  .workspace-panel, .journey-panel { border: 0 !important; background: #fff !important; box-shadow: none !important; }
+  .page-heading h1, .page-heading p, .life-route-head h2, .life-route-head p,
+  .life-route-head .hint, .dtree-head, .av-charcard, .av-charcard .hint { color: #1d1a14 !important; }
+  .life-route-head, .av-charcard { border-bottom: 1px solid #c9bd9d; padding-bottom: 12px; }
+  .life-year, .tl-node, .dnode-card, .life-orbit, .partial-year {
+    break-inside: avoid; page-break-inside: avoid;
+    background: #fff !important; color: #1d1a14 !important; border-color: #c9bd9d !important;
+    box-shadow: none !important;
+  }
+  .life-year h3, .life-year h4, .life-year h5, .life-year strong, .tl-node h3, .tl-node b,
+  .dnode-title, .dnode-card b, .life-state dd, .life-state dt, .life-events p, .life-action p,
+  .life-next, .tl-cons, .tl-anchor, .tl-q, .tl-decision, .av-facet { color: #1d1a14 !important; }
+  .life-year + .life-year { page-break-before: auto; }
+  .life-year:nth-child(n+2) { break-before: auto; }
+  .life-years { padding: 0 !important; }
+  .life-orbit { border: 1px solid #c9bd9d !important; padding: 8px !important; }
+  .orbit-map { color: #8a6d1f !important; }
+  .orbit-track, .orbit-trace { stroke: #8a6d1f !important; }
+  .orbit-stop, .orbit-traveler, .orbit-traveler-ring { fill: #8a6d1f !important; stroke: #8a6d1f !important; }
+  .orbit-current, .orbit-note { color: #1d1a14 !important; }
+  a { color: inherit !important; text-decoration: none !important; }
+  footer { display: none !important; }
+}
