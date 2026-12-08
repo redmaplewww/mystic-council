@@ -1,14 +1,17 @@
-"""人类图引擎（pyswisseph）：出生盘（个性）+ 太阳回退88°盘（设计）→ 64门/36通道/9中心/类型/权威。
+"""人类图引擎（Skyfield）：出生盘（个性）+ 太阳回退88°盘（设计）→ 64门/36通道/9中心/类型/权威。
 
 门轮数据结构与判定规则参考 MIT 开源 life-chart-engine（gate wheel: Gate25 起于黄经358.625°）。
+星体黄经与设计盘时刻由 MIT 许可的 :mod:`mystic.engines.ephemeris` 计算，
+不再依赖 AGPL 的 pyswisseph。
 """
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from . import register, EngineError
+from . import EngineError, register
 from .calendar import parse_birth_datetime, resolve_coords
+from .ephemeris import find_sun_longitude_before, to_utc, tropical_positions
 
 # 64门黄道轮次序（自黄经358.625°起，每门5.625°，每线0.9375°）
 GATE_SEQ = [25, 17, 21, 51, 42, 3, 27, 24, 2, 23, 8, 20, 16, 35, 45, 12, 15, 52, 39, 53,
@@ -40,6 +43,11 @@ ALL_CENTERS = set(GATE_CENTER.values())
 
 BODY_NAMES = ["太阳", "地球", "北交", "南交", "月亮", "水星", "金星", "火星",
               "木星", "土星", "天王星", "海王星", "冥王星"]
+# 中文天体名 → ephemeris 行星键（地球/南北交由太阳与平均交点派生）
+_BODY_KEYS = {
+    "太阳": "sun", "月亮": "moon", "水星": "mercury", "金星": "venus", "火星": "mars",
+    "木星": "jupiter", "土星": "saturn", "天王星": "uranus", "海王星": "neptune", "冥王星": "pluto",
+}
 
 
 def gate_line(lon: float) -> tuple[int, int]:
@@ -50,27 +58,16 @@ def gate_line(lon: float) -> tuple[int, int]:
     return gate, min(line, 6)
 
 
-def _body_lons(jd) -> dict[str, float]:
-    import swisseph as swe
-
-    ids = [swe.SUN, None, swe.MEAN_NODE, None, swe.MOON, swe.MERCURY, swe.VENUS,
-           swe.MARS, swe.JUPITER, swe.SATURN, swe.URANUS, swe.NEPTUNE, swe.PLUTO]
-    out: dict[str, float] = {}
-    flags = swe.FLG_SWIEPH | swe.FLG_SPEED
-    for name, pid in zip(BODY_NAMES, ids):
-        if pid is None:
-            continue
-        lon = swe.calc_ut(jd, pid, flags)[0][0]
-        out[name] = lon
+def _body_lons(dt_utc: datetime) -> dict[str, float]:
+    """13 天体回归黄经（地球=太阳+180°，南交=北交+180°）。"""
+    positions = tropical_positions(dt_utc)
+    out: dict[str, float] = {
+        name: float(positions[key]["lon"]) for name, key in _BODY_KEYS.items()
+    }
     out["地球"] = (out["太阳"] + 180) % 360
-    out["南交"] = (out["北交"] + 180) % 360
+    out["北交"] = float(positions["mean_node"]["lon"])
+    out["南交"] = float(positions["south_node"]["lon"])
     return out
-
-
-def _sun_lon(jd) -> float:
-    import swisseph as swe
-
-    return swe.calc_ut(jd, swe.SUN, swe.FLG_SWIEPH | swe.FLG_SPEED)[0][0]
 
 
 @register("humandesign")
@@ -80,29 +77,15 @@ def cast(inp, moment: datetime, ritual: dict | None, seed: str) -> dict:
     if t_unknown:
         raise EngineError("人类图对出生时间极度敏感（月亮约2小时移一门），需精确到分钟的出生时间")
 
-    import swisseph as swe
-
-    tz_off = inp.extras.get("tz_offset") or "8"
-    tz = float(tz_off)
-    jd_birth = swe.julday(dt.year, dt.month, dt.day, dt.hour + dt.minute / 60.0 - tz)
+    tz = float(inp.extras.get("tz_offset") or "8")
+    dt_utc = to_utc(dt, tz_offset=tz)
 
     # 设计盘：太阳在出生时刻黄经-88°的时刻（出生前约88天）
-    sun_b = _sun_lon(jd_birth)
-    target = (sun_b - 88) % 360
-    lo, hi = jd_birth - 100, jd_birth - 80
-    for _ in range(60):
-        mid = (lo + hi) / 2
-        s = _sun_lon(mid)
-        diff = (s - target + 180) % 360 - 180
-        if diff < 0:
-            lo = mid
-        else:
-            hi = mid
-    jd_design = (lo + hi) / 2
-    yy, mm, dd, hh = swe.revjul(jd_design + tz / 24.0)
+    design_utc = find_sun_longitude_before(dt_utc, 88.0)
+    design_local = design_utc + timedelta(hours=tz)
 
-    P = _body_lons(jd_birth)   # 个性（黑）
-    D = _body_lons(jd_design)  # 设计（红）
+    P = _body_lons(dt_utc)        # 个性（黑）
+    D = _body_lons(design_utc)    # 设计（红）
 
     rows, gates = [], set()
     for name in BODY_NAMES:
@@ -180,7 +163,7 @@ def cast(inp, moment: datetime, ritual: dict | None, seed: str) -> dict:
                 "显示者": "告知后再行动", "投射者": "等待邀请", "反映者": "等待月亮周期（28天）"}
     return {
         "出生": f"{dt:%Y-%m-%d %H:%M}（UTC+{int(tz)}）" + (f" @ {inp.birth.birthplace}" if coords else ""),
-        "设计日期": f"{int(yy)}-{int(mm):02d}-{int(dd):02d}（太阳回退88°时刻）",
+        "设计日期": f"{design_local:%Y-%m-%d}（太阳回退88°时刻）",
         "类型": htype,
         "策略": strategy[htype],
         "权威": auth,

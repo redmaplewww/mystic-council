@@ -1,4 +1,6 @@
 .venv/
+# JPL 星历二进制（大体积，运行时按需下载/缓存，严禁入仓）
+*.bsp
 __pycache__/
 *.pyc
 *.egg-info/

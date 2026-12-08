@@ -1,14 +1,18 @@
-"""吠陀占星引擎（Jyotish，pyswisseph 恒星黄道 + Lahiri ayanamsa）：
+"""吠陀占星引擎（Jyotish，Lahiri 恒星黄道）：
 
 行星星座（恒星黄道）/上升 Lagna /月亮27宿 Nakshatra / Vimshottari Dasha 大运时间线。
+
+恒星黄经与 Lagna 由 MIT 许可的 :mod:`mystic.engines.ephemeris` 计算，
+不再依赖 AGPL 的 pyswisseph。
 """
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
-from . import register, EngineError
+from . import EngineError, register
 from .calendar import parse_birth_datetime, resolve_coords
+from .ephemeris import compute_houses, lahiri_ayanamsa, sidereal_positions, to_utc
 
 SIGNS = ["白羊", "金牛", "双子", "巨蟹", "狮子", "处女", "天秤", "天蝎", "射手", "摩羯", "水瓶", "双鱼"]
 
@@ -28,8 +32,9 @@ DASHA_ORDER = ["Ketu", "Venus", "Sun", "Moon", "Mars", "Rahu", "Jupiter", "Satur
 DASHA_YEARS = {"Ketu": 7, "Venus": 20, "Sun": 6, "Moon": 10, "Mars": 7,
                "Rahu": 18, "Jupiter": 16, "Saturn": 19, "Mercury": 17}
 
-PLANETS = [("太阳", "Sun"), ("月亮", "Moon"), ("火星", "Mars"), ("水星", "Mercury"),
-           ("木星", "Jupiter"), ("金星", "Venus"), ("土星", "Saturn")]
+# 中文名 → ephemeris 行星键
+PLANETS = [("太阳", "sun"), ("月亮", "moon"), ("火星", "mars"), ("水星", "mercury"),
+           ("木星", "jupiter"), ("金星", "venus"), ("土星", "saturn")]
 PLANET_CN = {"Ketu": "计都(Ketu)", "Rahu": "罗睺(Rahu)"}
 
 
@@ -41,28 +46,23 @@ def cast(inp, moment: datetime, ritual: dict | None, seed: str) -> dict:
         raise EngineError("吠陀占星需要出生地（城市或经纬度）以计算星盘")
     lon, lat = coords
 
-    import swisseph as swe
-
-    swe.set_sid_mode(swe.SIDM_LAHIRI, 0, 0)
-    flags = swe.FLG_SWIEPH | swe.FLG_SIDEREAL | swe.FLG_SPEED
-
     tz = float(inp.extras.get("tz_offset") or "8")
-    jd = swe.julday(dt.year, dt.month, dt.day, dt.hour + dt.minute / 60.0 - tz)
+    dt_utc = to_utc(dt, tz_offset=tz)
 
-    bodies: dict[str, float] = {}
-    for cn, name in PLANETS:
-        pid = getattr(swe, name.upper())
-        bodies[cn] = swe.calc_ut(jd, pid, flags)[0][0]
-    rahu = swe.calc_ut(jd, swe.MEAN_NODE, flags)[0][0]
+    positions = sidereal_positions(dt_utc)
+    bodies: dict[str, float] = {
+        cn: float(positions[key]["lon"]) for cn, key in PLANETS
+    }
+    rahu = float(positions["mean_node"]["lon"])
     bodies["罗睺Rahu"] = rahu
     bodies["计都Ketu"] = (rahu + 180) % 360
 
-    # 上升 Lagna
-    cusps, ascmc = swe.houses_ex(jd, lat, lon, b'W', flags=swe.FLG_SIDEREAL)
-    asc = ascmc[0]
+    # 上升 Lagna：Whole Sign 宫位的恒星黄道上升点
+    houses = compute_houses(dt_utc, lat, lon, system="whole_sign")
+    asc = (float(houses["asc"]) - lahiri_ayanamsa(dt_utc)) % 360
 
     def sign_deg(lon_: float) -> str:
-        return f"{SIGNS[int(lon_ // 30)]} {lon_ % 30:.1f}°"
+        return f"{SIGNS[int(lon_ // 30) % 12]} {lon_ % 30:.1f}°"
 
     planets_out = {name: sign_deg(lon_) for name, lon_ in bodies.items()}
 
@@ -73,15 +73,13 @@ def cast(inp, moment: datetime, ritual: dict | None, seed: str) -> dict:
     frac = (moon % (360 / 27)) / (360 / 27)
     balance_years = (1 - frac) * DASHA_YEARS[nak_lord]
 
-    # 大运时间线（首运残年 + 顺推两轮内）
+    # 大运时间线（首运残年 + 顺推一轮）
     order = DASHA_ORDER * 3
     start_lord_i = DASHA_ORDER.index(nak_lord)
     dashas = []
     cursor = datetime(dt.year, dt.month, dt.day)  # 近似以日为单位推演
-    from datetime import timedelta
 
     first = True
-    years_acc = 0.0
     for lord in order[start_lord_i:start_lord_i + 9]:
         yrs = balance_years if first else DASHA_YEARS[lord]
         end = cursor + timedelta(days=round(yrs * 365.25))
@@ -91,7 +89,6 @@ def cast(inp, moment: datetime, ritual: dict | None, seed: str) -> dict:
         })
         cursor = end
         first = False
-        years_acc += yrs
 
     # 当前大运
     now_dasha = next((d for d in dashas if d["起"] <= moment.strftime("%Y-%m") <= d["止"]), dashas[0] if dashas else None)
