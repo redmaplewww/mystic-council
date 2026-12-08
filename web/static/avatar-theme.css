@@ -535,3 +535,22 @@ footer { padding: 20px 44px 25px; color: var(--dim); font-size: 12px; max-width:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* M1：双向导流卡片与语言切换（与主站「玄墨古金」同令牌） */
+.cross-link-card {
+  margin-top: 18px; padding: 18px 20px; border: 1px solid #d4b77b66; border-radius: 14px;
+  background: linear-gradient(100deg, #19282a, #131f23 72%);
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+}
+.cross-link-card h3 { color: var(--gold2); font-size: .98rem; margin-bottom: 6px; letter-spacing: .5px; }
+.cross-link-card p { color: var(--dim); font-size: .84rem; line-height: 1.7; }
+.cross-link-card .btn { white-space: nowrap; }
+.nav-btn.lang-toggle {
+  background: transparent; color: var(--gold); border: 1px solid #d4b77b55;
+  border-radius: 20px; padding: 6px 13px; font-size: .78rem; cursor: pointer; width: auto;
+}
+.nav-btn.lang-toggle:hover { border-color: var(--gold); color: var(--gold2); }
+html[lang="en"] body, html[lang="en"] h1, html[lang="en"] h2, html[lang="en"] h3 {
+  font-family: Georgia, "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
+}
+@media (max-width: 720px) { .cross-link-card { flex-direction: column; align-items: flex-start; } }

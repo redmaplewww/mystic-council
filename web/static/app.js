@@ -1,6 +1,8 @@
 /* 玄学议会 前端 SPA：对话起卦 / 议会大厅 / 单派详卦 / 记忆 */
 const $ = (id) => document.getElementById(id);
 const SCHOOLS = {};
+const locale = () => (window.MysticI18n ? window.MysticI18n.locale : "zh");
+const L = (key, fallback) => (window.MysticI18n ? window.MysticI18n.t(key, fallback || key) : (fallback || key));
 let picked = new Set();
 let ws = null;
 let wsMode = "live";            // live | chat
@@ -19,6 +21,10 @@ const CITIES = ["北京","上海","广州","深圳","杭州","成都","重庆","
 const MISS_CN = {
   birth_date: "出生日期", birth_time: "出生时刻", gender: "性别", birthplace: "出生地",
   name: "姓名", char: "测字", sitting: "坐向", build_year: "建造年份",
+};
+const MISS_EN = {
+  birth_date: "birth date", birth_time: "birth time", gender: "gender", birthplace: "birthplace",
+  name: "name", char: "character", sitting: "facing", build_year: "build year",
 };
 
 /* ───────── 工具 ───────── */
@@ -96,16 +102,26 @@ async function onChatSend() {
   if (!text) return;
   $("chat-input").value = "";
   chatBubble("user", esc(text));
-  const res = await fetch("api/chat/prepare", {
+  const res = await fetch("/api/chat/prepare", {
     method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({ message: text }),
+    body: JSON.stringify({ message: text, locale: locale() }),
   });
   const p = await res.json();
+  if (!res.ok && p.error_code === "SAFETY_BLOCKED") {
+    chatBubble("bot", `⚠️ ${esc(p.message || "该问题暂不能作答")}`, "warn");
+    return;
+  }
+  const typeLabel = p.question_type_label || p.question_type_cn;
   chatBubble("bot",
-    `已受理。<b>题型识别：${esc(p.question_type_cn)}</b><br>` +
-    (p.profile_ready
-      ? `检测到记忆中的生辰档案，可直接起卦（推荐 ${p.recommended_count} 派出征）。`
-      : `尚未录入生辰档案：命理星象类门派暂不出席，可先快卦（无需生辰）。`));
+    (locale() === "en"
+      ? `Understood. <b>Question type: ${esc(typeLabel)}</b><br>` +
+        (p.profile_ready
+          ? `Birth profile found — ready to cast (${p.recommended_count} schools recommended).`
+          : `No birth profile yet: chart-based schools will sit out; divination schools can still cast.`)
+      : `已受理。<b>题型识别：${esc(typeLabel)}</b><br>` +
+        (p.profile_ready
+          ? `检测到记忆中的生辰档案，可直接起卦（推荐 ${p.recommended_count} 派出征）。`
+          : `尚未录入生辰档案：命理星象类门派暂不出席，可先快卦（无需生辰）。`)));
   const chips = [];
   if (p.profile_ready) {
     chips.push({ label: `⚖️ 一键开议（${p.recommended_count} 派推荐出征）`, primary: true,
@@ -122,9 +138,9 @@ async function onChatSend() {
 }
 
 async function startFromChat(question, qtype, mode) {
-  const profile = await (await fetch("api/memory/profile")).json();
+  const profile = await (await fetch("/api/memory/profile")).json();
   const input = {
-    question, question_type: qtype,
+    question, question_type: qtype, locale: locale(),
     birth: profile.birth || {}, name: profile.name || null,
     extras: profile.extras || {},
   };
@@ -161,7 +177,7 @@ function openProfileOverlay(question, qtype) {
       name: $("p-name").value.trim() || null,
       extras: {},
     };
-    await fetch("api/memory/profile", {
+    await fetch("/api/memory/profile", {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify(profile),
     });
@@ -191,14 +207,14 @@ function feedEvent(tag, html, cls = "") {
 
 function openCouncil(input, onFinal) {
   sessionId = "c" + Date.now().toString(36);
+  window.__lastQuestion = input.question || "";
   if (wsMode === "live") {
     show("screen-live");
     $("feed").innerHTML = ""; $("stance-list").innerHTML = "";
-    $("live-phase").textContent = "开启议会…";
+    $("live-phase").textContent = locale() === "en" ? "Opening the council…" : "开启议会…";
   }
   const proto = location.protocol === "https:" ? "wss" : "ws";
-  const wsBase = location.pathname.endsWith("/") ? location.pathname : location.pathname.replace(/[^/]*$/, "");
-  ws = new WebSocket(`${proto}://${location.host}${wsBase}ws/${sessionId}`);
+  ws = new WebSocket(`${proto}://${location.host}/ws/${sessionId}`);
   ws.onmessage = (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg.kind === "event") handleEvent(msg.data);
@@ -297,7 +313,7 @@ $("b-time-unknown").addEventListener("change", e => { $("b-time").disabled = e.t
 $("btn-next").onclick = async () => {
   const input = collectInput();
   if (!input.question.trim()) { toast("请写下你要问的事情", true); return; }
-  const res = await fetch("api/validate", {
+  const res = await fetch("/api/validate", {
     method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(input),
   });
   renderPicks(await res.json());
@@ -312,6 +328,7 @@ function collectInput() {
   return {
     question: $("q-text").value.trim(),
     question_type: $("q-type").value,
+    locale: locale(),
     birth: {
       date: $("b-date").value || null,
       time: $("b-time-unknown").checked ? null : ($("b-time").value || null),
@@ -335,13 +352,26 @@ function renderPicks(classified) {
   const grid = $("school-grid");
   grid.innerHTML = "";
   picked.clear();
-  const renderGroup = (bucket, meta, lock) => {
+  const en = locale() === "en";
+  const metaText = {
+    recommended: en ? { title: "🟢 Recommended (ready · strong fit)", desc: "Selected by default; uncheck any" }
+      : GROUP_META.recommended,
+    optional: en ? { title: "🟡 Optional (ready, weaker fit)", desc: "Check to hear more voices" }
+      : GROUP_META.optional,
+    unavailable: en ? { title: "⚪ Locked (missing inputs)", desc: "Go back and fill in the required fields" }
+      : GROUP_META.unavailable,
+  };
+  const renderGroup = (bucket, meta, lock, key) => {
     if (!bucket.length) return;
     const byFaction = {};
-    bucket.forEach(s => { SCHOOLS[s.id] = s; (byFaction[s.faction] = byFaction[s.faction] || []).push(s); });
+    bucket.forEach(s => {
+      SCHOOLS[s.id] = s;
+      const fac = (en ? s.display_faction : s.faction) || s.faction;
+      (byFaction[fac] = byFaction[fac] || []).push(s);
+    });
     const box = document.createElement("div");
     box.className = "pick-group";
-    box.innerHTML = `<div class="pg-head"><b>${meta.title}</b><span class="hint">${meta.desc}</span></div>`;
+    box.innerHTML = `<div class="pg-head"><b>${metaText[key].title}</b><span class="hint">${metaText[key].desc}</span></div>`;
     for (const faction of Object.keys(byFaction)) {
       const frow = document.createElement("div");
       frow.innerHTML = `<div class="pg-faction">${esc(faction)}</div>`;
@@ -350,11 +380,14 @@ function renderPicks(classified) {
       byFaction[faction].forEach(s => {
         const chip = document.createElement("div");
         const isRec = !lock && bucket === classified.recommended;
+        const displayName = (en ? s.display_name : s.name) || s.name;
+        const displayExpertise = (en ? s.expertise_en : s.expertise) || s.expertise || [];
+        chip.dataset.id = s.id;
         chip.className = "school-chip " + (isRec ? "on" : "off") + (lock ? " locked" : "");
-        chip.innerHTML = `<span class="ava">${s.avatar}</span><span class="nm">${esc(s.name)}</span>
-          <div class="meta">${(s.expertise || []).slice(0, 3).map(esc).join(" · ")}${s.ritual ? " · 仪式" : ""}</div>
-          ${(s.missing || []).length ? `<div class="miss">缺：${s.missing.map(m => MISS_CN[m] || m).join("、")}</div>` : ""}`;
-        chip.title = s.notes || "";
+        chip.innerHTML = `<span class="ava">${s.avatar}</span><span class="nm">${esc(displayName)}</span>
+          <div class="meta">${displayExpertise.slice(0, 3).map(esc).join(" · ")}${s.ritual ? (en ? " · ritual" : " · 仪式") : ""}</div>
+          ${(s.missing || []).length ? `<div class="miss">${en ? "Missing: " : "缺："}${s.missing.map(m => (en ? MISS_EN[m] : MISS_CN[m]) || m).join(en ? ", " : "、")}</div>` : ""}`;
+        chip.title = (en ? s.display_notes : s.notes) || "";
         if (isRec) picked.add(s.id);
         chip.onclick = () => {
           if (lock) return;
@@ -369,12 +402,16 @@ function renderPicks(classified) {
     }
     grid.appendChild(box);
   };
-  renderGroup(classified.recommended, GROUP_META.recommended, false);
-  renderGroup(classified.optional, GROUP_META.optional, false);
-  renderGroup(classified.unavailable, GROUP_META.unavailable, true);
+  renderGroup(classified.recommended, GROUP_META.recommended, false, "recommended");
+  renderGroup(classified.optional, GROUP_META.optional, false, "optional");
+  renderGroup(classified.unavailable, GROUP_META.unavailable, true, "unavailable");
   updateCount();
 }
-function updateCount() { $("pick-count").textContent = `已点 ${picked.size} 派出征（未解锁门派不会出场）`; }
+function updateCount() {
+  $("pick-count").textContent = locale() === "en"
+    ? `${picked.size} schools selected (locked schools will not attend)`
+    : `已点 ${picked.size} 派出征（未解锁门派不会出场）`;
+}
 $("btn-back").onclick = () => show("screen-ask");
 $("btn-start").onclick = () => {
   if (!picked.size) { toast("至少点一派", true); return; }
@@ -411,7 +448,16 @@ function renderReportScreen(msg) {
   });
   html += `<p class="hint">${esc(r.disclaimer || "")}</p>`;
   $("report-body").innerHTML = html;
+  const twinLink = $("btn-to-twin");
+  if (twinLink) {
+    const url = new URL("/app/twin", window.location.origin);
+    url.searchParams.set("from", "council");
+    url.searchParams.set("lang", locale());
+    if (window.__lastQuestion) url.searchParams.set("q", window.__lastQuestion);
+    twinLink.href = url.toString();
+  }
   show("screen-report");
+  document.dispatchEvent(new CustomEvent("mystic:report"));
 }
 $("btn-again").onclick = () => { show("screen-ask"); $("q-text").value = ""; };
 
@@ -512,9 +558,14 @@ function buildRitualUI(kind, container, done) {
 
 /* ═══════════ 视图3：单派详卦 ═══════════ */
 async function initSolo() {
-  const schools = await (await fetch("api/schools")).json();
+  const schools = await (await fetch(`/api/schools?locale=${locale()}`)).json();
   const byFaction = {};
-  schools.forEach(s => { SCHOOLS[s.id] = s; (byFaction[s.faction] = byFaction[s.faction] || []).push(s); });
+  const en = locale() === "en";
+  schools.forEach(s => {
+    SCHOOLS[s.id] = s;
+    const fac = (en ? s.display_faction : s.faction) || s.faction;
+    (byFaction[fac] = byFaction[fac] || []).push(s);
+  });
   const grid = $("solo-grid"); grid.innerHTML = "";
   for (const [faction, list] of Object.entries(byFaction)) {
     const box = document.createElement("div");
@@ -525,9 +576,11 @@ async function initSolo() {
     list.forEach(s => {
       const chip = document.createElement("div");
       chip.className = "school-chip solo-chip";
-      chip.innerHTML = `<span class="ava">${s.avatar}</span><span class="nm">${esc(s.name)}</span>
-        <div class="meta">${esc(s.notes || "")}</div>`;
-      chip.title = (s.expertise || []).join(" · ");
+      const displayName = (en ? s.display_name : s.name) || s.name;
+      const displayNotes = (en ? s.display_notes : s.notes) || "";
+      chip.innerHTML = `<span class="ava">${s.avatar}</span><span class="nm">${esc(displayName)}</span>
+        <div class="meta">${esc(displayNotes)}</div>`;
+      chip.title = ((en ? s.expertise_en : s.expertise) || []).join(" · ");
       chip.onclick = () => openSolo(s);
       row.appendChild(chip);
     });
@@ -544,11 +597,14 @@ async function openSolo(s) {
   $("solo-result").innerHTML = "";
   $("solo-chat-card").classList.add("hidden");
   $("solo-chat-feed").innerHTML = "";
-  $("solo-title").innerHTML = `<span style="font-size:1.6rem">${s.avatar}</span> <b>${esc(s.name)}</b>
-    <span class="hint" style="margin-left:10px">${esc((s.expertise || []).join(" · "))}</span>`;
+  const en = locale() === "en";
+  const displayName = (en ? s.display_name : s.name) || s.name;
+  const displayExpertise = (en ? s.expertise_en : s.expertise) || s.expertise || [];
+  $("solo-title").innerHTML = `<span style="font-size:1.6rem">${s.avatar}</span> <b>${esc(displayName)}</b>
+    <span class="hint" style="margin-left:10px">${esc(displayExpertise.join(" · "))}</span>`;
   if (!$("solo-question").value) $("solo-question").value = $("q-text").value || "";
 
-  const profile = await (await fetch("api/memory/profile")).json();
+  const profile = await (await fetch("/api/memory/profile")).json();
   const req = new Set(s.requires || []);
   const inputs = $("solo-inputs"); inputs.innerHTML = "";
   const mk = (id, label, el) => {
@@ -557,45 +613,51 @@ async function openSolo(s) {
     inputs.appendChild(row); return el;
   };
   if (req.has("birth_date") || req.has("birth_time")) {
-    const d = mk("sb-date", "出生日期", document.createElement("input"));
+    const d = mk("sb-date", L("app.date", "出生日期"), document.createElement("input"));
     d.type = "date"; d.value = profile.birth?.date || "";
     if (req.has("birth_time")) {
-      const t = mk("sb-time", "出生时刻", document.createElement("input"));
+      const t = mk("sb-time", L("app.time", "出生时刻"), document.createElement("input"));
       t.type = "time"; t.value = profile.birth?.time || "";
     }
   }
   if (req.has("gender")) {
-    const g = mk("sb-gender", "性别", document.createElement("select"));
-    g.innerHTML = `<option value="">请选择</option><option value="male">男</option><option value="female">女</option>`;
+    const g = mk("sb-gender", L("app.gender", "性别"), document.createElement("select"));
+    g.innerHTML = `<option value="">${en ? "Select" : "请选择"}</option><option value="male">${L("app.male", "男")}</option><option value="female">${L("app.female", "女")}</option>`;
     g.value = profile.birth?.gender || "";
   }
   if (req.has("birthplace")) {
-    const p = mk("sb-place", "出生地", document.createElement("select"));
-    p.innerHTML = `<option value="">请选择</option>` + CITIES.map(c => `<option>${c}</option>`).join("");
+    const p = mk("sb-place", L("app.place", "出生地"), document.createElement("select"));
+    p.innerHTML = `<option value="">${en ? "Select" : "请选择"}</option>` + CITIES.map(c => `<option>${c}</option>`).join("");
     p.value = profile.birth?.birthplace || "";
   }
   if (req.has("name")) {
-    const n = mk("sb-name", "姓名", document.createElement("input"));
+    const n = mk("sb-name", L("app.name", "姓名"), document.createElement("input"));
     n.value = profile.name || "";
   }
   if (req.has("char") && !s.ritual) {   // 有仪式时以仪式收字为准
-    const c = mk("sb-char", "测一个字", document.createElement("input"));
+    const c = mk("sb-char", L("app.char", "测一个字"), document.createElement("input"));
     c.maxLength = 1; c.value = profile.extras?.char || "";
   }
 
   const ritualBox = $("solo-ritual"); ritualBox.innerHTML = "";
   if (s.ritual) {
-    const titles = { coin_toss: "💰 六爻·铜钱摇卦", draw_cards: "🃏 塔罗·亲手抽牌", numbers: "🌸 梅花·报数起卦",
-                     char: "✍️ 测字·写一个字", shake: "🎋 求签·摇签筒" };
-    const prompts = { coin_toss: "掷三枚铜钱六次", draw_cards: "从78张中亲选5张", numbers: "报两个数",
-                      char: "写一个字", shake: "摇签" };
+    const titles = en
+      ? { coin_toss: "💰 Liu Yao · Coin Toss", draw_cards: "🃏 Tarot · Draw Cards", numbers: "🌸 Plum Blossom · Two Numbers",
+          char: "✍️ Ce Zi · One Character", shake: "🎋 Oracle Lots · Shake" }
+      : { coin_toss: "💰 六爻·铜钱摇卦", draw_cards: "🃏 塔罗·亲手抽牌", numbers: "🌸 梅花·报数起卦",
+          char: "✍️ 测字·写一个字", shake: "🎋 求签·摇签筒" };
+    const prompts = en
+      ? { coin_toss: "Toss three coins six times", draw_cards: "Pick 5 of 78 cards", numbers: "Say two numbers",
+          char: "Write one character", shake: "Shake the cup" }
+      : { coin_toss: "掷三枚铜钱六次", draw_cards: "从78张中亲选5张", numbers: "报两个数",
+          char: "写一个字", shake: "摇签" };
     const box = document.createElement("div");
     box.className = "solo-ritual-box";
-    box.innerHTML = `<b>${titles[s.ritual] || "仪式"}</b><span class="hint">${prompts[s.ritual] || ""}</span><div class="ritual-inline"></div>`;
+    box.innerHTML = `<b>${titles[s.ritual] || (en ? "Ritual" : "仪式")}</b><span class="hint">${prompts[s.ritual] || ""}</span><div class="ritual-inline"></div>`;
     ritualBox.appendChild(box);
     const inline = box.querySelector(".ritual-inline");
     const redo = document.createElement("button");
-    redo.className = "btn"; redo.textContent = "重做仪式"; redo.style.display = "none";
+    redo.className = "btn"; redo.textContent = en ? "Redo ritual" : "重做仪式"; redo.style.display = "none";
     redo.onclick = () => { soloRitualData = null; redo.style.display = "none"; updateSoloHint(); buildRitualUI(s.ritual, inline, (v) => { soloRitualData = v; redo.style.display = ""; updateSoloHint(); }); };
     box.appendChild(redo);
     buildRitualUI(s.ritual, inline, (v) => { soloRitualData = v; redo.style.display = ""; updateSoloHint(); });
@@ -605,7 +667,10 @@ async function openSolo(s) {
 
 function updateSoloHint() {
   if (!soloCurrent) return;
-  $("solo-ready-hint").textContent = (soloCurrent.ritual && !soloRitualData) ? "请先完成上方起卦仪式" : "就绪，可起卦";
+  const en = locale() === "en";
+  $("solo-ready-hint").textContent = (soloCurrent.ritual && !soloRitualData)
+    ? (en ? "Complete the ritual above first" : "请先完成上方起卦仪式")
+    : (en ? "Ready to cast" : "就绪，可起卦");
 }
 
 $("solo-back").onclick = () => {
@@ -626,46 +691,49 @@ $("solo-cast").onclick = async () => {
   const extras = {};
   if ($("sb-char") && get("sb-char")) extras.char = get("sb-char");
   const payload = {
-    school_id: soloCurrent.id, question: q, question_type: "general",
+    school_id: soloCurrent.id, question: q, question_type: "general", locale: locale(),
     birth, name: get("sb-name") || null, extras, ritual: soloRitualData,
   };
   if (soloRitualData && soloRitualData.char) payload.extras.char = soloRitualData.char;
-  $("solo-cast").disabled = true; $("solo-cast").textContent = "推演中…";
+  $("solo-cast").disabled = true; $("solo-cast").textContent = locale() === "en" ? "Casting…" : "推演中…";
   try {
-    const res = await fetch("api/solo/cast", {
+    const res = await fetch("/api/solo/cast", {
       method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload),
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      toast(`详卦失败：${err.detail || res.status}`, true);
+      toast(`${locale() === "en" ? "Reading failed" : "详卦失败"}：${err.message || err.detail || res.status}`, true);
       return;
     }
     renderSoloResult(await res.json());
   } catch (e) {
-    toast(`请求失败：${e}`, true);
+    toast(`${locale() === "en" ? "Request failed" : "请求失败"}：${e}`, true);
   } finally {
-    $("solo-cast").disabled = false; $("solo-cast").textContent = "起卦详断 📿";
+    $("solo-cast").disabled = false; $("solo-cast").textContent = L("app.solo_cast", "起卦详断 📿");
   }
 };
 
 function renderSoloResult(r) {
   soloSessionId = r.session_id;
+  const en = locale() === "en";
   const conf = Math.round((r.confidence || 0) * 100);
+  const schoolName = (en ? (r.school.display_name || r.school.name_en) : r.school.name) || r.school.name;
+  const schoolExpertise = (en ? r.school.expertise_en : r.school.expertise) || [];
   $("solo-result").innerHTML = `
     <div class="card">
       <div class="sch-head"><span class="ava" style="font-size:1.7rem">${r.school.avatar}</span>
-        <div><div class="nm">${esc(r.school.name)} · 详卦</div>
-        <div class="fac">${esc((r.school.expertise || []).join(" · "))}</div></div>
-        <span class="grade">${esc(r.grade)} · 置信${conf}%</span></div>
+        <div><div class="nm">${esc(schoolName)} · ${en ? "Detailed Reading" : "详卦"}</div>
+        <div class="fac">${esc(schoolExpertise.join(" · "))}</div></div>
+        <span class="grade">${esc(r.grade)} · ${en ? "confidence" : "置信"}${conf}%</span></div>
       <p class="summary">${esc(r.summary)}</p>
       <div class="detail-md">${tinyMd(r.detail_markdown)}</div>
-      <details class="board-box"><summary>查看原始盘面（JSON）</summary>
+      <details class="board-box"><summary>${en ? "Raw board (JSON)" : "查看原始盘面（JSON）"}</summary>
         <pre>${esc(JSON.stringify(r.board, null, 2))}</pre></details>
-      <div class="hint">占问时刻 ${esc(r.moment)} · 随机seed ${esc(r.seed)}（可复现）· 已存入记忆</div>
+      <div class="hint">${en ? "Moment" : "占问时刻"} ${esc(r.moment)} · seed ${esc(r.seed)} ${en ? "(reproducible)" : "（可复现）"} · ${en ? "saved to memory" : "已存入记忆"}</div>
     </div>`;
   $("solo-chat-card").classList.remove("hidden");
   $("solo-chat-feed").innerHTML = "";
-  soloChatBubble("assistant", "已为你详断如上，可继续追问本席。");
+  soloChatBubble("assistant", en ? "The detailed reading is above. You can keep asking this oracle." : "已为你详断如上，可继续追问本席。");
   $("solo-result").scrollIntoView({ behavior: "smooth" });
   loadMemoryView();
 }
@@ -683,11 +751,11 @@ async function soloChatSend() {
   if (!text || !soloSessionId) return;
   $("solo-chat-input").value = "";
   soloChatBubble("user", text);
-  const res = await fetch("api/solo/chat", {
+  const res = await fetch("/api/solo/chat", {
     method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({ session_id: soloSessionId, message: text }),
+    body: JSON.stringify({ session_id: soloSessionId, message: text, locale: locale() }),
   });
-  if (!res.ok) { soloChatBubble("assistant", "（追问失败，请稍后再试）"); return; }
+  if (!res.ok) { soloChatBubble("assistant", locale() === "en" ? "(Follow-up failed, please retry.)" : "（追问失败，请稍后再试）"); return; }
   const r = await res.json();
   soloChatBubble("assistant", r.reply);
 }
@@ -698,7 +766,7 @@ $("solo-chat-input").addEventListener("keydown", e => {
 
 /* ═══════════ 视图4：记忆 ═══════════ */
 async function loadProfileForm() {
-  const p = await (await fetch("api/memory/profile")).json();
+  const p = await (await fetch("/api/memory/profile")).json();
   $("m-date").value = p.birth?.date || "";
   $("m-time").value = p.birth?.time || "";
   $("m-time-unknown").checked = !!p.birth?.time_unknown;
@@ -721,15 +789,15 @@ $("m-save").onclick = async () => {
     name: $("m-name").value.trim() || null,
     extras: $("m-char").value.trim() ? { char: $("m-char").value.trim() } : {},
   };
-  await fetch("api/memory/profile", {
+  await fetch("/api/memory/profile", {
     method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body),
   });
-  $("m-save").textContent = "已保存 ✓";
-  setTimeout(() => $("m-save").textContent = "保存档案", 1500);
+  $("m-save").textContent = locale() === "en" ? "Saved ✓" : "已保存 ✓";
+  setTimeout(() => $("m-save").textContent = L("app.save_profile", "保存档案"), 1500);
 };
 
 async function loadMemoryView() {
-  const list = await (await fetch("api/memory/sessions")).json();
+  const list = await (await fetch("/api/memory/sessions")).json();
   const box = $("memory-list");
   if (!list.length) { box.innerHTML = `<p class="hint">暂无记录。去「对话起卦」或「单派详卦」试一卦。</p>`; return; }
   box.innerHTML = list.map(s => `
@@ -745,11 +813,11 @@ async function loadMemoryView() {
     row.onclick = async () => {
       const sid = row.dataset.sid, kind = row.dataset.kind;
       if (kind === "council") {
-        const res = await fetch(`api/report/${sid}`);
+        const res = await fetch(`/api/report/${sid}`);
         if (!res.ok) { toast("该议会记录不可恢复（可能来自 CLI 本地运行）", true); return; }
         renderReportScreen(await res.json());
       } else {
-        const res = await fetch(`api/solo/session/${sid}`);
+        const res = await fetch(`/api/solo/session/${sid}`);
         if (!res.ok) { toast("详卦记录不可恢复", true); return; }
         const d = await res.json();
         const spec = SCHOOLS[d.session.school_ids[0]] || { avatar: "🔮", name: d.session.school_ids[0], expertise: [] };
@@ -768,15 +836,76 @@ async function loadMemoryView() {
   });
 }
 
+/* ═══════════ URL 预填 / 预设 / 统一语义路由 ═══════════ */
+async function applyPreset(preset, question) {
+  try {
+    const res = await fetch("/api/chat/prepare", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ message: question, locale: locale() }),
+    });
+    if (!res.ok) return;
+    const prep = await res.json();
+    const ids = (prep.presets || {})[preset] || [];
+    if (!ids.length) return;
+    picked = new Set(ids);
+    document.querySelectorAll("#school-grid .school-chip").forEach(chip => {
+      const on = picked.has(chip.dataset.id) && !chip.classList.contains("locked");
+      chip.classList.toggle("on", on);
+      if (!on) picked.delete(chip.dataset.id);
+    });
+    updateCount();
+  } catch (e) { /* 预选失败不影响手动点将 */ }
+}
+
+async function applyRouteAndPrefill() {
+  const params = new URLSearchParams(window.location.search);
+  const q = (params.get("q") || "").trim();
+  const preset = params.get("preset") || "";
+  if (q) {
+    $("q-text").value = q;
+    $("chat-input").value = q;
+    window.__lastQuestion = q;
+  }
+  const path = window.location.pathname;
+  if (path.endsWith("/app/oracles")) { switchView("solo"); return; }
+  if (path.endsWith("/app/vault")) { switchView("memory"); return; }
+
+  switchView("council");
+  show("screen-ask");
+  if (!q) return;
+  try {
+    const res = await fetch("/api/validate", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(collectInput()),
+    });
+    renderPicks(await res.json());
+    if (preset) await applyPreset(preset, q);
+    show("screen-pick");
+  } catch (e) { /* 服务未就绪时停在表单 */ }
+}
+
+document.addEventListener("mystic:langchange", () => {
+  initSolo();
+  updateCount();
+  if ($("view-solo").classList.contains("active")) {
+    const grid = $("solo-grid");
+    if (grid) grid.innerHTML = "";
+  }
+});
+
 /* ═══════════ 初始化 ═══════════ */
 (async function init() {
-  chatBubble("bot", "贫道乃玄学议会迎宾 ☯<br>直接<b>问一件事</b>，我为你召集门派议会对质；或去「单派详卦」找某位宗师单独细断。所有卦例与档案都存于「记忆」。");
+  const en = locale() === "en";
+  chatBubble("bot", en
+    ? "Welcome to the Mystic Council ☯<br>Ask <b>one real question</b> and I will summon the schools to debate it — or visit a single oracle for a detailed reading. Everything is saved in your Vault."
+    : "贫道乃玄学议会迎宾 ☯<br>直接<b>问一件事</b>，我为你召集门派议会对质；或去「单派详卦」找某位宗师单独细断。所有卦例与档案都存于「记忆」。");
   loadProfileForm();
   loadMemoryView();
   initSolo();
-  fetch("api/config").then(r => r.json()).then(c => {
+  applyRouteAndPrefill();
+  fetch("/api/config").then(r => r.json()).then(c => {
     $("mode-badge").textContent = c.fake_llm
-      ? "离线模拟模式（未配置 API Key）"
-      : `推理引擎：${c.model} · 辩论轮数：${c.max_rounds}`;
+      ? (en ? "Offline simulation (no API key)" : "离线模拟模式（未配置 API Key）")
+      : (en ? `Reasoning: ${c.model} · rounds: ${c.max_rounds}` : `推理引擎：${c.model} · 辩论轮数：${c.max_rounds}`);
   });
 })();

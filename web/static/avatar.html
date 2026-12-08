@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0c1519">
   <title>赛博分身 · 玄学议会</title>
-  <link rel="stylesheet" href="avatar-theme.css?v=9">
+  <link rel="stylesheet" href="/avatar-theme.css?v=10">
 </head>
 <body class="av-page">
 <a class="skip-link" href="#workspace">跳到工作区</a>
@@ -33,21 +33,27 @@
 </svg>
 
 <aside class="app-sidebar" id="app-sidebar" aria-label="应用导航">
-  <a class="app-brand" href="avatar.html" aria-label="赛博分身首页">
+  <a class="app-brand" href="/app/twin" aria-label="Digital Twin">
     <span class="brand-symbol"><svg class="icon"><use href="#icon-stars"/></svg></span>
-    <span><strong>赛博分身</strong><span class="brand-sub">选择的另一种可能</span></span>
+    <span><strong data-i18n="twin.title">赛博分身</strong><span class="brand-sub" data-i18n="twin.sub">选择的另一种可能</span></span>
   </a>
-  <nav id="main-nav" aria-label="赛博分身功能">
-    <button class="nav-btn active" data-av="setup" aria-current="page"><svg class="icon"><use href="#icon-user"/></svg>我的分身<span class="nav-state" id="av-nav-setup-state">待建立</span></button>
-    <button class="nav-btn" data-av="decide"><svg class="icon"><use href="#icon-branch"/></svg>决策推演</button>
-    <button class="nav-btn" data-av="journey"><svg class="icon"><use href="#icon-path"/></svg>人生轨迹</button>
+  <nav id="main-nav" aria-label="Digital Twin navigation">
+    <button class="nav-btn active" data-av="setup" aria-current="page"><svg class="icon"><use href="#icon-user"/></svg><span data-i18n="twin.setup">我的分身</span><span class="nav-state" id="av-nav-setup-state">待建立</span></button>
+    <button class="nav-btn" data-av="decide"><svg class="icon"><use href="#icon-branch"/></svg><span data-i18n="twin.decide">决策推演</span></button>
+    <button class="nav-btn" data-av="journey"><svg class="icon"><use href="#icon-path"/></svg><span data-i18n="twin.journey">人生轨迹</span></button>
     <div class="nav-divider"></div>
-    <button class="nav-btn" data-av="verify"><svg class="icon"><use href="#icon-chat"/></svg>对话与校准</button>
-    <button class="nav-btn" data-av="history"><svg class="icon"><use href="#icon-history"/></svg>推演记录</button>
+    <button class="nav-btn" data-av="verify"><svg class="icon"><use href="#icon-chat"/></svg><span data-i18n="twin.verify">对话与校准</span></button>
+    <button class="nav-btn" data-av="history"><svg class="icon"><use href="#icon-history"/></svg><span data-i18n="twin.history">推演记录</span></button>
+    <div class="nav-divider"></div>
+    <a class="nav-btn" href="/app/council"><svg class="icon"><use href="#icon-stars"/></svg><span data-i18n="nav.council">问事开议</span></a>
+    <a class="nav-btn" href="/app/oracles"><svg class="icon"><use href="#icon-chat"/></svg><span data-i18n="nav.oracles">宗师私聊</span></a>
+    <a class="nav-btn" href="/app/vault"><svg class="icon"><use href="#icon-history"/></svg><span data-i18n="nav.vault">命书档案</span></a>
+    <a class="nav-btn" href="/"><svg class="icon"><use href="#icon-back"/></svg><span data-i18n="nav.home">返回首页</span></a>
+    <button class="nav-btn lang-toggle" type="button" data-lang-toggle>EN / 中文</button>
   </nav>
   <div class="sidebar-bottom">
     <div class="sidebar-profile"><span class="profile-monogram" id="av-sidebar-initial">你</span><div><strong id="av-sidebar-name">你的赛博分身</strong><span id="av-sidebar-state">从认识自己开始</span></div></div>
-    <a class="back-to-council" href="index.html"><svg class="icon"><use href="#icon-back"/></svg>返回玄学议会</a>
+    <a class="back-to-council" href="/app/council"><svg class="icon"><use href="#icon-back"/></svg><span data-i18n="twin.back_council">返回玄学议会</span></a>
   </div>
 </aside>
 <button class="sidebar-scrim hidden" id="sidebar-scrim" aria-label="关闭导航"></button>
@@ -122,7 +128,7 @@
                 <textarea id="av-decision-text" rows="5" maxlength="5000" placeholder="写下选择，以及你在意的条件。&#10;例如，公司邀请我外派深圳两年。我担心和家人分开，但也想争取更好的发展。"></textarea>
                 <div class="decision-examples"><span>可以从这里开始</span><button data-example="要不要接受公司外派深圳两年的机会？">工作变动</button><button data-example="要不要辞职，开始自己筹备已久的创业项目？">创业选择</button><button data-example="要不要和现在的伴侣结婚？">亲密关系</button></div>
                 <div class="av-actions"><span class="hint" id="av-decision-note" role="status">写清楚你在考虑的几条路，先看各自吉凶。</span><button class="btn primary" id="av-btn-read"><span id="av-read-label">先算一卦，看看吉凶</span><svg class="icon"><use href="#icon-arrow"/></svg></button></div>
-                <div id="av-decision-result" class="hidden"><h2 class="av-block-title">各条道路的吉凶</h2><p class="av-guide">看过每条路的机会与代价，再选一条让分身去走。</p><div id="av-decision-options" class="av-opts" role="group" aria-label="选择分身要走的道路"></div><div id="av-decision-reading"></div><div class="decision-settings"><div class="field"><label for="av-decision-horizon">让分身走多久？</label><select id="av-decision-horizon"><option value="3" selected>3 年</option><option value="4">4 年</option><option value="5">5 年</option></select></div><p>分身会按你的性格逐年行动，<br>记录经历与事业、财务、关系的变化。</p></div><div class="av-actions"><span class="hint" id="av-choose-note" role="status">请选择一条道路。</span><button class="btn primary" id="av-btn-auto" disabled>让分身沿这条路走 3 年</button></div></div>
+                <div id="av-decision-result" class="hidden"><h2 class="av-block-title">各条道路的吉凶</h2><p class="av-guide">看过每条路的机会与代价，再选一条让分身去走。</p><div id="av-decision-options" class="av-opts" role="group" aria-label="选择分身要走的道路"></div><div id="av-decision-reading"></div><div class="decision-settings"><div class="field"><label for="av-decision-horizon">让分身走多久？</label><select id="av-decision-horizon"><option value="3" selected>3 年</option><option value="4">4 年</option><option value="5">5 年</option></select></div><p>分身会按你的性格逐年行动，<br>记录经历与事业、财务、关系的变化。</p></div><div class="av-actions"><span class="hint" id="av-choose-note" role="status">请选择一条道路。</span><button class="btn primary" id="av-btn-auto" disabled>让分身沿这条路走 3 年</button></div><div class="cross-link-card" id="twin-council-card"><div><h3 data-i18n="twin.council_card_title">想让二十四派宗师一起看看？</h3><p data-i18n="twin.council_card_body">把这个决策带回议会，听东方命理、西方占星与卜筮当庭对质。</p></div><a class="btn primary" id="btn-to-council" href="/app/council" data-i18n="twin.council_card_cta">去议会开议</a></div></div>
               </div>
               <div class="av-start-row"><button class="btn primary hidden" id="av-btn-run">开始全景推演<svg class="icon"><use href="#icon-arrow"/></svg></button></div>
               <p id="av-operation-status" class="operation-status hidden" role="status" aria-live="polite"></p>
@@ -150,10 +156,11 @@
 
     <section id="av-screen-history" class="screen" aria-labelledby="history-heading"><div class="page-heading"><div><h1 id="history-heading">每一次选择，都有迹可循。</h1><p>重访之前的推演，看看当时的处境与判断。</p></div><button class="btn secondary compact" id="av-history-refresh">刷新记录</button></div><div class="workspace-panel history-panel"><div class="history-heading"><h2>推演记录</h2><span id="av-history-count" class="hint"></span></div><div id="av-history-list" aria-live="polite"><div class="skeleton-line"></div><div class="skeleton-line short"></div></div></div></section>
   </main>
-  <footer>传统文化研究与娱乐用途。推演结论不构成现实决策依据。</footer>
+  <footer data-i18n="twin.footer">传统文化研究与娱乐用途。推演结论不构成现实决策依据。</footer>
 </div>
 
-<script src="auth.js?v=10"></script>
-<script src="avatar.js?v=15"></script>
+<script src="/auth.js?v=10"></script>
+<script src="/i18n.js"></script>
+<script src="/avatar.js?v=16"></script>
 </body>
 </html>

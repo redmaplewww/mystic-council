@@ -85,9 +85,10 @@ def render_profile_text(profile: AvatarProfile) -> str:
 class PersonaAgent:
     """分身代理。持有一个 LLM 包装；所有方法都是无状态调用（上下文由调用方组装）。"""
 
-    def __init__(self, profile: AvatarProfile):
+    def __init__(self, profile: AvatarProfile, locale: str = "zh"):
         self.profile = profile
-        self.llm = MysticLLM()
+        self.locale = locale if locale in ("zh", "en") else "zh"
+        self.llm = MysticLLM(locale=self.locale)
 
     # ---------- prompt ----------
 
@@ -102,13 +103,23 @@ class PersonaAgent:
 
     # ---------- 对话验证 ----------
 
-    async def chat(self, history: list[dict], message: str) -> str:
+    async def chat(self, history: list[dict], message: str, locale: str | None = None) -> str:
+        locale = locale or self.locale
+        if locale != self.locale:  # 允许单次调用覆盖分身默认语言
+            self.locale = locale if locale in ("zh", "en") else "zh"
+            self.llm = MysticLLM(locale=self.locale)
         sys_prompt = self.system_prompt("chat")
         if self.llm.fake:
-            return "（离线模拟分身）按我画像里的性子，这事我大概会先观望，条件清楚了再动——稳一点，不冒进。"
+            return ("[Offline simulation] Given how I usually weigh things, I would watch first and move "
+                    "only when the conditions are clear — steady, not reckless." if self.locale == "en"
+                    else "（离线模拟分身）按我画像里的性子，这事我大概会先观望，条件清楚了再动——稳一点，不冒进。")
         hist_text = "\n".join(f"[{m['role']}] {m['content'][:400]}" for m in history[-12:])
-        user_prompt = (f"此前对话：\n{hist_text}\n\n用户（本人）说：{message}\n以分身身份回应。"
-                       if hist_text else f"用户（本人）说：{message}\n以分身身份回应。")
+        if self.locale == "en":
+            user_prompt = (f"Conversation so far:\n{hist_text}\n\nI say: {message}\nReply as me in English."
+                           if hist_text else f"I say: {message}\nReply as me in English.")
+        else:
+            user_prompt = (f"此前对话：\n{hist_text}\n\n用户（本人）说：{message}\n以分身身份回应。"
+                           if hist_text else f"用户（本人）说：{message}\n以分身身份回应。")
         return await self.llm.text(sys_prompt, user_prompt)
 
     # ---------- 节点决策 ----------

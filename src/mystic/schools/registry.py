@@ -26,6 +26,10 @@ class SchoolSpec:
     expertise: list[str] = field(default_factory=list)  # 擅长方向标签
     persona: str = ""
     notes: str = ""       # 给前端的门派介绍
+    name_en: str = ""
+    faction_en: str = ""
+    notes_en: str = ""
+    expertise_en: list[str] = field(default_factory=list)
 
 
 ALL_Q = {"career", "wealth", "marriage", "health", "education", "event", "timing", "general"}
@@ -39,6 +43,116 @@ F_SHIJIE = "世界流派"
 F_MODERN = "现代综合派"
 
 FACTION_ORDER = [F_BUSHI, F_SANSHI, F_MINGLI, F_XIFANG, F_SHIJIE, F_MODERN, F_FENGSHUI]
+
+FACTION_EN = {
+    F_MINGLI: "Destiny Analysis (Birth Chart)",
+    F_BUSHI: "Divination (One Question, One Reading)",
+    F_SANSHI: "Three Styles (Space-Time Arts)",
+    F_FENGSHUI: "Feng Shui (Environmental)",
+    F_XIFANG: "Western Esotericism",
+    F_SHIJIE: "World Traditions",
+    F_MODERN: "Modern Synthesis",
+}
+
+# 地道英文元数据（非逐字直译）：name / notes / expertise
+SCHOOL_EN: dict[str, tuple[str, str, list[str]]] = {
+    "bazi": ("Chinese Bazi (Four Pillars)",
+             "Four Pillars reading: chart structure, useful elements, and decade luck cycles.",
+             ["Career pattern", "Wealth", "Marriage", "Health", "Luck cycles", "Five-element balance"]),
+    "ziwei": ("Zi Wei Dou Shu (Purple Star Astrology)",
+              "Twelve palaces with the Four Transformations; stars map each life domain.",
+              ["Twelve palaces", "Career palace", "Wealth palace", "Spouse palace", "Four Transformations"]),
+    "chenggu": ("Chenggu Bone Weight",
+                "Yuan Tiangang's bone-weight method: a coarse, whole-life fortune grade.",
+                ["Life-grade overview", "Fortune foundation"]),
+    "heluo": ("Hetu Luoshu Numerology",
+              "Numbers from stems and branches form hexagrams that map half-life trends.",
+              ["Early and late hexagram luck", "Half-life trajectory"]),
+    "jiuxing": ("Nine Star Ki",
+                "Japanese Onmyodo nine-star system for annual luck and favorable directions.",
+                ["Annual fortune", "Directional advice"]),
+    "naming": ("Chinese Name Analysis",
+               "Five-grid name analysis and renaming suggestions; the name as a symbol of destiny.",
+               ["Name scoring", "Renaming advice"]),
+    "astrology": ("Western Astrology",
+                  "Natal chart plus transits: planets, signs, houses, and aspects.",
+                  ["Personality baseline", "Career direction", "Relationship patterns", "Transit timing"]),
+    "vedic": ("Vedic Astrology (Jyotish)",
+              "Sidereal zodiac, lunar mansions, and the Vimshottari dasha timeline.",
+              ["Dasha timeline", "Life stages", "Compatibility"]),
+    "humandesign": ("Human Design",
+                    "Type, strategy, and authority: an operating manual for your energy.",
+                    ["Natural gifts", "Decision-making", "Energy mechanics"]),
+    "mayan": ("Mayan Calendar",
+              "Tzolkin day signs and tones read as archetypal gifts and life purpose.",
+              ["Archetypal gifts", "Life purpose"]),
+    "numerology": ("Numerology",
+                   "Life-path numbers and personal-year cycles.",
+                   ["Character lessons", "Annual rhythm", "Number combinations"]),
+    "liuyao": ("I Ching Six Lines (Liu Yao)",
+               "Coin-toss hexagrams with Na Jia; the useful god's strength decides the outcome.",
+               ["One-question readings", "Success or failure", "Timing", "Lost items and money"]),
+    "meihua": ("Plum Blossom Divination",
+               "Trigger-based hexagrams from numbers; body and use elements reveal the trend.",
+               ["One-question readings", "Body-use elements", "Timing"]),
+    "qimen": ("Qi Men Dun Jia",
+              "Nine palaces and eight gates for timing, direction, negotiation, and strategy.",
+              ["Timing and direction", "Strategic layout", "Travel and negotiation"]),
+    "liuren": ("Da Liu Ren",
+               "Three transmissions read the full arc of a human affair.",
+               ["Event arc", "Disputes", "Missing persons and lost items"]),
+    "taiyi": ("Tai Yi Shen Shu",
+              "The oldest of the Three Styles; reads macro cycles and collective timing.",
+              ["Macro environment", "Industry cycles", "Heavenly timing"]),
+    "tarot": ("Tarot (78-Card Arcana)",
+              "Seventy-eight card narratives; spreads reveal the structure of a situation.",
+              ["Situational insight", "Relationship advice", "Decision support"]),
+    "cartomancy": ("Cartomancy (Playing Cards)",
+                   "Fast 52-card readings; suits set the domain and numbers set the pace.",
+                   ["Quick daily readings", "Light guidance"]),
+    "runes": ("Nordic Runes",
+              "Twenty-four runes offering direct warnings and direction.",
+              ["Action warnings", "Directional guidance"]),
+    "ogham": ("Ogham Tree Alphabet",
+              "Celtic tree lore with teaching-style guidance for mindset and process.",
+              ["Mindset adjustment", "Process wisdom"]),
+    "qiuqian": ("Guanyin Oracle Lots",
+                "One hundred lots drawn at random for general fortune and peace of mind.",
+                ["General fortune", "Categorized readings", "Reassurance"]),
+    "cezi": ("Character Divination (Ce Zi)",
+             "One written character parsed on the spot for a single question.",
+             ["One-question readings", "Sharp insight"]),
+    "bazhai": ("Eight Mansions Feng Shui",
+               "Life-trigram and house-trigram match; eight-direction annual fortunes.",
+               ["House-person match", "Eight-direction luck", "Door, bed, and stove layout"]),
+    "xuangkong": ("Xuan Kong Flying Stars",
+                  "Three-epoch nine-period flying stars; mountain and facing determine wealth and offspring.",
+                  ["House luck structure", "Wealth and study sectors", "Annual flying stars"]),
+}
+
+PRESET_SPECS: dict[str, dict] = {
+    "quick3": {
+        "schools": ["bazi", "tarot", "astrology"],
+        "fallback": ["tarot", "liuyao", "runes", "meihua", "cartomancy", "qiuqian", "cezi", "ogham"],
+        "label_zh": "三席极速试评", "label_en": "Quick 3-Oracle Reading",
+        "desc_zh": "东方命理 + 西方占星 + 卜筮，一分钟看见三种视角。",
+        "desc_en": "One Eastern chart, one Western chart, one divination draw — three angles in a minute.",
+    },
+    "global6": {
+        "schools": ["astrology", "tarot", "bazi", "humandesign", "numerology", "runes"],
+        "fallback": ["liuyao", "meihua", "cartomancy", "qiuqian", "cezi", "ogham"],
+        "label_zh": "欧美 6 席精华", "label_en": "Global 6-Oracle Council",
+        "desc_zh": "面向海外视角的六席精华组合，缺生辰自动由就绪卜筮补位。",
+        "desc_en": "Six seats tuned for a global audience; ready divination schools fill any gaps.",
+    },
+    "zh6": {
+        "schools": ["bazi", "ziwei", "liuyao", "meihua", "astrology", "tarot"],
+        "fallback": ["liuyao", "meihua", "qiuqian", "cezi", "tarot", "runes", "numerology", "jiuxing"],
+        "label_zh": "中文 6 席精华", "label_en": "Chinese 6-Oracle Council",
+        "desc_zh": "中文命理与卜筮的核心六席，兼顾命盘与一事一断。",
+        "desc_en": "The core six Chinese destiny and divination seats, balancing charts and one-question casts.",
+    },
+}
 
 BD, BT, G, BP = "birth_date", "birth_time", "gender", "birthplace"
 
@@ -136,6 +250,12 @@ from ..prompts.personas import PERSONAS  # noqa: E402
 
 for s in SCHOOLS:
     s.persona = PERSONAS.get(s.id, s.persona)
+    name_en, notes_en, expertise_en = SCHOOL_EN.get(
+        s.id, (s.id.replace("_", " ").title(), "", []))
+    s.name_en = name_en
+    s.notes_en = notes_en
+    s.expertise_en = expertise_en
+    s.faction_en = FACTION_EN.get(s.faction, s.faction)
 
 SCHOOL_MAP: dict[str, SchoolSpec] = {s.id: s for s in SCHOOLS}
 
@@ -167,14 +287,19 @@ def is_applicable(spec: SchoolSpec, question_type: str) -> bool:
     return spec.applies is None or question_type in spec.applies
 
 
-def classify_schools(inp: CouncilInput, question_type: str | None = None) -> dict[str, list[dict]]:
+def classify_schools(inp: CouncilInput, question_type: str | None = None,
+                     locale: str | None = None) -> dict[str, list[dict]]:
     """三档分类（点将依据）。
 
     recommended：就绪且擅长 → 自动点将默认名单
     optional：就绪但非本题强项 → 用户手动勾选
     unavailable：缺必需输入 → 不启动
+
+    locale="en" 时同时返回 display_* 英文字段；中文旧字段保持不变。
     """
     qt = question_type or inp.question_type
+    loc = locale or getattr(inp, "locale", "zh") or "zh"
+    en = loc == "en"
     buckets: dict[str, list[dict]] = {"recommended": [], "optional": [], "unavailable": []}
     for s in SCHOOLS:
         missing = check_requirements(s, inp)
@@ -182,6 +307,12 @@ def classify_schools(inp: CouncilInput, question_type: str | None = None) -> dic
             "id": s.id, "name": s.name, "faction": s.faction, "avatar": s.avatar,
             "expertise": s.expertise, "ritual": s.ritual, "notes": s.notes,
             "missing": missing,
+            "name_en": s.name_en, "faction_en": s.faction_en,
+            "notes_en": s.notes_en, "expertise_en": s.expertise_en,
+            "display_name": s.name_en if en else s.name,
+            "display_faction": s.faction_en if en else s.faction,
+            "display_notes": s.notes_en if en else s.notes,
+            "display_expertise": s.expertise_en if en else s.expertise,
         }
         if missing:
             buckets["unavailable"].append(entry)
@@ -199,6 +330,63 @@ def auto_select(inp: CouncilInput, question_type: str | None = None, limit: int 
     if limit and limit > 0:
         ids = ids[:limit]
     return ids
+
+
+def select_preset(inp: CouncilInput, preset: str, locale: str = "zh") -> list[str]:
+    """产品预设点将：quick3 / global6 / zh6 / all。
+
+    先按优先级取目标门派，过滤掉缺必需输入者，再由就绪门派补位至目标席数。
+    返回的每个 id 都保证 ``check_requirements`` 为空。
+    """
+    key = (preset or "all").strip().lower()
+    if key in ("", "all"):
+        return auto_select(inp)
+
+    spec = PRESET_SPECS.get(key)
+    if spec is None:
+        raise ValueError(f"未知预设: {preset}")
+
+    available = [s.id for s in SCHOOLS if not check_requirements(s, inp)]
+    available_set = set(available)
+    target = len(spec["schools"])
+    picked: list[str] = []
+    for sid in spec["schools"]:
+        if sid in available_set and sid not in picked:
+            picked.append(sid)
+    for pool in (spec["fallback"], available):
+        if len(picked) >= target:
+            break
+        for sid in pool:
+            if len(picked) >= target:
+                break
+            if sid in available_set and sid not in picked:
+                picked.append(sid)
+    return picked[:target]
+
+
+def preset_catalog() -> list[dict]:
+    """前端 / 测试可直接读取的预设目录（静态定义，不含运行时补位）。"""
+    items = [
+        {
+            "id": key,
+            "label": spec["label_zh"],
+            "label_zh": spec["label_zh"],
+            "label_en": spec["label_en"],
+            "description_zh": spec["desc_zh"],
+            "description_en": spec["desc_en"],
+            "school_ids": list(spec["schools"]),
+            "size": len(spec["schools"]),
+        }
+        for key, spec in PRESET_SPECS.items()
+    ]
+    items.append({
+        "id": "all", "label": "全量就绪门派", "label_zh": "全量就绪门派",
+        "label_en": "All Ready Schools",
+        "description_zh": "沿用自动点将：输入就绪且擅长此题的全部门派。",
+        "description_en": "Every school whose inputs are ready and whose expertise fits the question.",
+        "school_ids": [], "size": 0,
+    })
+    return items
 
 
 def ritual_schools(school_ids: list[str]) -> list[SchoolSpec]:

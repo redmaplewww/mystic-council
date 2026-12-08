@@ -22,6 +22,17 @@ QUESTION_TYPE_CN = {
     "general": "综合运势",
 }
 
+QUESTION_TYPE_EN = {
+    "career": "Career",
+    "wealth": "Wealth",
+    "marriage": "Love & Marriage",
+    "health": "Health",
+    "education": "Education",
+    "event": "Event Outcome",
+    "timing": "Timing",
+    "general": "General",
+}
+
 
 class BirthInfo(BaseModel):
     """生辰信息（公历或农历）。"""
@@ -53,6 +64,7 @@ class CouncilInput(BaseModel):
     name: Optional[str] = None
     extras: dict[str, str] = Field(default_factory=dict)
     school_ids: Optional[list[str]] = None  # None = 自动选择适用门派
+    locale: Literal["zh", "en"] = "zh"  # 输出语言（默认中文，100% 向后兼容）
 
 
 # ---------------- 门派解读 ----------------

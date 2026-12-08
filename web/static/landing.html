@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c1519">
+<title>玄学议会 · Mystic Council — 观星问命</title>
+<link rel="stylesheet" href="/style.css?v=8">
+</head>
+<body class="landing-page">
+<div id="stars"></div>
+
+<header class="site-header">
+  <a class="site-brand" href="/" aria-label="Mystic Council">
+    <span class="brand-mark">☯</span>
+    <span class="brand-text"><strong data-i18n="nav.brand">玄学议会</strong><small data-i18n="nav.brand_sub">古今中外二十四门派</small></span>
+  </a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/app/council" data-i18n="nav.council">问事开议</a>
+    <a href="/app/twin" data-i18n="nav.twin">赛博分身</a>
+    <a href="/app/oracles" data-i18n="nav.oracles">宗师私聊</a>
+    <a href="/app/vault" data-i18n="nav.vault">命书档案</a>
+    <a href="/demo" data-i18n="landing.proof_cta">进入演示馆</a>
+    <button class="lang-toggle" type="button" data-lang-toggle>EN / 中文</button>
+  </nav>
+</header>
+
+<main class="landing-main">
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow" data-i18n="landing.badge">24 派宗师 · 对抗式辩论 · 五年星轨</span>
+      <h1 data-i18n="landing.hero_title">问一件事，让二十四位宗师替你吵一架。</h1>
+      <p class="hero-sub" data-i18n="landing.hero_sub">东方命理、西方占星与卜筮同席对质，留下共识，也留下少数派异见。</p>
+      <form class="hero-form" id="hero-form">
+        <label class="sr-only" for="hero-input" data-i18n="landing.input_placeholder">写下你真正想问的事</label>
+        <input id="hero-input" type="text" maxlength="200" autocomplete="off" data-i18n-placeholder="landing.input_placeholder" placeholder="写下你真正想问的事，例如：今年该不该换工作？">
+        <button class="btn primary" type="submit" data-i18n="landing.cta">召集三席宗师，免费试评</button>
+      </form>
+      <div class="example-chips" role="group" aria-label="Examples">
+        <button type="button" class="chip" data-q-zh="今年该不该换工作？" data-q-en="Should I change jobs this year?" data-i18n="landing.chip1">今年该不该换工作？</button>
+        <button type="button" class="chip" data-q-zh="这段感情还有复合的可能吗？" data-q-en="Is there still a chance to reconcile with my ex?" data-i18n="landing.chip2">这段感情还有复合的可能吗？</button>
+        <button type="button" class="chip" data-q-zh="未来五年，我该把重心放在哪里？" data-q-en="Where should I focus over the next five years?" data-i18n="landing.chip3">未来五年，我该把重心放在哪里？</button>
+      </div>
+      <a class="demo-link" href="/demo"><span data-i18n="landing.demo_cta">先看一场真实成品辩论</span> →</a>
+    </div>
+
+    <div class="hero-art" aria-label="观星罗盘与东西方宗师辩论预览">
+      <svg class="compass" viewBox="0 0 360 360" role="img" aria-label="Astral compass">
+        <g fill="none" stroke="currentColor">
+          <circle cx="180" cy="180" r="160" stroke-width="1" opacity=".55"/>
+          <circle cx="180" cy="180" r="143" stroke-width="1" opacity=".35"/>
+          <circle cx="180" cy="180" r="96" stroke-width="1" stroke-dasharray="2 10" opacity=".6"/>
+          <circle cx="180" cy="180" r="26" stroke-width="1"/>
+          <path d="M180 12v26m0 284v26M12 180h26m284 0h26" stroke-width="1" opacity=".7"/>
+          <ellipse cx="180" cy="180" rx="150" ry="52" transform="rotate(-34 180 180)" stroke-width="1" opacity=".45"/>
+          <path d="m180 88 14 78 78 14-78 14-14 78-14-78-78-14 78-14Z" stroke-width="1.4" opacity=".85"/>
+        </g>
+        <g fill="currentColor">
+          <circle cx="296" cy="92" r="3"/><circle cx="66" cy="264" r="3"/>
+          <circle cx="180" cy="38" r="2"/><circle cx="318" cy="214" r="2"/>
+        </g>
+      </svg>
+      <div class="debate-preview">
+        <div class="speech-bubble east">
+          <span class="who" data-i18n="landing.debate_left_name">东方 · 八字</span>
+          <p data-i18n="landing.debate_left_quote">流年印星得力，宜蓄势，不宜仓促换轨。</p>
+        </div>
+        <div class="speech-bubble west">
+          <span class="who" data-i18n="landing.debate_right_name">西方 · 占星</span>
+          <p data-i18n="landing.debate_right_quote">木星过境事业宫，窗口已开，先谈后动。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <a class="proof-banner" href="/demo">
+    <div>
+      <h2 data-i18n="landing.proof_title">眼见为实：一场完整的 24 派议会</h2>
+      <p data-i18n="landing.proof_body">无需登录，直接进入演示馆，看投票条、三轮交锋与少数派警示录。</p>
+    </div>
+    <span class="proof-cta" data-i18n="landing.proof_cta">进入演示馆</span>
+  </a>
+
+  <section class="features" aria-label="Why Mystic Council">
+    <article class="feature-card">
+      <span class="feature-icon">🪙</span>
+      <h3 data-i18n="landing.feature1_title">亲手起卦的仪式</h3>
+      <p data-i18n="landing.feature1_body">铜钱、抽牌、报数、测字——你的参与让盘面真正属于你。</p>
+    </article>
+    <article class="feature-card">
+      <span class="feature-icon">⚖️</span>
+      <h3 data-i18n="landing.feature2_title">24 派对抗辩论</h3>
+      <p data-i18n="landing.feature2_body">不是拼接答案，而是让门派互相质证，并完整保留少数派异见。</p>
+    </article>
+    <article class="feature-card">
+      <span class="feature-icon">🌌</span>
+      <h3 data-i18n="landing.feature3_title">赛博分身五年星轨</h3>
+      <p data-i18n="landing.feature3_body">把选择交给另一个你，沿时间轴逐年推演事业、财务与关系。</p>
+    </article>
+  </section>
+
+  <section class="pricing" aria-labelledby="pricing-title">
+    <h2 id="pricing-title" data-i18n="landing.pricing_title">透明按需计费，无隐藏自动续费</h2>
+    <p class="pricing-note" data-i18n="landing.pricing_note">No Hidden Subscriptions. 只为真正完成的议会付费。</p>
+    <div class="pricing-grid">
+      <article class="price-card">
+        <h3 data-i18n="landing.plan_starter">Starter</h3>
+        <div class="price">$9.99</div>
+        <p data-i18n="landing.plan_starter_desc">三席极速试评，适合第一次提问。</p>
+        <a class="btn" href="/app/council?preset=quick3" data-i18n="landing.plan_cta">开始免费体验</a>
+      </article>
+      <article class="price-card featured">
+        <h3 data-i18n="landing.plan_oracle">Oracle</h3>
+        <div class="price">$19.99</div>
+        <p data-i18n="landing.plan_oracle_desc">六席精华议会，含完整辩论与综述。</p>
+        <a class="btn primary" href="/app/council?preset=global6" data-i18n="landing.plan_cta">开始免费体验</a>
+      </article>
+      <article class="price-card">
+        <h3 data-i18n="landing.plan_blueprint">Blueprint</h3>
+        <div class="price">$39.99</div>
+        <p data-i18n="landing.plan_blueprint_desc">全量门派 + 五年星轨深度推演。</p>
+        <a class="btn" href="/app/council?preset=all" data-i18n="landing.plan_cta">开始免费体验</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="final-cta">
+    <a class="btn primary big" href="/app/council?preset=quick3" data-i18n="landing.cta">召集三席宗师，免费试评</a>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p data-i18n="landing.footer_disclaimer">本产品用于传统文化研究与自我探索，所有结论不构成医疗、法律或投资建议。</p>
+  <p class="footer-brand" data-i18n="landing.footer_note">玄墨古金 · 观星问命</p>
+  <button class="lang-toggle" type="button" data-lang-toggle>EN / 中文</button>
+</footer>
+
+<script src="/i18n.js"></script>
+<script>
+(function () {
+  function lang() { return window.MysticI18n ? MysticI18n.locale : "zh"; }
+  function go(q) {
+    var url = "/app/council?preset=quick3&lang=" + encodeURIComponent(lang());
+    if (q) url += "&q=" + encodeURIComponent(q);
+    window.location.href = url;
+  }
+  var input = document.getElementById("hero-input");
+  document.getElementById("hero-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    go((input.value || "").trim());
+  });
+  document.querySelectorAll(".chip").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      input.value = lang() === "en" ? btn.dataset.qEn : btn.dataset.qZh;
+      input.focus();
+    });
+  });
+  document.querySelectorAll('a[href^="/app/"]').forEach(function (a) {
+    a.addEventListener("click", function () {
+      var url = new URL(a.href, window.location.origin);
+      url.searchParams.set("lang", lang());
+      a.href = url.toString();
+    });
+  });
+})();
+</script>
+</body>
+</html>

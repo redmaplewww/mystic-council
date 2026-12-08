@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0c1519">
+<title>演示馆 · 玄学议会 Mystic Council</title>
+<link rel="stylesheet" href="/style.css?v=8">
+</head>
+<body class="demo-page">
+<div id="stars"></div>
+
+<header class="site-header">
+  <a class="site-brand" href="/" aria-label="Mystic Council">
+    <span class="brand-mark">☯</span>
+    <span class="brand-text"><strong data-i18n="nav.brand">玄学议会</strong><small data-i18n="nav.brand_sub">古今中外二十四门派</small></span>
+  </a>
+  <nav class="site-nav" aria-label="Primary">
+    <a href="/app/council" data-i18n="nav.council">问事开议</a>
+    <a href="/app/twin" data-i18n="nav.twin">赛博分身</a>
+    <a href="/app/oracles" data-i18n="nav.oracles">宗师私聊</a>
+    <a href="/app/vault" data-i18n="nav.vault">命书档案</a>
+    <a href="/" data-i18n="nav.home">返回首页</a>
+    <button class="lang-toggle" type="button" data-lang-toggle>EN / 中文</button>
+  </nav>
+</header>
+
+<main class="demo-main">
+  <section class="demo-hero">
+    <span class="eyebrow" data-i18n="demo.badge">免登录 · 零后端消耗 · 中英双语</span>
+    <h1 data-i18n="demo.title">成品演示馆</h1>
+    <p data-i18n="demo.sub">一场 24 派议会的真实切片，一条 2027–2031 的五年星轨。</p>
+  </section>
+
+  <div class="tab-bar" role="tablist" aria-label="Demo sections">
+    <button class="tab-btn active" role="tab" aria-selected="true" data-tab="council" id="tab-council" aria-controls="panel-council" data-i18n="demo.tab_council">24 派议会样例</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="track" id="tab-track" aria-controls="panel-track" data-i18n="demo.tab_track">五年行运星轨</button>
+  </div>
+
+  <section id="panel-council" class="demo-panel active" role="tabpanel" aria-labelledby="tab-council">
+    <div class="council-sample card">
+      <div class="sample-head">
+        <h2 data-i18n="demo.council_title">问题：今年该不该接受外派机会？</h2>
+        <span class="sample-note" data-i18n="demo.council_note">24 门派双语示例数据，零后端调用</span>
+      </div>
+      <div class="vote-summary" aria-label="Vote result">
+        <span class="vote-label" data-i18n="demo.vote_bar">投票结果</span>
+        <strong class="yes" data-i18n="demo.votes_yes">17 赞成</strong>
+        <strong class="abstain" data-i18n="demo.votes_abstain">4 观望</strong>
+        <strong class="no" data-i18n="demo.votes_no">3 反对</strong>
+      </div>
+      <div class="vote-bar" role="img" aria-label="17 in favor, 4 abstain, 3 against">
+        <span class="seg yes" style="width:70.8%"></span>
+        <span class="seg abstain" style="width:16.7%"></span>
+        <span class="seg no" style="width:12.5%"></span>
+      </div>
+
+      <div class="round-card">
+        <header><span class="round-tag" data-i18n="demo.round1_title">第一轮 · 立论</span><span class="stance-tag rebut" data-i18n="demo.rebut">驳斥</span></header>
+        <p data-i18n="demo.round1_speech">八字派：印星护身，外派能换来资历，但需先谈清回任路径。占星派反驳：木星窗口只有九个月，犹豫才是最大成本。</p>
+      </div>
+      <div class="round-card">
+        <header><span class="round-tag" data-i18n="demo.round2_title">第二轮 · 交锋</span><span class="stance-tag support" data-i18n="demo.support">声援</span></header>
+        <p data-i18n="demo.round2_speech">塔罗派指出牌阵中的高塔：变动本身不可怕，可怕的是没有退路。六爻派以用神旺相回应：此事可成，应期在秋后。</p>
+      </div>
+      <div class="round-card">
+        <header><span class="round-tag" data-i18n="demo.round3_title">第三轮 · 收敛</span><span class="stance-tag rebut" data-i18n="demo.rebut">驳斥</span></header>
+        <p data-i18n="demo.round3_speech">多数派收敛为「有条件接受」：先锁定回任与家庭安排，再签外派协议。少数派坚持「留守深耕」，理由写入警示录。</p>
+      </div>
+
+      <div class="minority-card">
+        <span class="minority-badge" data-i18n="demo.minority_badge">少数派</span>
+        <h3 data-i18n="demo.minority_title">少数派警示录</h3>
+        <p data-i18n="demo.minority_body">3 席反对：外派收益被高估，家庭成本被低估；若回任条款模糊，宁可留守。此异见被完整保留，不因多数票而删除。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-track" class="demo-panel" role="tabpanel" aria-labelledby="tab-track" hidden>
+    <div class="track-card card">
+      <div class="sample-head">
+        <h2 data-i18n="demo.track_title">2027–2031 · 分身五年行运</h2>
+        <span class="sample-note" data-i18n="demo.track_sub">点击年份或播放，查看该年的经历与事业、财务、关系变化。</span>
+      </div>
+
+      <svg class="track-svg" viewBox="0 0 640 220" role="img" aria-label="Five-year star track">
+        <g class="track-grid" fill="none" stroke="currentColor">
+          <path d="M20 190h600" opacity=".22"/>
+          <path d="M20 130h600" opacity=".12" stroke-dasharray="3 9"/>
+          <path d="M20 70h600" opacity=".12" stroke-dasharray="3 9"/>
+        </g>
+        <path class="track-curve" d="M40 158 C 105 132, 140 112, 180 106 S 275 124, 320 128 S 410 78, 460 72 S 545 88, 596 96"
+              fill="none" stroke="currentColor" stroke-width="2" opacity=".8"/>
+        <g class="track-points">
+          <circle data-year="2027" cx="40" cy="158" r="7"></circle>
+          <circle data-year="2028" cx="180" cy="106" r="7"></circle>
+          <circle data-year="2029" cx="320" cy="128" r="7"></circle>
+          <circle data-year="2030" cx="460" cy="72" r="7"></circle>
+          <circle data-year="2031" cx="596" cy="96" r="7"></circle>
+        </g>
+        <g class="track-years" fill="currentColor" font-size="15" text-anchor="middle">
+          <text x="40" y="192">2027</text><text x="180" y="192">2028</text>
+          <text x="320" y="192">2029</text><text x="460" y="192">2030</text><text x="596" y="192">2031</text>
+        </g>
+      </svg>
+
+      <div class="track-controls">
+        <div class="year-buttons" role="group" aria-label="Years">
+          <button class="year-btn active" data-year="2027">2027</button>
+          <button class="year-btn" data-year="2028">2028</button>
+          <button class="year-btn" data-year="2029">2029</button>
+          <button class="year-btn" data-year="2030">2030</button>
+          <button class="year-btn" data-year="2031">2031</button>
+        </div>
+        <div class="play-controls">
+          <button class="btn" id="track-play" data-i18n="demo.track_play">播放星轨</button>
+          <button class="btn" id="track-pause" hidden data-i18n="demo.track_pause">暂停</button>
+          <button class="btn" id="track-replay" data-i18n="demo.track_replay">重播</button>
+        </div>
+      </div>
+
+      <div class="track-panel" aria-live="polite">
+        <div class="track-head"><span data-i18n="demo.track_year_label">年度切片</span><strong id="track-year">2027</strong></div>
+        <p class="track-event" id="track-event"></p>
+        <dl class="track-grid-data">
+          <div><dt data-i18n="demo.career">事业</dt><dd id="track-career"></dd></div>
+          <div><dt data-i18n="demo.finance">财务</dt><dd id="track-finance"></dd></div>
+          <div><dt data-i18n="demo.relationship">关系</dt><dd id="track-relationship"></dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="final-cta">
+    <a class="btn primary big" id="demo-cta" href="/app/council?preset=quick3" data-i18n="demo.cta">立即免费试评你的专属问题</a>
+    <p class="cta-sub" data-i18n="demo.cta_sub">Summon 3 Oracles for Your Question</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <p data-i18n="landing.footer_disclaimer">本产品用于传统文化研究与自我探索，所有结论不构成医疗、法律或投资建议。</p>
+  <button class="lang-toggle" type="button" data-lang-toggle>EN / 中文</button>
+</footer>
+
+<script src="/i18n.js"></script>
+<script>
+(function () {
+  var TRACK = {
+    2027: {
+      zh: { event: "你签下外派协议，秋天落地新城市。最初的三个月忙于安顿与证明自己。", career: "进入更大的平台，直属上级成为关键盟友。", finance: "搬家与置装支出上升，年底开始回稳。", relationship: "异地让沟通变少，你们约定固定的视频与探访节奏。" },
+      en: { event: "You sign the assignment and land in a new city in autumn. The first three months go into settling in and proving yourself.", career: "A larger platform; your direct manager becomes a key ally.", finance: "Moving and setup costs rise, then stabilize by year-end.", relationship: "Distance thins communication; you agree on fixed calls and visits." }
+    },
+    2028: {
+      zh: { event: "项目进入交付期，你第一次独立带队，也第一次感到管理不是技术问题。", career: "职责扩大，晋升评估被提上日程。", finance: "收入增长但波动加大，开始建立应急金。", relationship: "伴侣提出未来落脚点的问题，关系进入现实磋商。" },
+      en: { event: "The project hits delivery. You lead a team for the first time and learn management is not a technical problem.", career: "Scope expands; promotion review enters the conversation.", finance: "Income grows but fluctuates; you start an emergency fund.", relationship: "Your partner raises where to settle; the relationship moves into practical negotiation." }
+    },
+    2029: {
+      zh: { event: "回任条款被重新讨论。你得到了更大的 title，却也要面对是否长期留下的选择。", career: "出现一次跨部门转岗窗口，选择决定未来三年的方向。", finance: "资产结构需要重整，避免单一收入依赖。", relationship: "关系趋于稳定，但需要一次明确的共同规划。" },
+      en: { event: "The return clause is renegotiated. You gain a bigger title, but face whether to stay long term.", career: "A cross-division move opens; the choice sets the next three years.", finance: "Restructure assets to avoid relying on a single income stream.", relationship: "The relationship steadies but needs an explicit shared plan." }
+    },
+    2030: {
+      zh: { event: "你在一次行业变动中提前布局，获得意外的话语权。", career: "从执行者转为规则参与者，影响力上升。", finance: "副业或投资开始产生第二收入曲线。", relationship: "共同生活的安排落地，家庭议题成为新的重心。" },
+      en: { event: "You position early in an industry shift and gain unexpected influence.", career: "From executor to rule-shaping participant; influence rises.", finance: "A side project or investment creates a second income curve.", relationship: "Shared living arrangements land; family becomes the new center." }
+    },
+    2031: {
+      zh: { event: "五年节点回望，你发现自己已经不在出发时的坐标系里。", career: "具备独立选择平台的能力，开始考虑更大的自主权。", finance: "现金流更稳，有能力为长期目标承担适度风险。", relationship: "关系进入更成熟的协作阶段，边界与承诺更清晰。" },
+      en: { event: "Looking back at the five-year mark, you are no longer in the coordinate system you left.", career: "You can choose platforms independently and begin weighing greater autonomy.", finance: "Cash flow is steadier; you can take measured risk for long-term goals.", relationship: "The relationship matures into clearer boundaries and commitments." }
+    }
+  };
+
+  var activeYear = 2027;
+  var timer = null;
+
+  function locale() { return window.MysticI18n ? MysticI18n.locale : "zh"; }
+
+  function render(year) {
+    activeYear = year;
+    var pack = TRACK[year][locale()] || TRACK[year].zh;
+    document.getElementById("track-year").textContent = String(year);
+    document.getElementById("track-event").textContent = pack.event;
+    document.getElementById("track-career").textContent = pack.career;
+    document.getElementById("track-finance").textContent = pack.finance;
+    document.getElementById("track-relationship").textContent = pack.relationship;
+    document.querySelectorAll(".year-btn").forEach(function (btn) {
+      var on = Number(btn.dataset.year) === year;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    document.querySelectorAll(".track-points circle").forEach(function (dot) {
+      dot.classList.toggle("active", Number(dot.dataset.year) === year);
+    });
+  }
+
+  function stop() {
+    if (timer) { clearInterval(timer); timer = null; }
+    document.getElementById("track-play").hidden = false;
+    document.getElementById("track-pause").hidden = true;
+  }
+
+  function play() {
+    stop();
+    document.getElementById("track-play").hidden = true;
+    document.getElementById("track-pause").hidden = false;
+    timer = setInterval(function () {
+      if (activeYear >= 2031) { stop(); return; }
+      render(activeYear + 1);
+    }, 1600);
+  }
+
+  // Tabs
+  document.querySelectorAll(".tab-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".tab-btn").forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      document.querySelectorAll(".demo-panel").forEach(function (panel) {
+        var on = panel.id === "panel-" + btn.dataset.tab;
+        panel.classList.toggle("active", on);
+        panel.hidden = !on;
+      });
+      if (btn.dataset.tab !== "track") stop();
+    });
+  });
+
+  document.querySelectorAll(".year-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () { stop(); render(Number(btn.dataset.year)); });
+  });
+  document.querySelectorAll(".track-points circle").forEach(function (dot) {
+    dot.addEventListener("click", function () { stop(); render(Number(dot.dataset.year)); });
+  });
+  document.getElementById("track-play").addEventListener("click", play);
+  document.getElementById("track-pause").addEventListener("click", stop);
+  document.getElementById("track-replay").addEventListener("click", function () { stop(); render(2027); play(); });
+
+  document.addEventListener("mystic:langchange", function () { render(activeYear); });
+  var cta = document.getElementById("demo-cta");
+  cta.addEventListener("click", function () {
+    var url = new URL(cta.href, window.location.origin);
+    url.searchParams.set("lang", locale());
+    cta.href = url.toString();
+  });
+
+  render(2027);
+})();
+</script>
+</body>
+</html>

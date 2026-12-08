@@ -46,6 +46,26 @@ RITUAL_TITLES = {
     "shake": "🎋 求签·摇签筒",
 }
 
+RITUAL_PROMPTS_EN = {
+    "coin_toss": "Liu Yao: toss three coins six times. Record the number of heads (0-3) for each toss.",
+    "draw_cards": "Tarot: draw five cards from the 78-card deck and return their indices (0-77).",
+    "numbers": "Plum Blossom: say two positive integers separated by a comma.",
+    "char": "Ce Zi: write one Chinese character for the diviner.",
+    "shake": "Oracle lots: shake the bamboo cup and draw a lot.",
+}
+
+RITUAL_TITLES_EN = {
+    "coin_toss": "💰 Liu Yao · Coin Toss",
+    "draw_cards": "🃏 Tarot · Draw Your Cards",
+    "numbers": "🌸 Plum Blossom · Pick Two Numbers",
+    "char": "✍️ Ce Zi · Write One Character",
+    "shake": "🎋 Oracle Lots · Shake the Cup",
+}
+
+
+def _locale(state: dict) -> str:
+    return (state.get("user_input") or {}).get("locale") or "zh"
+
 
 async def intake_node(state: CouncilState) -> dict:
     """校验输入、确定参战门派、锚定占问时刻与审计seed。
@@ -80,10 +100,13 @@ async def intake_node(state: CouncilState) -> dict:
 
     moment = state.get("moment") or datetime.now(timezone.utc).astimezone().isoformat(timespec="seconds")
     seed = state.get("seed") or f"{state.get('session_id', uuid.uuid4().hex[:8])}"
+    locale = inp.locale
 
     writer({
         "type": "council_open", "school_ids": school_ids,
-        "names": [SCHOOL_MAP[i].name for i in school_ids], "moment": moment, "seed": seed,
+        "names": [(SCHOOL_MAP[i].name_en if locale == "en" else SCHOOL_MAP[i].name)
+                  for i in school_ids],
+        "moment": moment, "seed": seed,
     })
     out = {"school_ids": school_ids, "moment": moment, "seed": seed, "round_num": 0,
            "max_rounds": settings.max_rounds}
@@ -114,15 +137,24 @@ def _have_set(inp: CouncilInput) -> set[str]:
 async def rituals_node(state: CouncilState):
     """依次向用户收集起卦仪式数据（interrupt 暂停，前端恢复）。"""
     writer = safe_writer()
+    locale = _locale(state)
     collected: dict = dict(state.get("ritual_inputs") or {})
     payload_out: dict = {}
     for spec in ritual_schools(state["school_ids"]):
         if spec.id in collected:
             continue
+        if locale == "en":
+            name = spec.name_en
+            title = RITUAL_TITLES_EN.get(spec.ritual, name)
+            prompt = RITUAL_PROMPTS_EN.get(spec.ritual, "")
+        else:
+            name = spec.name
+            title = RITUAL_TITLES.get(spec.ritual, name)
+            prompt = RITUAL_PROMPTS.get(spec.ritual, "")
         req = interrupt({
-            "school": spec.id, "name": spec.name,
-            "kind": spec.ritual, "title": RITUAL_TITLES.get(spec.ritual, spec.name),
-            "prompt": RITUAL_PROMPTS.get(spec.ritual, ""),
+            "school": spec.id, "name": name,
+            "kind": spec.ritual, "title": title,
+            "prompt": prompt,
         })
         payload_out[spec.id] = _normalize_ritual(spec.ritual, req)
     merged = {**collected, **payload_out}
@@ -176,6 +208,7 @@ def fan_out_debate(state: CouncilState):
     latest = _latest_positions(state)
     title_map = {t["id"]: t["title"] for t in state.get("agenda", [])}
     question = state["user_input"].get("question", "")
+    locale = _locale(state)
     sends = []
     # 只让实际完成解读（出席）的门派发言
     for sid in [i for i in state["school_ids"] if i in readings]:
@@ -183,7 +216,8 @@ def fan_out_debate(state: CouncilState):
         others = [
             {
                 "school_id": p["school_id"],
-                "name": SCHOOL_MAP[p["school_id"]].name if p["school_id"] in SCHOOL_MAP else p["school_id"],
+                "name": ((SCHOOL_MAP[p["school_id"]].name_en if locale == "en" else SCHOOL_MAP[p["school_id"]].name)
+                         if p["school_id"] in SCHOOL_MAP else p["school_id"]),
                 "topic_id": p["topic_id"],
                 "title": title_map.get(p["topic_id"], p["topic_id"]),
                 "direction": p["direction"],
@@ -194,7 +228,7 @@ def fan_out_debate(state: CouncilState):
         ]
         sends.append(Send("debate", {
             "school_id": sid, "round": rnd, "agenda": state["agenda"],
-            "own": own, "others": others, "question": question,
+            "own": own, "others": others, "question": question, "locale": locale,
             "peer_ids": [i for i in state["school_ids"] if i in readings],
         }))
     return sends
@@ -221,10 +255,11 @@ def fan_out_votes(state: CouncilState):
         for t in agenda
     ]
     question = state["user_input"].get("question", "")
+    locale = _locale(state)
     attended = {r["school_id"] for r in state.get("readings", [])}
     return [
         Send("vote", {
-            "school_id": sid, "topics": topics, "question": question,
+            "school_id": sid, "topics": topics, "question": question, "locale": locale,
             "my_positions": [p for p in latest if p["school_id"] == sid],
         })
         for sid in state["school_ids"] if sid in attended

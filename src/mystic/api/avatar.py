@@ -10,6 +10,7 @@ import json
 from typing import List, Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from ..avatar import bank, builder, calibrate, decision_tree, interview, mystic_layer, panorama, trajectory
@@ -17,6 +18,7 @@ from ..avatar.nodes import extract_skeleton
 from ..avatar.persona import DOMAIN_CN, PersonaAgent
 from ..avatar.profile import AvatarProfile, apply_updates, summarize
 from ..llm import MysticLLM
+from ..safety import blocked_payload, check_safety
 from . import memory_store
 from .auth import current_user
 
@@ -208,18 +210,24 @@ async def calibrate_finish(user: dict = Depends(current_user)):
 
 class ChatBody(BaseModel):
     message: str
+    locale: str = "zh"
 
 
 @router.post("/chat")
 async def avatar_chat(body: ChatBody, user: dict = Depends(current_user)):
+    locale = body.locale if body.locale in ("zh", "en") else "zh"
+    safety = check_safety(body.message, locale)
+    if not safety.allowed:
+        return JSONResponse(blocked_payload(safety, locale), status_code=400)
+
     profile = _load(user["user_id"])
     if not profile.answered and profile.version == 0:
         raise HTTPException(400, "分身尚未建立：请先做画像（seed+访谈）再对话")
     history = [{"role": e["payload"].get("role"), "content": e["payload"].get("content", "")}
                for e in _events(user["user_id"], kind="avatar_chat", limit=24)]
-    agent = PersonaAgent(profile)
+    agent = PersonaAgent(profile, locale=locale)
     try:
-        reply = await agent.chat(history, body.message)
+        reply = await agent.chat(history, body.message, locale=locale)
     except Exception as e:
         raise HTTPException(502, f"分身对话失败：{type(e).__name__}: {e}")
     _ev(user["user_id"], "avatar_chat", {"role": "user", "content": body.message})
@@ -241,6 +249,7 @@ class DirectionBody(BaseModel):
     user_hint: str = ""
     override_domains: Optional[List[str]] = None
     horizon_years: Optional[int] = None
+    locale: str = "zh"
 
 
 @router.post("/direction")
@@ -248,6 +257,7 @@ async def choose_direction(body: DirectionBody, user: dict = Depends(current_use
     profile = _load(user["user_id"])
     if profile.version == 0:
         raise HTTPException(400, "分身尚未建立：请先构建画像")
+    locale = body.locale if body.locale in ("zh", "en") else "zh"
 
     hints: dict = {}
     try:
@@ -264,7 +274,7 @@ async def choose_direction(body: DirectionBody, user: dict = Depends(current_use
             horizon_years=body.horizon_years or 10,
             rationale="（用户指定）", key_concerns=[])
     else:
-        agent = PersonaAgent(profile)
+        agent = PersonaAgent(profile, locale=locale)
         try:
             direction = await agent.choose_direction(hints, body.user_hint)
         except Exception as e:
@@ -501,6 +511,7 @@ async def apply_patch(body: PatchBody, user: dict = Depends(current_user)):
 class DecisionReadBody(BaseModel):
     decision: str
     horizon_years: int = Field(default=3, ge=3, le=10)
+    locale: str = "zh"
 
 
 class DecisionChooseBody(BaseModel):
@@ -512,13 +523,19 @@ class DecisionChooseBody(BaseModel):
 @router.post("/decision/read")
 async def decision_read(body: DecisionReadBody, user: dict = Depends(current_user)):
     """第一步：对用户提出的决策做多流派会诊，生成选项（不消耗推演时间）。"""
+    locale = body.locale if body.locale in ("zh", "en") else "zh"
+    if not body.decision.strip():
+        raise HTTPException(400, "请描述你面临的决策")
+    safety = check_safety(body.decision, locale)
+    if not safety.allowed:
+        return JSONResponse(blocked_payload(safety, locale), status_code=400)
+
     profile = _load(user["user_id"])
     if profile.version == 0 or not (profile.facts.birth or {}).get("date"):
         raise HTTPException(400, "请先完成赛博分身引导（生辰+画像）")
-    if not body.decision.strip():
-        raise HTTPException(400, "请描述你面临的决策")
     try:
-        out = await decision_tree.read_decision(profile, body.decision.strip(), body.horizon_years)
+        out = await decision_tree.read_decision(
+            profile, body.decision.strip(), body.horizon_years, locale=locale)
     except ValueError as e:
         raise HTTPException(400, str(e))
     except Exception as e:

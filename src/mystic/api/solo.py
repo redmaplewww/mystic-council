@@ -12,12 +12,14 @@ from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from ..engines import run_engine
 from ..llm import MysticLLM
 from ..models import CouncilInput, SchoolReading
-from ..prompts.protocol import INTAKE_NOTE
+from ..prompts.protocol import INTAKE_NOTE, anti_anxiety_directive, language_directive
+from ..safety import blocked_payload, check_safety
 from ..schools.registry import SCHOOL_MAP, check_requirements
 from . import memory_store
 from .auth import current_user
@@ -34,11 +36,13 @@ class SoloRequest(BaseModel):
     extras: dict = Field(default_factory=dict)
     ritual: Optional[dict] = None          # 仪式数据（前端先收集：铜钱/选牌/报数/字/摇签）
     deep: bool = True                       # 详卦模式（False 为快断）
+    locale: str = "zh"                      # 输出语言：zh | en
 
 
 class SoloChatRequest(BaseModel):
     session_id: str
     message: str
+    locale: str = "zh"
 
 
 SOLO_DETAIL_INSTRUCTION = """【详卦输出要求】
@@ -59,8 +63,13 @@ async def solo_cast(req: SoloRequest, user: dict = Depends(current_user)):
     if not req.question.strip():
         raise HTTPException(400, "问题不能为空")
 
+    locale = req.locale if req.locale in ("zh", "en") else "zh"
+    safety = check_safety(req.question, locale)
+    if not safety.allowed:
+        return JSONResponse(blocked_payload(safety, locale), status_code=400)
+
     inp = CouncilInput(question=req.question, question_type=req.question_type,
-                       birth=req.birth, name=req.name, extras=req.extras)
+                       birth=req.birth, name=req.name, extras=req.extras, locale=locale)
     missing = check_requirements(spec, inp)
     if missing:
         raise HTTPException(400, f"缺少必需输入：{missing}")
@@ -76,8 +85,17 @@ async def solo_cast(req: SoloRequest, user: dict = Depends(current_user)):
 
     # 2) 详细解读（失败硬失败，无兜底）
     llm = MysticLLM()
-    sys_prompt = f"{spec.persona}\n\n{INTAKE_NOTE}\n\n{SOLO_DETAIL_INSTRUCTION}"
-    user_prompt = f"""用户问题：{req.question}（类型：{req.question_type}）
+    sys_prompt = (f"{spec.persona}\n\n{INTAKE_NOTE}\n\n{SOLO_DETAIL_INSTRUCTION}\n\n"
+                  f"{language_directive(locale)}\n\n{anti_anxiety_directive(locale)}")
+    if locale == "en":
+        user_prompt = f"""User question: {req.question} (type: {req.question_type})
+Birth data: {json.dumps(req.birth, ensure_ascii=False)}  Name: {req.name or 'not provided'}
+Moment: {moment.isoformat(timespec='seconds')}
+
+Your board (JSON; cite concrete entries):
+{json.dumps(board, ensure_ascii=False, default=str)}"""
+    else:
+        user_prompt = f"""用户问题：{req.question}（类型：{req.question_type}）
 出生信息：{json.dumps(req.birth, ensure_ascii=False)}　姓名：{req.name or '未提供'}
 占问时刻：{moment.isoformat(timespec='seconds')}
 
@@ -85,9 +103,15 @@ async def solo_cast(req: SoloRequest, user: dict = Depends(current_user)):
 {json.dumps(board, ensure_ascii=False, default=str)}"""
 
     if llm.fake:
-        detail_md = ("（离线模拟详卦）\n\n## 盘面总览\n- 盘面已成，关键条目如上\n\n## 核心论断\n"
-                     "（模拟）依本派盘面，此事平稳可图，宜谋定后动。\n\n## 行动建议\n-（模拟）先备后动")
-        grade, confidence, summary = "平", 0.5, "（离线模拟）盘面平稳，宜谋定后动。"
+        if locale == "en":
+            detail_md = ("[Offline simulation]\n\n## Board Overview\n- The board is cast; key entries are shown above.\n\n"
+                         "## Core Reading\nThis is workable rather than fated: prepare first, then move in bounded steps.\n\n"
+                         "## Actionable Advice\n- Prepare the ground before committing.\n- Keep a fallback plan and re-check timing next quarter.")
+            grade, confidence, summary = "平", 0.5, ("[Offline simulation] The board is steady; plan before acting and keep the timing flexible.")
+        else:
+            detail_md = ("（离线模拟详卦）\n\n## 盘面总览\n- 盘面已成，关键条目如上\n\n## 核心论断\n"
+                         "（模拟）依本派盘面，此事平稳可图，宜谋定后动。\n\n## 行动建议\n-（模拟）先备后动")
+            grade, confidence, summary = "平", 0.5, "（离线模拟）盘面平稳，宜谋定后动。"
     else:
         try:
             reading = await llm.json(
@@ -109,8 +133,12 @@ async def solo_cast(req: SoloRequest, user: dict = Depends(current_user)):
 
     return {
         "session_id": session_id,
-        "school": {"id": spec.id, "name": spec.name, "avatar": spec.avatar, "faction": spec.faction,
-                   "expertise": spec.expertise},
+        "school": {"id": spec.id, "name": spec.name, "name_en": spec.name_en,
+                   "display_name": spec.name_en if locale == "en" else spec.name,
+                   "avatar": spec.avatar,
+                   "faction": spec.faction, "faction_en": spec.faction_en,
+                   "expertise": spec.expertise, "expertise_en": spec.expertise_en},
+        "locale": locale,
         "board": board,
         "grade": grade, "confidence": confidence, "summary": summary,
         "detail_markdown": detail_md,
@@ -134,16 +162,32 @@ async def solo_chat(req: SoloChatRequest, user: dict = Depends(current_user)):
     spec = SCHOOL_MAP.get(sess["school_ids"][0])
     if not spec:
         raise HTTPException(404, "门派不存在")
+
+    locale = req.locale if req.locale in ("zh", "en") else "zh"
+    safety = check_safety(req.message, locale)
+    if not safety.allowed:
+        return JSONResponse(blocked_payload(safety, locale), status_code=400)
+
     history = memory_store.get_chat(req.session_id)
 
     llm = MysticLLM()
     sys_prompt = (f"{spec.persona}\n\n{INTAKE_NOTE}\n\n你正在为用户做本派详卦的追问解答：只依本派理论与已排盘面作答，"
-                  "不越派别边界（可提示用户去议会听多派意见）；保持门派语气。")
+                  "不越派别边界（可提示用户去议会听多派意见）；保持门派语气。\n\n"
+                  f"{language_directive(locale)}\n\n{anti_anxiety_directive(locale)}")
     if llm.fake:
-        reply = "（离线模拟）依前盘所断，此事宜守不宜急，再问细节可再起一卦。"
+        reply = ("[Offline simulation] Based on the previous board, hold steady rather than rushing; "
+                 "ask a narrower question if you need a fresh cast." if locale == "en"
+                 else "（离线模拟）依前盘所断，此事宜守不宜急，再问细节可再起一卦。")
     else:
         msgs_text = "\n".join(f"[{m['role']}] {m['content'][:600]}" for m in history[-12:])
-        user_prompt = f"""历史对话（含原始详卦）：
+        if locale == "en":
+            user_prompt = f"""Conversation history (including the original reading):
+{msgs_text}
+
+Follow-up question: {req.message}
+Answer as this school's master in English (200-400 words), citing board evidence."""
+        else:
+            user_prompt = f"""历史对话（含原始详卦）：
 {msgs_text}
 
 用户追问：{req.message}

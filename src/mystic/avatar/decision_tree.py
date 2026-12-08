@@ -143,15 +143,19 @@ async def _gen_options(llm: MysticLLM, decision: str, summary: str, dissent: str
 
 
 async def read_decision(profile: AvatarProfile, decision: str, horizon_years: int,
-                        llm: Optional[MysticLLM] = None) -> dict:
-    """第一步：对用户的决策做多流派会诊，并生成选项。返回 {doc, readings...}。"""
-    llm = llm or MysticLLM()
+                        llm: Optional[MysticLLM] = None, locale: str = "zh") -> dict:
+    """第一步：对用户的决策做多流派会诊，并生成选项。返回 {doc, readings...}。
+
+    locale="en" 时所有 LLM 调用自动追加英文语言锁与正向赋能护栏。
+    """
+    locale = locale if locale in ("zh", "en") else "zh"
+    llm = llm or MysticLLM(locale=locale)
     birth = profile.facts.birth or {}
     if not birth.get("date"):
         raise ValueError("缺少生辰档案：请先完成建分身（出生日期必填）")
     qtype = _infer_qtype(decision)
     inp = CouncilInput(question=decision, question_type=qtype, birth=birth,
-                       name=profile.facts.name)
+                       name=profile.facts.name, locale=locale)
     moment = datetime.now().astimezone()
     readings = []
     for sid in pick_schools(qtype, inp, 3):

@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import json
+import re
 from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import uuid4
@@ -19,8 +20,16 @@ from langgraph.types import Command
 
 from ..config import get_settings
 from ..graph.council import build_council_graph
-from ..models import CouncilInput
-from ..schools.registry import SCHOOLS, auto_select, check_requirements, classify_schools
+from ..models import QUESTION_TYPE_CN, QUESTION_TYPE_EN, CouncilInput
+from ..safety import blocked_payload, check_safety
+from ..schools.registry import (
+    SCHOOLS,
+    auto_select,
+    check_requirements,
+    classify_schools,
+    preset_catalog,
+    select_preset,
+)
 from . import memory_store
 from .auth import COOKIE_NAME, current_user, router as auth_router
 from .avatar import router as avatar_router
@@ -45,8 +54,31 @@ app.include_router(auth_router)
 
 
 @app.get("/")
-async def index():
+async def landing():
+    """品牌落地页（免登录）。"""
+    return FileResponse(STATIC_DIR / "landing.html")
+
+
+@app.get("/demo")
+async def demo():
+    """免登录交互成品演示馆（零后端 LLM 消耗）。"""
+    return FileResponse(STATIC_DIR / "demo.html")
+
+
+@app.get("/app")
+async def app_root():
+    """统一工作台入口：默认打开问事开议。"""
     return FileResponse(STATIC_DIR / "index.html")
+
+
+@app.get("/app/{view}")
+async def app_view(view: str):
+    """统一语义路由：council/oracles/vault → 主站；twin → 赛博分身。"""
+    if view == "twin":
+        return FileResponse(STATIC_DIR / "avatar.html")
+    if view in ("council", "oracles", "vault"):
+        return FileResponse(STATIC_DIR / "index.html")
+    return JSONResponse({"error": "not found"}, status_code=404)
 
 
 # ---------------- 记忆系统 ----------------
@@ -93,29 +125,73 @@ _QTYPE_KEYWORDS = {
     "event": ["能不能", "能否", "可否", "成败", "会不会", "是否", "可行"],
 }
 
+# 英文关键词（顺序即优先级：career/wealth/marriage 先于通用 event）
+_QTYPE_KEYWORDS_EN = {
+    "career": ["job", "career", "work", "promotion", "quit", "resign", "startup", "business",
+               "interview", "profession", "employ", "office", "boss", "colleague"],
+    "wealth": ["money", "wealth", "invest", "finance", "salary", "income", "profit", "stock",
+               "crypto", "rich", "debt", "budget", "earn"],
+    "marriage": ["marriage", "marry", "relationship", "partner", "love", "ex", "boyfriend",
+                 "girlfriend", "divorce", "romance", "soulmate", "date", "dating", "wife", "husband"],
+    "health": ["health", "illness", "sick", "body", "wellness", "energy", "sleep", "surgery", "recovery"],
+    "education": ["exam", "study", "school", "college", "university", "degree", "education",
+                  "thesis", "scholarship", "admission"],
+    "timing": ["when", "what year", "which month", "how long", "timing", "how soon"],
+    "event": ["should i", "will i", "can i", "whether", "chance", "possible", "succeed", "outcome"],
+}
+
+_CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+_LATIN_RE = re.compile(r"[A-Za-z]")
+
+
+def _detect_locale(message: str) -> str:
+    cjk = len(_CJK_RE.findall(message))
+    latin = len(_LATIN_RE.findall(message))
+    return "en" if latin > 3 and latin > cjk * 2 else "zh"
+
+
+def _classify_question(message: str, locale: str) -> str:
+    table = _QTYPE_KEYWORDS_EN if locale == "en" else _QTYPE_KEYWORDS
+    lowered = message.lower()
+    for qtype, keywords in table.items():
+        if locale == "en":
+            if any(k in lowered for k in keywords):
+                return qtype
+        elif any(k in message for k in keywords):
+            return qtype
+    return "general"
+
 
 @app.post("/api/chat/prepare")
 async def chat_prepare(body: dict, user: dict = Depends(current_user)):
-    """对话入口预处理：识别问题类型 + 结合记忆档案给出起卦方案。"""
+    """对话入口预处理：安全护栏 → 识别问题类型 → 结合记忆档案给出起卦方案与预设。"""
     message = (body.get("message") or "").strip()
     if not message:
         return JSONResponse({"error": "message required"}, status_code=400)
-    qt = "general"
-    for t, kws in _QTYPE_KEYWORDS.items():
-        if any(k in message for k in kws):
-            qt = t
-            break
+
+    requested = body.get("locale")
+    locale = requested if requested in ("zh", "en") else _detect_locale(message)
+
+    safety = check_safety(message, locale)
+    if not safety.allowed:
+        return JSONResponse(blocked_payload(safety, locale), status_code=400)
+
+    qt = _classify_question(message, locale)
     profile = memory_store.get_profile(user["user_id"])
-    fake_input = CouncilInput(question=message, question_type=qt,
+    fake_input = CouncilInput(question=message, question_type=qt, locale=locale,
                               birth=profile.get("birth") or {},
                               name=profile.get("name"), extras=profile.get("extras") or {})
     recommended = [s for s in auto_select(fake_input)]
     has_birth = bool((profile.get("birth") or {}).get("date"))
+    presets = {key: select_preset(fake_input, key, locale)
+               for key in ("quick3", "global6", "zh6")}
     return {
         "question_type": qt,
-        "question_type_cn": {"career": "事业", "wealth": "财运", "marriage": "姻缘", "health": "健康",
-                             "education": "学业", "event": "事件成败", "timing": "时机应期",
-                             "general": "综合"}[qt],
+        "question_type_cn": QUESTION_TYPE_CN[qt],
+        "question_type_label": QUESTION_TYPE_EN[qt] if locale == "en" else QUESTION_TYPE_CN[qt],
+        "locale": locale,
+        "presets": presets,
+        "preset_catalog": preset_catalog(),
         "profile_ready": has_birth,
         "recommended_count": len(recommended),
         "recommended": recommended[:24],
@@ -127,14 +203,26 @@ async def chat_prepare(body: dict, user: dict = Depends(current_user)):
 
 
 @app.get("/api/schools")
-async def list_schools():
+async def list_schools(locale: str = "zh"):
+    en = locale == "en"
     return [
         {
             "id": s.id, "name": s.name, "faction": s.faction, "avatar": s.avatar,
             "notes": s.notes, "requires": sorted(s.requires), "ritual": s.ritual,
+            "expertise": s.expertise,
+            "name_en": s.name_en, "faction_en": s.faction_en,
+            "notes_en": s.notes_en, "expertise_en": s.expertise_en,
+            "display_name": s.name_en if en else s.name,
+            "display_faction": s.faction_en if en else s.faction,
+            "display_notes": s.notes_en if en else s.notes,
         }
         for s in SCHOOLS
     ]
+
+
+@app.get("/api/schools/presets")
+async def schools_presets(locale: str = "zh"):
+    return {"locale": "en" if locale == "en" else "zh", "presets": preset_catalog()}
 
 
 @app.post("/api/validate")
@@ -183,6 +271,14 @@ async def council_ws(websocket: WebSocket, session_id: str):
             await websocket.send_json(obj)
         except Exception:
             pass
+
+    locale = user_input.get("locale") if user_input.get("locale") in ("zh", "en") else "zh"
+    safety = check_safety(str(user_input.get("question") or ""), locale)
+    if not safety.allowed:
+        payload = blocked_payload(safety, locale)
+        await send({"kind": "safety_blocked", "category": payload["category"],
+                    "message": payload["message"], "error_code": payload["error_code"]})
+        return
 
     pending: dict | Command = {"session_id": sid, "user_input": user_input}
     await send({"kind": "session", "sid": sid})

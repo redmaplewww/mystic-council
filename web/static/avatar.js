@@ -1,5 +1,7 @@
 /* 赛博分身 · 独立页面脚本 */
 const $ = (id) => document.getElementById(id);
+const avLocale = () => (window.MysticI18n ? window.MysticI18n.locale : "zh");
+const avT = (key, fallback) => (window.MysticI18n ? window.MysticI18n.t(key, fallback || key) : (fallback || key));
 
 const CITIES = ["北京","上海","广州","深圳","杭州","成都","重庆","武汉","西安","南京","天津","苏州",
   "长沙","郑州","沈阳","哈尔滨","长春","石家庄","太原","济南","合肥","福州","厦门","南昌","南宁",
@@ -44,9 +46,14 @@ let avBusyTimer = null;
 let avLifePlayback = null;
 
 async function avApi(path, body) {
+  const url = path.startsWith("/") ? path : "/" + path;
+  let payload = body;
+  if (body && typeof body === "object" && !Array.isArray(body)) {
+    payload = { ...body, locale: avLocale() };
+  }
   const opts = body ? { method: "POST", headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify(body) } : undefined;
-  const r = await fetch(path, opts);
+                        body: JSON.stringify(payload) } : undefined;
+  const r = await fetch(url, opts);
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.detail || r.statusText);
   return d;
@@ -62,10 +69,12 @@ function avSetBusy(busy, msg) {
   if (busy && !avBusyTimer) {
     const startedAt = Date.now();
     $("av-busy-elapsed").classList.remove("hidden");
-    $("av-busy-elapsed").textContent = "AI 正在处理，请稍候。";
+    $("av-busy-elapsed").textContent = avLocale() === "en" ? "The AI is working. Please wait." : "AI 正在处理，请稍候。";
     avBusyTimer = setInterval(() => {
       const seconds = Math.floor((Date.now() - startedAt) / 1000);
-      $("av-busy-elapsed").textContent = `已等待 ${seconds} 秒。分析结果会保存在推演记录中。`;
+      $("av-busy-elapsed").textContent = avLocale() === "en"
+        ? `Waiting ${seconds}s. Results are saved to the run history.`
+        : `已等待 ${seconds} 秒。分析结果会保存在推演记录中。`;
     }, 1000);
   } else if (!busy) {
     clearInterval(avBusyTimer);
@@ -78,7 +87,9 @@ function avSetBusy(busy, msg) {
   $("av-btn-auto").disabled = busy || !avSelectedOptionId;
   document.querySelectorAll(".av-decision-opt, .av-mode, .decision-examples button").forEach(button => button.disabled = busy);
   $("av-btn-read").setAttribute("aria-busy", String(busy));
-  $("av-read-label").textContent = busy ? "AI 正在处理…" : "先算一卦，看看吉凶";
+  $("av-read-label").textContent = busy
+    ? (avLocale() === "en" ? "Working…" : "AI 正在处理…")
+    : avT("twin.read_btn", "先算一卦，看看吉凶");
   const status = $("av-operation-status");
   status.textContent = msg || "";
   status.classList.toggle("hidden", !msg);
@@ -86,6 +97,32 @@ function avSetBusy(busy, msg) {
 }
 
 const AV_SCREEN_NAMES = { setup: "我的分身", decide: "决策推演", journey: "人生轨迹", verify: "对话与校准", history: "推演记录" };
+
+function avUpdateCouncilLink() {
+  const link = $("btn-to-council");
+  if (!link) return;
+  const url = new URL("/app/council", window.location.origin);
+  url.searchParams.set("from", "twin");
+  url.searchParams.set("lang", avLocale());
+  const question = ($("av-decision-text")?.value || "").trim();
+  if (question) url.searchParams.set("q", question);
+  link.href = url.toString();
+}
+
+function avPrefillFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const question = (params.get("q") || "").trim();
+  if (!question || !$("av-decision-text")) return;
+  $("av-decision-text").value = question;
+  if (params.get("from") === "council") avShow("decide", false);
+}
+
+function avRefreshSchoolNames() {
+  avApi("api/schools?locale=" + avLocale()).then(schools => {
+    avSchoolNames = Object.fromEntries(
+      schools.map(school => [school.id, school.display_name || school.name]));
+  }).catch(() => {});
+}
 
 function avToggleMenu(open) {
   $("app-sidebar").classList.toggle("is-open", open);
@@ -107,8 +144,9 @@ function avShow(name, updateHistory = true) {
   });
   document.querySelectorAll(".av-link[data-av]").forEach(b =>
     b.classList.toggle("active", b.dataset.av === name));
-  $("av-page-name").textContent = AV_SCREEN_NAMES[name];
-  document.title = `${AV_SCREEN_NAMES[name]} · 赛博分身`;
+  const screenLabel = avT("twin." + name, AV_SCREEN_NAMES[name]);
+  $("av-page-name").textContent = screenLabel;
+  document.title = `${screenLabel} · ${avT("twin.title", "赛博分身")}`;
   if (updateHistory && location.hash !== "#" + name) history.pushState(null, "", "#" + name);
   avToggleMenu(false);
   $("workspace").focus({ preventScroll: true });
@@ -1152,14 +1190,30 @@ function initAvatar() {
   (async () => {
     const ok = await checkAuth();
     if (!ok) return;
-    await avApi("api/schools").then(schools => {
-      avSchoolNames = Object.fromEntries(schools.map(school => [school.id, school.name]));
+    await avApi("api/schools?locale=" + avLocale()).then(schools => {
+      avSchoolNames = Object.fromEntries(
+        schools.map(school => [school.id, school.display_name || school.name]));
     }).catch(() => {});
     await avWizardInit();
     avShow(location.hash.slice(1) || (avBuilt ? "decide" : "setup"), false);
+    avPrefillFromUrl();
+    avUpdateCouncilLink();
     loadAvatarHistory(); avRestoreLatest(); avLoadChatHistory();
   })();
 }
+
+/* 语言切换：刷新动态标签与导流链接（静态文案由 i18n.js 负责） */
+document.addEventListener("mystic:langchange", () => {
+  const active = document.querySelector("main .screen.active");
+  const name = active ? active.id.replace("av-screen-", "") : "setup";
+  avShow(name, false);
+  avUpdateCouncilLink();
+  avRefreshSchoolNames();
+});
+
+document.addEventListener("input", event => {
+  if (event.target && event.target.id === "av-decision-text") avUpdateCouncilLink();
+});
 
 /* 启动 */
 if (document.readyState === "loading") {

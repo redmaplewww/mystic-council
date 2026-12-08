@@ -72,10 +72,11 @@ def _content_to_str(content) -> str:
 class MysticLLM:
     """门派/议长共用的 LLM 包装。reasoner=True 使用深度思考模型（综述等）。"""
 
-    def __init__(self, reasoner: bool = False, temperature: float = 0.8):
+    def __init__(self, reasoner: bool = False, temperature: float = 0.8, locale: str = "zh"):
         s = get_settings()
         self.fake = s.fake_llm or not s.has_api_key
         self.reasoner = reasoner
+        self.locale = locale if locale in ("zh", "en") else "zh"
         self.temperature = 0.3 if reasoner else temperature
         self.model_name = s.llm_model_reasoner if reasoner else s.llm_model
         self.profile = s.llm_profile or "（无档案/env直配）"
@@ -94,10 +95,19 @@ class MysticLLM:
                 kwargs["temperature"] = self.temperature
             self._llm = ChatOpenAI(**kwargs)
 
+    def _augment(self, system: str) -> str:
+        """英文模式下为任意调用方自动追加语言锁与正向赋能护栏。"""
+        if self.locale != "en":
+            return system
+        from .prompts.protocol import anti_anxiety_directive, language_directive
+
+        return f"{system}\n\n{language_directive('en')}\n\n{anti_anxiety_directive('en')}"
+
     # ---------- 普通文本 ----------
     async def text(self, system: str, user: str) -> str:
         if self.fake:
-            return self._fake_text(system, user)
+            return self._fake_text(self._augment(system), user)
+        system = self._augment(system)
         from langchain_core.messages import HumanMessage, SystemMessage
 
         msgs = [SystemMessage(content=system), HumanMessage(content=user)]
@@ -108,9 +118,10 @@ class MysticLLM:
     async def astream(self, system: str, user: str) -> AsyncIterator[str]:
         """流式文本（前端直播用；管线主路径走 json/text，此处不做退避重试）。"""
         if self.fake:
-            for piece in _chunk_text(self._fake_text(system, user)):
+            for piece in _chunk_text(self._fake_text(self._augment(system), user)):
                 yield piece
             return
+        system = self._augment(system)
         from langchain_core.messages import HumanMessage, SystemMessage
 
         msgs = [SystemMessage(content=system), HumanMessage(content=user)]
@@ -123,7 +134,8 @@ class MysticLLM:
     # ---------- 结构化输出 ----------
     async def json(self, system: str, user: str, schema: Type[BaseModel]) -> BaseModel:
         if self.fake:
-            return _fake_instance(schema, self._rng)
+            return _fake_instance(schema, self._rng, english=_wants_english(self._augment(system)))
+        system = self._augment(system)
         # method="function_calling"：兼容性最好（中转站/DeepSeek 等不支持严格 json_schema 的端点）
         bound = self._llm.with_structured_output(schema, method="function_calling")
         from langchain_core.messages import HumanMessage, SystemMessage
@@ -146,7 +158,17 @@ class MysticLLM:
 
     # ---------- Fake 文本 ----------
     def _fake_text(self, system: str, user: str) -> str:
+        if _wants_english(system):
+            return _fake_text_en(system)
         head = "【离线模拟】"
+        if "综述" in system:
+            return ("多数派认为问事走向以稳为主，宜蓄势待时、顺势而为；少数派保留异议。\n\n"
+                    "## 精彩回合\n"
+                    "- 东方命理派以流年结构质疑仓促换轨，西方占星派以行运窗口回应。\n"
+                    "- 卜筮派以用神旺衰补足应期判断，双方在时机上收敛。\n\n"
+                    "## 综合建议\n"
+                    "- 先稳住基本盘，再以小步试错推进。\n"
+                    "- 把少数派的时机警告写入决策检查清单。")
         if "议长" in system:
             return head + "经合议，各派分歧集中在议题走向与应期判断上，请各派围绕盘面依据继续陈述，聚焦最大分歧点。"
         if "投票" in system:
@@ -156,8 +178,6 @@ class MysticLLM:
                 "对方结论在取样依据上存疑：本派盘面所示格局与应期更为明确，"
                 "且对方理论对时空调度缺乏约束，难以支撑其断语，故坚持本派立场，并补充盘面新证。"
             )
-        if "综述" in system:
-            return head + "多数派认为问事走向以稳为主，宜蓄势待时、顺势而为；少数派保留异议并已完整记录，详见附录各派原始盘面。"
         return head + "本派盘面已成，结论如述：形势平稳，需人为调整以趋吉避凶，应期以近段为要。"
 
 
@@ -174,12 +194,50 @@ _STR_POOL = {
 }
 
 
-def _fake_instance(schema: Type[BaseModel], rng: random.Random) -> BaseModel:
-    data = {name: _fake_value(name, field.annotation, rng) for name, field in schema.model_fields.items()}
+_STR_POOL_EN = {
+    "title": "Topic · Simulation",
+    "content": "Under this reading, the situation is stable; act steadily rather than in haste.",
+    "reason": "The board evidence aligns most closely with this conclusion.",
+    "key_reason": "The chart structure is clear and the key factor is well supported.",
+    "summary": "The schools broadly agree, with limited disagreement.",
+    "name": "Simulated School",
+    "verdict": "Moderately favorable: advance, but without haste.",
+    "stance_summary": ("In this simulated reading, the situation is workable but calls for steady timing, "
+                       "clear boundaries, and a staged plan rather than an all-or-nothing move."),
+    "key_findings_0": "The core pattern on the board is stable and well supported.",
+    "key_findings_1": "A secondary pressure window suggests caution in the near term.",
+    "advice": "Prepare the ground first, then move in clearly bounded steps.",
+    "timing_note": "The more favorable window opens in the coming quarter.",
+    "speech": "On the evidence of my board, I hold my position and challenge the reading that ignores timing.",
+}
+
+
+def _wants_english(system: str) -> bool:
+    return "[LOCALE:en]" in (system or "")
+
+
+def _fake_text_en(system: str) -> str:
+    head = "[Offline simulation] "
+    if "summary" in system.lower() or "综述" in system or "synthesis" in system.lower():
+        return ("The council favors a steady, staged approach, with a minority warning on timing.\n\n"
+                "## Highlights\n"
+                "- The council converged on a steady, staged approach after a sharp exchange on timing.\n"
+                "- A minority warned that the apparent stability hides a short volatility window.\n\n"
+                "## Recommendations\n"
+                "- Move in bounded steps and keep a fallback plan.\n"
+                "- Watch the coming quarter for a clearer signal before committing further.\n\n"
+                "The majority favors patience with preparation; the minority view is preserved above.")
+    return head + ("My board is cast. The situation is workable rather than fated: steady action, "
+                   "clear boundaries, and attention to the near-term window will serve you best.")
+
+
+def _fake_instance(schema: Type[BaseModel], rng: random.Random, english: bool = False) -> BaseModel:
+    data = {name: _fake_value(name, field.annotation, rng, english)
+            for name, field in schema.model_fields.items()}
     return schema.model_validate(data)
 
 
-def _fake_value(name: str, ann, rng: random.Random):
+def _fake_value(name: str, ann, rng: random.Random, english: bool = False):
     origin = typing.get_origin(ann)
     # Literal / 枚举类注解
     if origin is typing.Literal:
@@ -193,20 +251,22 @@ def _fake_value(name: str, ann, rng: random.Random):
     if ann is bool:
         return rng.random() < 0.5
     if ann is str or ann is type(None) and False:
-        return _STR_POOL.get(name, f"（模拟）{name}")
+        pool = _STR_POOL_EN if english else _STR_POOL
+        fallback = f"(simulated) {name.replace('_', ' ')}" if english else f"（模拟）{name}"
+        return pool.get(name, fallback)
     if ann is dict or origin is dict:
         return {}
     if origin is list:
         args = typing.get_args(ann)
         inner = args[0] if args else str
-        return [_fake_value(f"{name}_0", inner, rng)]
+        return [_fake_value(f"{name}_0", inner, rng, english)]
     if origin is dict:
         return {}
     if origin is typing.Union:
         args = [a for a in typing.get_args(ann) if a is not type(None)]
-        return _fake_value(name, args[0], rng) if args else None
+        return _fake_value(name, args[0], rng, english) if args else None
     if isinstance(ann, type) and issubclass(ann, BaseModel):
-        return _fake_instance(ann, rng)
+        return _fake_instance(ann, rng, english)
     return None
 
 
