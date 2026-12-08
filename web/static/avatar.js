@@ -187,7 +187,7 @@ function avShow(name, updateHistory = true) {
 function avUpdateProfileStatus(profile) {
   avAnswered = profile?.answered || 0;
   const defaultName = avT("twin.sidebar_name_default", "你的赛博分身");
-  const name = profile?.facts?.name || currentUser?.username || defaultName;
+  const name = profile?.facts?.name || window.MysticAuth?.user?.username || window.currentUser?.username || defaultName;
   $("av-sidebar-name").textContent = name;
   $("av-sidebar-initial").textContent = name.slice(0, 1);
   $("av-sidebar-state").textContent = avBuilt
